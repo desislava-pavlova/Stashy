@@ -2930,7 +2930,9 @@ this order because each part builds on the one before:
   that moved ("the page is out of date, or you were signed out. Reload
   it"), a server error ("Stashy ran into a problem. Try again in a
   moment"), any other answer by its number, and "check your connection"
-  only when the request never got a reply.*
+  only when the request never got a reply. The Node checks that proved
+  this part were kept as a developer tool, `scripts/dev/js_checks/`
+  (your choice, 19/12/2026).*
 - [ ] **5.11** S84: one `includes/form_field.html`, whose error box has
   the id the box's `aria-describedby` names. Before 5.10.
 - [ ] **5.10** S9 (only if Q2 is yes), last: the Content-Security-Policy

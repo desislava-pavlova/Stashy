@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,552 tests on 19/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,554 tests on 19/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -64,7 +64,8 @@ check.bat                                                        # ruff check + 
   that calls the server itself uses `127.0.0.1`.
 - Waitress doesn't auto-reload, so remind the user to restart Stashy.bat
   after code changes.
-- `scripts/dev/` holds four developer tools (17/11/2026), not part of the
+- `scripts/dev/` holds five developer tools (four since 17/11/2026,
+  `js_checks/` since 19/12/2026), not part of the
   app, so no test scans them. Each says how to run it in its docstring;
   run them as `.venv\Scripts\python.exe scripts\dev\<name>.py`.
   - `rewrap_comments.py <root>`: lists comments and docstrings over 72
@@ -81,6 +82,16 @@ check.bat                                                        # ruff check + 
     "Comments and docstrings"). Tests legitimately keep their pointers.
   - `find_retelling_comments.py <root>`: comments whose words mostly
     appear in the code below them, a pointer for a human to read.
+  - `js_checks/` (needs Node.js): checks for the plain JavaScript, which
+    has no test framework here. `node scripts/dev/js_checks/run.js` loads
+    the real files from `finance/static/finance/js` into a small fake page
+    (`domstub.js`) and runs 30 checks; the two "exactly as before" ones
+    need a copy of the older scripts as a second argument and are skipped
+    without it. `.venv\Scripts\python.exe scripts\dev\js_checks\mutate.py`
+    puts old bugs back into a temporary copy, one at a time, and fails if
+    a check doesn't notice. Run both after changing a script, and add a
+    check (and a row in `mutate.py`'s table) for new behaviour. They are
+    not part of the app or of `manage.py test`.
 - `requirements.txt` pins every library in `.venv`, also the ones other
   libraries pull in (its commented group, plan 07), so a fresh install gets
   the versions the tests ran with. `requirements-dev.txt` adds ruff and
