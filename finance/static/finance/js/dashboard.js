@@ -17,13 +17,8 @@
 
     let openGroup = null;
 
-    // Same symbol-placement convention the |moneyc template filter already uses server-side
-    // ("9.66 €" for a suffix currency, "$9.66" everywhere else).
     function formatAmount(value) {
-        const number = stashyNumber(Math.abs(value), 2);
-        const sign = value < 0 ? '-' : '';
-        if (!mainCurrency) return sign + number;
-        return sign + (currencySuffix ? number + ' ' + mainCurrency : mainCurrency + number);
+        return stashyMoney(value, mainCurrency, currencySuffix);
     }
 
     function palette() {
@@ -36,14 +31,10 @@
         return openGroup ? openGroup.children : tree;
     }
 
+    // Every slice is a real category: the tree counts only spending that has one.
     function transactionsLink(item) {
-        const params = new URLSearchParams({ start: period.start, end: period.end });
-        if (item.id === null) {
-            params.set('category', 'none');
-        } else {
-            params.set('category', item.id);
-            if (openGroup === null || item.with_subcategories) params.set('with_subcategories', '1');
-        }
+        const params = new URLSearchParams({ start: period.start, end: period.end, category: item.id });
+        if (openGroup === null || item.with_subcategories) params.set('with_subcategories', '1');
         return transactionsUrl + '?' + params.toString();
     }
 

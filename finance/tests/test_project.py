@@ -133,6 +133,37 @@ class StaticFileTests(SimpleTestCase):
         self.assertEqual(sorted(light - dark), ["--stashy-font-body", "--stashy-font-display"])
         self.assertEqual(sorted(dark - light), [])
 
+    def test_the_stylesheet_names_a_colour_only_in_its_token_blocks(self):
+        """A rule says `var(--stashy-x)`, so light and dark mode (and a
+        later change of palette) work from the two blocks at the top.
+        Left out on purpose: a shadow that tints a token, and the
+        mascot picture's own background."""
+        text = Path(finders.find("finance/css/stashy.css")).read_text(encoding="utf-8")
+        tokens_start = text.index(':root,\n[data-bs-theme="light"] {')
+        dark = text.index('[data-bs-theme="dark"] {')
+        outside = text[:tokens_start] + text[text.index("\n}\n", dark) :]
+        colour = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
+
+        raw = [
+            line.strip()
+            for line in outside.splitlines()
+            if colour.search(line) and "rgba(var(--" not in line
+        ]
+
+        self.assertEqual(raw, ["background: #f8f4ea; /* the full-body render's own background */"])
+
+    def test_the_colour_a_chart_tints_is_a_six_digit_hex_in_both_themes(self):
+        """charts.js `stashyAlpha()` turns "#rrggbb" into a see-through
+        colour and leaves anything else fully opaque, so a token it
+        tints has to stay in that form."""
+        text = Path(finders.find("finance/css/stashy.css")).read_text(encoding="utf-8")
+
+        values = re.findall(r"--stashy-positive:\s*([^;]+);", text)
+
+        self.assertEqual(len(values), 2)  # light and dark
+        for value in values:
+            self.assertRegex(value, r"^#[0-9a-fA-F]{6}$")
+
     def test_every_static_file_a_template_names_exists(self):
         """With fingerprinted names, `{% static %}` raises for a file
         that doesn't exist, so a typo would turn the whole page into an
@@ -156,8 +187,8 @@ class TemplateFoldersTests(SimpleTestCase):
     SHARED_AT_THE_TOP = {
         "base.html",
         "mascot_base.html",
-        "generic_form.html",
-        "generic_confirm_delete.html",
+        "form_page.html",
+        "delete_page.html",
     }
     TEMPLATE_NAME = re.compile(r"""\{%\s*(?:extends|include)\s+["']([^"']+)["']""")
 
@@ -199,6 +230,34 @@ class TemplateFoldersTests(SimpleTestCase):
 
     def exists(self, name):
         return (TEMPLATES_DIR / name).is_file()
+
+
+class TemplateScriptTests(SimpleTestCase):
+    """No page carries a script or an event handler of its own: the
+    scripts are files in static/, and a page asks them for things with
+    data- attributes. (A `json_script` block is data, and a template
+    only names it, so it isn't found here.)"""
+
+    INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)", re.IGNORECASE)
+    EVENT_HANDLER = re.compile(r"\son[a-z]+\s*=\s*[\"']", re.IGNORECASE)
+
+    def test_no_template_has_a_script_an_event_handler_or_a_javascript_link(self):
+        found = {}
+        for template in TEMPLATES_DIR.rglob("*.html"):
+            text = template.read_text(encoding="utf-8")
+            problems = [
+                what
+                for what, seen in (
+                    ("an inline <script>", self.INLINE_SCRIPT.search(text)),
+                    ("an on...= handler", self.EVENT_HANDLER.search(text)),
+                    ("a javascript: link", "javascript:" in text),
+                )
+                if seen
+            ]
+            if problems:
+                found[str(template.relative_to(TEMPLATES_DIR))] = problems
+
+        self.assertEqual(found, {})
 
 
 class TestSettingsTests(SimpleTestCase):

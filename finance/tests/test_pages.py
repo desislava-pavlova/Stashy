@@ -1,6 +1,7 @@
 """Checks that hold for every page: no leaked template syntax, nothing
 loaded from the internet, the error pages, the frame of the pages
-outside the app, the sidebar, and the help-card tips."""
+outside the app, the sidebar, the help-card tips, the Cancel link of
+every form, and where the scripts live."""
 
 import re
 from datetime import date
@@ -16,7 +17,7 @@ from django.urls import path as url_path
 from django.urls import reverse
 from django.utils import timezone
 
-from ..models import Category, Payee, Profile, Reminder, Transaction
+from ..models import Account, Category, Payee, Profile, Reminder, Transaction
 from .base import (
     LEAKED_TEMPLATE_SYNTAX,
     LoggedInWithAccountTestCase,
@@ -349,6 +350,215 @@ class OfflineAndThemeTests(LoggedInWithAccountTestCase):
         ):
             with self.subTest(path=path):
                 self.assertIsNotNone(finders.find(path))
+
+
+class CancelLinkTests(LoggedInWithAccountTestCase):
+    """Cancel on a form or delete page is a real address, never
+    `history.back()`: that leaves Stashy when the page was opened from
+    outside, and after a refused save it goes back only as far as the
+    empty form."""
+
+    CANCEL = re.compile(r'<a href="([^"]*)"[^>]*>Cancel</a>')
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.category = Category.objects.create(
+            name="Groceries", category_type=Category.CategoryType.EXPENSE
+        )
+        cls.payee = Payee.objects.create(name="Lidl")
+        cls.reminder = Reminder.objects.create(account=cls.account, next_due_date=date(2026, 9, 1))
+        cls.series = Reminder.objects.create(
+            account=cls.account,
+            next_due_date=date(2026, 9, 1),
+            frequency=Reminder.Frequency.MONTHLY,
+            end_date=date(2027, 3, 1),
+        )
+        cls.transaction = Transaction.objects.create(
+            account=cls.account, date=date(2026, 9, 1), amount=Decimal("-5.00")
+        )
+        cls.register = reverse("finance:account_detail", args=[cls.account.pk])
+
+    def cancel_link(self, url, post=None):
+        """Where the page's one Cancel goes (and that the page has no
+        `javascript:` address anywhere)."""
+        response = self.client.get(url) if post is None else self.client.post(url, post)
+        self.assertEqual(response.status_code, 200, url)
+        html = response.content.decode()
+        self.assertNotIn("javascript:", html)
+        found = self.CANCEL.findall(html)
+        self.assertEqual(len(found), 1, url)
+        return found[0]
+
+    def test_every_form_and_delete_page_cancels_to_its_list(self):
+        accounts = reverse("finance:account_list")
+        categories = reverse("finance:category_list")
+        payees = reverse("finance:payee_list")
+        reminders = reverse("finance:reminder_list")
+        cases = {
+            reverse("finance:account_add"): accounts,
+            reverse("finance:account_edit", args=[self.account.pk]): accounts,
+            reverse("finance:account_delete", args=[self.account.pk]): accounts,
+            reverse("finance:category_add"): categories,
+            reverse("finance:category_edit", args=[self.category.pk]): categories,
+            reverse("finance:category_delete", args=[self.category.pk]): categories,
+            reverse("finance:payee_add"): payees,
+            reverse("finance:payee_edit", args=[self.payee.pk]): payees,
+            reverse("finance:payee_delete", args=[self.payee.pk]): payees,
+            reverse("finance:reminder_add"): reminders,
+            reverse("finance:reminder_edit", args=[self.reminder.pk]): reminders,
+            reverse("finance:reminder_delete", args=[self.reminder.pk]): reminders,
+            reverse("finance:transaction_add"): reverse("finance:transaction_list"),
+            reverse("finance:transaction_edit", args=[self.transaction.pk]): self.register,
+            reverse("finance:transaction_delete", args=[self.transaction.pk]): self.register,
+        }
+        for url, expected in cases.items():
+            with self.subTest(url=url):
+                self.assertEqual(self.cancel_link(url), expected)
+
+    def test_a_form_shown_again_after_a_refused_save_still_cancels_to_its_list(self):
+        for add, listing in (
+            ("account_add", "account_list"),
+            ("category_add", "category_list"),
+            ("payee_add", "payee_list"),
+            ("reminder_add", "reminder_list"),
+            ("transaction_add", "transaction_list"),
+        ):
+            with self.subTest(page=add):
+                url = reverse(f"finance:{add}")
+                self.assertEqual(self.cancel_link(url, post={}), reverse(f"finance:{listing}"))
+
+    def test_editing_a_series_cancels_from_the_question_and_from_the_form(self):
+        edit = reverse("finance:reminder_edit", args=[self.series.pk])
+        for query in ("", "?scope=this", "?scope=series"):
+            with self.subTest(query=query):
+                self.assertEqual(self.cancel_link(edit + query), reverse("finance:reminder_list"))
+
+    def test_a_transaction_goes_back_to_where_it_was_opened_from(self):
+        listing = reverse("finance:transaction_list")
+        pk = self.transaction.pk
+        for name, args in (
+            ("transaction_add", []),
+            ("transaction_edit", [pk]),
+            ("transaction_delete", [pk]),
+        ):
+            with self.subTest(page=name):
+                url = reverse(f"finance:{name}", args=args)
+                self.assertEqual(self.cancel_link(f"{url}?next={listing}"), listing)
+
+    def test_a_next_address_that_leaves_this_site_is_ignored(self):
+        pk = self.transaction.pk
+        for name, args, expected in (
+            ("transaction_add", [], reverse("finance:transaction_list")),
+            ("transaction_edit", [pk], self.register),
+            ("transaction_delete", [pk], self.register),
+        ):
+            for next_url in (
+                "https://evil.example/",
+                "//evil.example/",
+                "javascript:alert(1)",
+                "/\\evil.example",
+            ):
+                with self.subTest(page=name, next=next_url):
+                    url = reverse(f"finance:{name}", args=args)
+                    self.assertEqual(self.cancel_link(f"{url}?next={next_url}"), expected)
+
+    def test_a_refused_edit_still_cancels_to_the_account_the_transaction_is_in(self):
+        other = Account.objects.create(name="Savings")
+        url = reverse("finance:transaction_edit", args=[self.transaction.pk])
+        # Another account picked and no amount: the save is refused.
+        post = {"account": other.pk, "amount": "", "date": "2026-01-05"}
+
+        self.assertEqual(self.cancel_link(url, post=post), self.register)
+
+    def test_entering_a_reminder_cancels_to_the_reminders_list(self):
+        url = reverse("finance:transaction_add") + f"?reminder={self.reminder.pk}"
+
+        self.assertEqual(self.cancel_link(url), reverse("finance:reminder_list"))
+
+
+class ScriptsLiveInFilesTests(LoggedInWithAccountTestCase):
+    """What a page wants from its scripts is written on the page as
+    data- attributes, and the scripts are files: nothing inline, so a
+    Content-Security-Policy can be switched on later."""
+
+    def html(self, url):
+        return self.client.get(url).content.decode()
+
+    def assert_in_order(self, html, *parts):
+        positions = [html.index(part) for part in parts]
+        self.assertEqual(positions, sorted(positions), parts)
+
+    def test_every_app_page_loads_the_number_formatter_before_stashy_js(self):
+        for name in ("dashboard", "transaction_list", "account_list", "settings", "reports"):
+            with self.subTest(page=name):
+                html = self.html(reverse(f"finance:{name}"))
+                self.assert_in_order(html, "js/format.js", "js/stashy.js")
+
+    def test_chart_js_loads_only_on_the_pages_with_charts(self):
+        for name, page_script in (("dashboard", "js/dashboard.js"), ("reports", "js/reports.js")):
+            with self.subTest(page=name):
+                html = self.html(reverse(f"finance:{name}"))
+                self.assert_in_order(
+                    html, "js/format.js", "chartjs/chart.umd.min.js", "js/charts.js", page_script
+                )
+        pages_without_charts = ("transaction_list", "account_list", "payee_list", "settings")
+        for name in pages_without_charts:
+            with self.subTest(page=name):
+                html = self.html(reverse(f"finance:{name}"))
+                self.assertNotIn("chart.umd", html)
+                self.assertNotIn("js/charts.js", html)
+
+    def test_the_theme_is_set_by_a_file_in_the_head_before_the_styles(self):
+        pages = {
+            "an app page": self.html(reverse("finance:dashboard")),
+            "the error page": render_to_string("500.html"),
+            "a mascot page": StashClient().get(reverse("login")).content.decode(),
+        }
+        for name, html in pages.items():
+            with self.subTest(page=name):
+                self.assert_in_order(html, "js/theme-init.js", 'rel="stylesheet"')
+
+    def test_the_filters_that_send_themselves_say_so_with_a_data_attribute(self):
+        for name, count in (("transaction_list", 3), ("payee_list", 1), ("reminder_list", 1)):
+            with self.subTest(page=name):
+                html = self.html(reverse(f"finance:{name}"))
+                self.assertEqual(html.count("data-auto-submit"), count)
+                self.assertNotIn("onchange", html)
+
+    def test_the_select_all_box_names_the_boxes_it_ticks(self):
+        category = Category.objects.create(
+            name="Groceries", category_type=Category.CategoryType.EXPENSE
+        )
+        html = self.html(reverse("finance:category_usage", args=[category.pk]))
+
+        self.assertIn('data-select-all="transaction_id"', html)
+        self.assertNotIn("<script>", html)
+
+    def test_the_payee_box_carries_the_addresses_its_script_needs(self):
+        html = self.html(reverse("finance:transaction_add"))
+
+        self.assertIn("data-payee-autofill", html)
+        self.assertIn(f'data-autofill-url="{reverse("finance:api_payee_autofill")}"', html)
+        self.assertIn(f'data-payee-list-url="{reverse("finance:api_payee_list")}"', html)
+        self.assert_in_order(html, "js/payee-autofill.js", "</body>")
+        self.assertNotIn("stashyPayeeAutofill(", html)
+
+    def test_the_recovery_page_asks_with_a_data_attribute_not_an_onclick(self):
+        html = render_to_string(
+            "registration/stash_recovery_code.html",
+            {"recovery_code": "ABCD-EFGH-JKLM", "owner_possessive": "Alex's"},
+        )
+
+        self.assertIn("data-confirm=\"Make sure you've written the code down", html)
+        self.assertNotIn("onclick", html)
+
+    def test_the_form_pages_load_forms_js_and_nothing_inline(self):
+        for name in ("account_add", "category_add", "payee_add", "reminder_add"):
+            with self.subTest(page=name):
+                html = self.html(reverse(f"finance:{name}"))
+                self.assertEqual(html.count("js/forms.js"), 1)
+                self.assertNotIn("<script>", html)
 
 
 class SidebarAdminLinkTests(LoggedInWithAccountTestCase):

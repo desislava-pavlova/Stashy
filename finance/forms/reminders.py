@@ -4,6 +4,8 @@ are the model's work (`Reminder.save()`); the form only cleans what was
 typed.
 """
 
+import json
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -55,13 +57,30 @@ class ReminderForm(BootstrapFormMixin, forms.ModelForm):
         # only (same type-tagged-option pattern CategoryForm already
         # uses for its own Parent field).
         category_field.widget = CategoryParentSelect(
-            attrs=category_field.widget.attrs, categories_by_id={c.pk: c for c in categories}
+            attrs=category_field.widget.attrs,
+            follows="reminder_type",
+            categories_by_id={c.pk: c for c in categories},
         )
         category_field.queryset = categories
         category_field.label_from_instance = lambda category: category.indented_name
 
         self.fields["no_end_date"].initial = (
             not self.instance.end_date if self.instance.pk else True
+        )
+
+        # What forms.js does with these on the page: a one-time
+        # reminder has no period to end, align to or repeat, so those
+        # rows hide; "No end date" switches the end date off; and the
+        # interval shows the unit word of the chosen frequency.
+        frequency = self.fields["frequency"].widget.attrs
+        frequency["data-hide-rows"] = "end_date no_end_date end_of_period interval"
+        frequency["data-hide-rows-when"] = Reminder.Frequency.ONE_TIME
+        self.fields["no_end_date"].widget.attrs["data-disables"] = "end_date"
+        self.fields["interval"].widget.attrs.update(
+            {
+                "data-unit-follows": "frequency",
+                "data-unit-words": json.dumps(Reminder.FREQUENCY_UNIT_WORDS),
+            }
         )
 
     def clean(self):

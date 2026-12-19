@@ -19,7 +19,7 @@
     <input type="hidden" name="window" value="{{ window }}">
     <div class="form-check ms-2">
         <input type="hidden" name="show_done" value="0">
-        <input type="checkbox" class="form-check-input" id="show-done" name="show_done" value="1" {% if show_done %}checked{% endif %} onchange="this.form.submit()">
+        <input type="checkbox" class="form-check-input" id="show-done" name="show_done" value="1" {% if show_done %}checked{% endif %} data-auto-submit>
         <label class="form-check-label small" for="show-done">Show paid/skipped</label>
     </div>
 </form>

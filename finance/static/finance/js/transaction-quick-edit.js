@@ -216,21 +216,42 @@
             }
         });
 
+        // The second function answers only a request that never got a reply, so a script error
+        // while showing a reply is never reported as a bad connection.
         return fetch(quickEditUrlBase.replace('/0/', '/' + pk + '/'), {
             method: 'POST', body: body, headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        })
-            .then(function (response) { return response.json(); })
-            .then(function (data) {
-                // Whatever the answer, last time's red marks go: only this save's errors stay.
-                clearRowErrors(row);
-                if (data.ok) {
-                    applyRow(row, data.row);
-                    flashSaved(row);
-                } else {
-                    showRowErrors(row, data.errors || {});
-                }
-            })
-            .catch(function () { row.title = 'Could not save - check your connection.'; });
+        }).then(
+            function (response) {
+                return response.json().then(
+                    function (data) { showSaveResult(row, response, data); },
+                    function () { showSaveResult(row, response, null); }
+                );
+            },
+            function () { row.title = 'Could not save - check your connection.'; }
+        );
+    }
+
+    function showSaveResult(row, response, data) {
+        // Whatever the answer, last time's red marks go: only this save's problem stays.
+        clearRowErrors(row);
+        if (!data) {
+            row.title = saveFailureMessage(response);
+        } else if (data.ok) {
+            applyRow(row, data.row);
+            flashSaved(row);
+        } else {
+            showRowErrors(row, data.errors || {});
+        }
+    }
+
+    // Why a save got no JSON back. Only Stashy's own answers are JSON: a refused request (403),
+    // a server error and a redirect to the login page all come back as a web page.
+    function saveFailureMessage(response) {
+        if (response.redirected || response.status === 403) {
+            return 'Could not save - the page is out of date, or you were signed out. Reload it and try again.';
+        }
+        if (response.status >= 500) return 'Could not save - Stashy ran into a problem. Try again in a moment.';
+        return 'Could not save (the server answered ' + response.status + ').';
     }
 
     // One save at a time per row. The server answers on several threads, so two quick changes

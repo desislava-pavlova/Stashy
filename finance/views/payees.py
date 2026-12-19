@@ -11,7 +11,7 @@ from ..forms.payees import PayeeForm
 from ..ids import as_id
 from ..models import Category, Payee, categories_alphabetical, name_key, payee_summaries
 from ..tips import PAYEE_TIPS
-from ._helpers import next_sort_keys
+from ._helpers import CancelLinkMixin, next_sort_keys
 
 
 # Names sort through `name_key`, as the database's own ordering does.
@@ -76,23 +76,23 @@ def payee_detail(request, pk):
     return render(request, "finance/payees/payee_detail.html", context)
 
 
-class PayeeCreateView(CreateView):
+class PayeeCreateView(CancelLinkMixin, CreateView):
     model = Payee
     form_class = PayeeForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:payee_list")
     extra_context = {"title": "Add memorized payee", "tips": PAYEE_TIPS}
 
 
-class PayeeUpdateView(UpdateView):
+class PayeeUpdateView(CancelLinkMixin, UpdateView):
     model = Payee
     form_class = PayeeForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:payee_list")
     extra_context = {"title": "Edit payee", "tips": PAYEE_TIPS}
 
 
-class PayeeDeleteView(DeleteView):
+class PayeeDeleteView(CancelLinkMixin, DeleteView):
     model = Payee
-    template_name = "finance/generic_confirm_delete.html"
+    template_name = "finance/delete_page.html"
     success_url = reverse_lazy("finance:payee_list")

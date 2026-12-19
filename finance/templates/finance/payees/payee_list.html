@@ -16,7 +16,7 @@
             <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by name" value="{{ search }}" aria-label="Search payees">
         </div>
         <div class="col-md-3">
-            <select name="category" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Used with category">
+            <select name="category" class="form-select form-select-sm" data-auto-submit aria-label="Used with category">
                 <option value="">Any category</option>
                 <option value="none" {% if selected_category == "none" %}selected{% endif %}>Uncategorized</option>
                 {% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.indented_name }}</option>{% endfor %}

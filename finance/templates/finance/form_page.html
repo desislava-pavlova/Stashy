@@ -1,0 +1,54 @@
+{% extends "finance/base.html" %}
+{% load static %}
+{% comment %}
+  The page for an add or edit form: title, the fields, Save and Cancel, and the help card. The
+  view gives it `form`, `title`, `tips` and `cancel_url` (the list Cancel goes back to). A form
+  that needs more fills `form_top`, as reminders/reminder_form.html does. What a field does on
+  the page (hiding rows, following another field) is set on the field by its form class, as
+  data- attributes that forms.js reads.
+{% endcomment %}
+{% block title %}{{ title|default:"Edit" }} · Stashy{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="h3 mb-0">{{ title|default:"Edit" }}</h1>
+</div>
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7 col-xxl-6">
+        <div class="card p-4">
+            <form method="post">
+                {% csrf_token %}
+                {% block form_top %}{% endblock %}
+                {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+                {% for field in form %}
+                {% if field.widget_type == "checkbox" %}
+                <div class="form-check mb-3" id="field-{{ field.name }}">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                {% else %}
+                <div class="mb-3" id="field-{{ field.name }}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5 col-xxl-4">
+        {% include "finance/includes/help_card.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'finance/js/forms.js' %}"></script>
+{% endblock %}

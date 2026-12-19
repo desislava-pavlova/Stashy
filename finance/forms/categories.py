@@ -14,13 +14,14 @@ from ._base import BootstrapFormMixin
 
 
 class CategoryParentSelect(forms.Select):
-    """Tags each <option> with its category's own type, so JS can narrow
-    the Parent list to only categories matching whichever type is
-    currently chosen above."""
+    """Tags each <option> with its category's own type, so forms.js can
+    narrow the list to the categories matching the type chosen in the
+    form field named by `follows`."""
 
-    def __init__(self, *args, categories_by_id=None, **kwargs):
+    def __init__(self, *args, follows, categories_by_id=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.categories_by_id = categories_by_id or {}
+        self.attrs["data-options-follow"] = follows
 
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
         option = super().create_option(
@@ -55,7 +56,9 @@ class CategoryForm(BootstrapFormMixin, forms.ModelForm):
         # the queryset setter's own "widget.choices = ..." (Django's
         # ModelChoiceField internals) lands on this widget.
         parent_field.widget = CategoryParentSelect(
-            attrs=parent_field.widget.attrs, categories_by_id={c.pk: c for c in parents}
+            attrs=parent_field.widget.attrs,
+            follows="category_type",
+            categories_by_id={c.pk: c for c in parents},
         )
         parent_field.queryset = parents
 

@@ -2,10 +2,14 @@
 reminder, editing one occurrence or the whole series, deleting, and the
 queries the list makes. The rules are in test_reminder_rules.py."""
 
+import json
+import re
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from unittest import mock
 
+from django.contrib.staticfiles import finders
 from django.urls import reverse
 from django.utils import timezone
 
@@ -346,15 +350,51 @@ class ReminderFormFieldOrderTests(LoggedInWithAccountTestCase):
         self.assertEqual(field.help_text, "")
         self.assertEqual(field.label, "Last day of period")
 
-    def test_the_unit_words_arrive_as_a_json_script_block(self):
-        # 8.7 (F39): data for a script goes through json_script, which
-        # escapes it, never |safe.
+    def test_the_form_tells_forms_js_what_each_field_does(self):
+        """The form class sets these data- attributes and forms.js reads
+        them. Each one names a field that exists, because a typo would
+        make the script quietly do nothing."""
+        form = ReminderForm()
+        frequency = form.fields["frequency"].widget.attrs
+        interval = form.fields["interval"].widget.attrs
+
+        self.assertEqual(frequency["data-hide-rows-when"], Reminder.Frequency.ONE_TIME)
+        hidden_rows = frequency["data-hide-rows"].split()
+        self.assertEqual(hidden_rows, ["end_date", "no_end_date", "end_of_period", "interval"])
+        named = [
+            *hidden_rows,
+            form.fields["no_end_date"].widget.attrs["data-disables"],
+            interval["data-unit-follows"],
+            form.fields["category"].widget.attrs["data-options-follow"],
+        ]
+        for name in named:
+            self.assertIn(name, form.fields)
+        self.assertEqual(json.loads(interval["data-unit-words"]), Reminder.FREQUENCY_UNIT_WORDS)
+
+    def test_forms_js_reads_every_data_attribute_the_form_sets(self):
+        """A misspelt attribute on one side would make the script
+        quietly do nothing, so each one the form sets is read by name
+        in forms.js (a script reads `data-hide-rows` as
+        `dataset.hideRows`)."""
+        script = Path(finders.find("finance/js/forms.js")).read_text(encoding="utf-8")
+        form = ReminderForm()
+        for field in ("frequency", "no_end_date", "interval", "category"):
+            for attribute in form.fields[field].widget.attrs:
+                if not attribute.startswith("data-"):
+                    continue
+                camel_case = re.sub(r"-(\w)", lambda m: m.group(1).upper(), attribute[5:])
+                with self.subTest(attribute=attribute):
+                    self.assertIn(f"dataset.{camel_case}", script)
+
+    def test_the_unit_words_reach_the_page_escaped_inside_an_attribute(self):
+        # Data for a script is never written with |safe: a quote in it
+        # is escaped, so it can't end the attribute early.
         response = self.client.get(reverse("finance:reminder_add"))
         self.assertContains(
             response,
-            '<script id="frequency-unit-words" type="application/json">'
-            '{"weekly": "week(s)", "monthly": "month(s)", "quarterly": "quarter(s)", '
-            '"yearly": "year(s)"}</script>',
+            'data-unit-words="{&quot;weekly&quot;: &quot;week(s)&quot;, &quot;monthly&quot;: '
+            "&quot;month(s)&quot;, &quot;quarterly&quot;: &quot;quarter(s)&quot;, "
+            '&quot;yearly&quot;: &quot;year(s)&quot;}"',
             html=False,
         )
 

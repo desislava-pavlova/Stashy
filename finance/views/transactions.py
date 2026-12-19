@@ -186,7 +186,24 @@ def initial_for_new_transaction(query):
     return initial
 
 
-def _transaction_form_context(form, instance, next_url, reminder):
+def _form_cancel_url(stored_account_id, next_url, reminder):
+    """Where Cancel goes: back to where the form was opened from if we
+    know it, otherwise to where saving would have ended up.
+
+    It takes the account the transaction is stored in (None for a new
+    one), read before the form is built: a ModelForm copies the values
+    it was given onto its instance, so after a refused save the
+    instance already holds the account just picked in the box."""
+    if next_url:
+        return next_url
+    if reminder:
+        return reverse("finance:reminder_list")
+    if stored_account_id:
+        return reverse("finance:account_detail", kwargs={"pk": stored_account_id})
+    return reverse("finance:transaction_list")
+
+
+def _transaction_form_context(form, instance, next_url, reminder, cancel_url):
     """What the Add/Edit transaction page needs: the form is the only
     part that differs between its two renders."""
     return {
@@ -195,6 +212,7 @@ def _transaction_form_context(form, instance, next_url, reminder):
         "tips": TRANSACTION_TIPS,
         "next": next_url,
         "reminder": reminder,
+        "cancel_url": cancel_url,
     }
 
 
@@ -224,6 +242,7 @@ def transaction_form_view(request, pk=None):
     # carries a reminder link.
     if reminder_id and not instance:
         reminder = get_object_or_404(Reminder, pk=as_id(reminder_id))
+    cancel_url = _form_cancel_url(instance.account_id if instance else None, next_url, reminder)
 
     initial = {}
     if instance and instance.payee_id:
@@ -242,7 +261,7 @@ def transaction_form_view(request, pk=None):
                 # Don't silently reactivate, or silently block, an
                 # inactive account someone is trying to use - ask, and
                 # only act once they say yes.
-                context = _transaction_form_context(form, instance, next_url, reminder)
+                context = _transaction_form_context(form, instance, next_url, reminder, cancel_url)
                 context["inactive_account_confirm"] = account
                 return render(request, "finance/transactions/transaction_form.html", context)
 
@@ -277,7 +296,7 @@ def transaction_form_view(request, pk=None):
     else:
         form = TransactionForm(instance=instance, initial=initial)
 
-    context = _transaction_form_context(form, instance, next_url, reminder)
+    context = _transaction_form_context(form, instance, next_url, reminder, cancel_url)
     return render(request, "finance/transactions/transaction_form.html", context)
 
 
@@ -337,11 +356,12 @@ def transaction_quick_edit(request, pk):
 
 class TransactionDeleteView(DeleteView):
     model = Transaction
-    template_name = "finance/generic_confirm_delete.html"
+    template_name = "finance/delete_page.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["next"] = safe_next(self.request, self.request.GET.get("next", ""))
+        ctx["cancel_url"] = ctx["next"] or self._own_account_url()
         return ctx
 
     def get_success_url(self):
@@ -349,4 +369,7 @@ class TransactionDeleteView(DeleteView):
         # all-accounts list), same as editing already does - otherwise
         # falls back to the transaction's own account.
         next_url = safe_next(self.request, self.request.POST.get("next", ""))
-        return next_url or reverse("finance:account_detail", kwargs={"pk": self.object.account_id})
+        return next_url or self._own_account_url()
+
+    def _own_account_url(self):
+        return reverse("finance:account_detail", kwargs={"pk": self.object.account_id})

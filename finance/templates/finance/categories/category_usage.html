@@ -20,7 +20,7 @@
         <table class="table table-hover mb-0 align-middle register">
             <thead>
                 <tr>
-                    <th><input type="checkbox" class="form-check-input" data-select-all aria-label="Select all"></th>
+                    <th><input type="checkbox" class="form-check-input" data-select-all="transaction_id" aria-label="Select all"></th>
                     <th>Date</th><th>Account</th><th>Payee</th><th>Memo</th><th class="text-end">Amount</th>
                 </tr>
             </thead>
@@ -51,18 +51,4 @@
     </div>
     {% endif %}
 </form>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-(function () {
-    var selectAll = document.querySelector('[data-select-all]');
-    if (!selectAll) return;
-    selectAll.addEventListener('change', function () {
-        document.querySelectorAll('input[name="transaction_id"]').forEach(function (box) {
-            box.checked = selectAll.checked;
-        });
-    });
-})();
-</script>
 {% endblock %}

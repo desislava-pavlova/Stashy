@@ -118,6 +118,17 @@
     /* The lines between stacked pieces and the average dots: dark brown in light mode. */
     --stashy-chart-line: #4a3020;
 
+    /* The pale tints behind a vs-average Difference cell: green for good, pink for bad. */
+    --stashy-diff-good: rgba(25, 135, 84, .16);
+    --stashy-diff-bad: rgba(230, 90, 140, .18);
+
+    /* Text and washes on the dark green panels (the sidebar and the login art). */
+    --stashy-on-forest: #ffffff;
+    --stashy-on-forest-muted: rgba(255, 255, 255, .74);
+    --stashy-on-forest-hover: rgba(255, 255, 255, .08);
+    --stashy-on-forest-active: rgba(255, 255, 255, .13);
+    --stashy-on-forest-line: rgba(255, 255, 255, .1);
+
     --bs-body-font-family: var(--stashy-font-body);
     --bs-body-bg: var(--stashy-cream);
     --bs-body-color: var(--stashy-ink);
@@ -175,6 +186,16 @@
     --stashy-net: #3987e5;
     /* Dark mode needs the opposite: pale lines and dots against the dark colors. */
     --stashy-chart-line: #f2eae2;
+
+    /* The same translucent tints and the same whites as in light mode: the tints read on the
+       dark surface too, and the sidebar and the login art are dark green in both themes. */
+    --stashy-diff-good: rgba(25, 135, 84, .16);
+    --stashy-diff-bad: rgba(230, 90, 140, .18);
+    --stashy-on-forest: #ffffff;
+    --stashy-on-forest-muted: rgba(255, 255, 255, .74);
+    --stashy-on-forest-hover: rgba(255, 255, 255, .08);
+    --stashy-on-forest-active: rgba(255, 255, 255, .13);
+    --stashy-on-forest-line: rgba(255, 255, 255, .1);
 }
 
 /* ---------- Base ---------- */
@@ -206,8 +227,8 @@ h1, h2, h3, h4, h5, h6,
    translucent so it sits right on both the light and dark surfaces.
    Scoped to `.table td` and set through --bs-table-bg: Bootstrap paints every table cell with
    `background-color: var(--bs-table-bg)` at a higher specificity than a lone class. */
-.table td.diff-good { --bs-table-bg: rgba(25, 135, 84, .16); background-color: rgba(25, 135, 84, .16); }
-.table td.diff-bad { --bs-table-bg: rgba(230, 90, 140, .18); background-color: rgba(230, 90, 140, .18); }
+.table td.diff-good { --bs-table-bg: var(--stashy-diff-good); background-color: var(--stashy-diff-good); }
+.table td.diff-bad { --bs-table-bg: var(--stashy-diff-bad); background-color: var(--stashy-diff-bad); }
 
 .card-title-sm {
     font-size: .72rem;
@@ -527,7 +548,7 @@ h1, h2, h3, h4, h5, h6,
     padding: 1rem .75rem;
     overflow-y: auto;
     background: var(--stashy-forest);
-    color: #fff;
+    color: var(--stashy-on-forest);
 }
 
 .stashy-brand {
@@ -535,14 +556,14 @@ h1, h2, h3, h4, h5, h6,
     align-items: center;
     gap: .65rem;
     padding: .25rem .5rem 1.25rem;
-    color: #fff;
+    color: var(--stashy-on-forest);
     text-decoration: none;
     font-family: var(--stashy-font-display);
     font-size: 1.5rem;
     font-weight: 900;
     letter-spacing: -.02em;
 }
-.stashy-brand:hover { color: #fff; }
+.stashy-brand:hover { color: var(--stashy-on-forest); }
 .stashy-brand img {
     width: 42px;
     height: 42px;
@@ -572,7 +593,7 @@ h1, h2, h3, h4, h5, h6,
     border: 0;
     border-radius: .7rem;
     background: transparent;
-    color: rgba(255, 255, 255, .74);
+    color: var(--stashy-on-forest-muted);
     font-weight: 600;
     font-size: .95rem;
     text-align: left;
@@ -581,10 +602,10 @@ h1, h2, h3, h4, h5, h6,
 .stashy-nav a i,
 .sidebar-action i { width: 1.2rem; font-size: 1.05rem; text-align: center; }
 .stashy-nav a:hover,
-.sidebar-action:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.sidebar-action:hover { background: var(--stashy-on-forest-hover); color: var(--stashy-on-forest); }
 .stashy-nav a.active {
-    background: rgba(255, 255, 255, .13);
-    color: #fff;
+    background: var(--stashy-on-forest-active);
+    color: var(--stashy-on-forest);
     box-shadow: inset 3px 0 0 var(--stashy-gold);
 }
 .sidebar-action { font-size: .88rem; padding-top: .45rem; padding-bottom: .45rem; }
@@ -592,13 +613,13 @@ h1, h2, h3, h4, h5, h6,
 .stashy-sidebar-footer {
     margin-top: auto;
     padding-top: .75rem;
-    border-top: 1px solid rgba(255, 255, 255, .1);
+    border-top: 1px solid var(--stashy-on-forest-line);
 }
 
 .stashy-offcanvas {
     --bs-offcanvas-width: 264px;
     --bs-offcanvas-bg: var(--stashy-forest);
-    --bs-offcanvas-color: #fff;
+    --bs-offcanvas-color: var(--stashy-on-forest);
 }
 
 .stashy-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
@@ -759,12 +780,12 @@ h1, h2, h3, h4, h5, h6,
     gap: 1.5rem;
     padding: 2.5rem;
     background: var(--stashy-forest);
-    color: #fff;
+    color: var(--stashy-on-forest);
     text-align: center;
 }
 .login-art .mascot-frame { width: min(360px, 80%); aspect-ratio: 1; }
 .login-art h2 { margin-bottom: .5rem; font-size: 2.2rem; font-weight: 900; }
-.login-art p { max-width: 26rem; margin: 0 auto; color: rgba(255, 255, 255, .78); }
+.login-art p { max-width: 26rem; margin: 0 auto; color: var(--stashy-on-forest-muted); }
 .login-form-side { display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
 .login-card { width: 100%; max-width: 380px; }
 /* The welcome wizard's Categories and Create-an-account steps need more room than a PIN or a

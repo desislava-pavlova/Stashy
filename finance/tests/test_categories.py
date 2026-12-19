@@ -145,6 +145,15 @@ class CategoryParentTypeFilterTests(StashTestCase):
         )
         self.assertNotIn(account.transfer_category, form.fields["parent"].queryset)
 
+    def test_the_parent_list_follows_the_type_field(self):
+        """forms.js reads this attribute: the Parent list shows only the
+        categories of the type chosen in the field it names."""
+        form = CategoryForm()
+        followed = form.fields["parent"].widget.attrs["data-options-follow"]
+
+        self.assertEqual(followed, "category_type")
+        self.assertIn(followed, form.fields)
+
 
 class CategorySearchTests(LoggedInTestCase):
     @classmethod

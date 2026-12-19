@@ -157,7 +157,7 @@
             type: 'line',
             data: {
                 labels: flat.labels,
-                datasets: [{ label: 'Net worth', data: flat.values, fill: true, tension: .25, borderColor: c.income, backgroundColor: c.income + '22', pointRadius: 4 }],
+                datasets: [{ label: 'Net worth', data: flat.values, fill: true, tension: .25, borderColor: c.income, backgroundColor: stashyAlpha(c.income, 0.13), pointRadius: 4 }],
             },
             options: { plugins: noLegend },
         });

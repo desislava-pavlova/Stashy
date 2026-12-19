@@ -25,7 +25,7 @@ from ..money import ZERO
 from ..services import reconciliation
 from ..services.rates import convert_balances
 from ..tips import ACCOUNT_TIPS
-from ._helpers import AMOUNT_SORT_COLUMNS, apply_sort, paged
+from ._helpers import AMOUNT_SORT_COLUMNS, CancelLinkMixin, apply_sort, paged
 
 
 class AccountListView(ListView):
@@ -77,23 +77,23 @@ def account_detail(request, pk):
     return render(request, "finance/accounts/account_detail.html", context)
 
 
-class AccountCreateView(CreateView):
+class AccountCreateView(CancelLinkMixin, CreateView):
     model = Account
     form_class = AccountCreateForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:account_list")
     extra_context = {"title": "Add account", "tips": ACCOUNT_TIPS}
 
 
-class AccountUpdateView(UpdateView):
+class AccountUpdateView(CancelLinkMixin, UpdateView):
     model = Account
     form_class = AccountForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:account_list")
     extra_context = {"title": "Edit account", "tips": ACCOUNT_TIPS}
 
 
-class AccountDeleteView(DeleteView):
+class AccountDeleteView(CancelLinkMixin, DeleteView):
     model = Account
     template_name = "finance/accounts/account_confirm_delete.html"
     success_url = reverse_lazy("finance:account_list")

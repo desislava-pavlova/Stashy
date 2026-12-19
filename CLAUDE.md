@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,525 tests on 27/11/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,552 tests on 19/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -302,12 +302,32 @@ check.bat                                                        # ruff check + 
     the sidebar) and `mascot_base.html` (the squirrel and a card: the picker,
     the PIN pages, the welcome wizard and the error pages, each with the
     light/dark switch), and the two pages every area uses
-    (`generic_form.html`, `generic_confirm_delete.html`); a test lists them.
-    `includes/` holds only pieces several areas use. Thin layouts sit with
-    their pages: `welcome/welcome_base.html`, and `error_base.html` beside
-    `404.html` and `500.html` (Django finds those two by exact name).
+    (`form_page.html` for an add or edit form, `delete_page.html` for an
+    "are you sure"); a test lists them. A form that needs more extends
+    `form_page.html` and fills its `form_top` block
+    (`reminders/reminder_form.html`). `includes/` holds only pieces
+    several areas use. Thin layouts sit with their pages:
+    `welcome/welcome_base.html`, and `error_base.html` beside `404.html`
+    and `500.html` (Django finds those two by exact name).
     `registration/` stays, because Django's login looks there.
     `mascot_base.html` uses nothing from the context: the 500 page gets none.
+  - **JavaScript lives only in files** (`static/finance/js/`): no inline
+    `<script>`, no `on…=` attribute and no `javascript:` link in a template
+    (a test checks; a Content-Security-Policy would need it too). A page
+    asks a script for something with a `data-` attribute:
+    `data-auto-submit` (a filter that sends its form when it changes),
+    `data-confirm="Question?"` and `data-select-all="name"` (`stashy.js`),
+    `data-payee-autofill` (`payee-autofill.js`), and, set on a field by its
+    form class, `data-options-follow`, `data-disables`, `data-hide-rows` and
+    `data-unit-follows` (`forms.js`, which `form_page.html` loads; another
+    field is named by its form field name). Data a script reads from the
+    page goes in with `json_script`, never `|safe`. `theme-init.js` is the
+    one script in `<head>` (it sets the theme before the page paints).
+    `format.js` (`stashyNumber()`, `stashyMoney()`) loads on every app page;
+    Chart.js and `charts.js` load only where there is a chart (the dashboard
+    and Reports, through `includes/chart_scripts.html`). Cancel on a form
+    or delete page is a real link, `{{ cancel_url }}`, which the view gives
+    (`CancelLinkMixin` for the class views): never `history.back()`.
 - `audit/`: signal-based audit log (every save and delete of finance
   models). `audit.context.system_action(reason)` marks automatic changes;
   `audit.context.audit_suspended()` writes nothing for this request only
@@ -529,9 +549,10 @@ check.bat                                                        # ruff check + 
   (R6); only the "No earlier data" case draws no dots.
 - The report titles in `reports/reports.html` are the user's own wording. Never
   rewrite them.
-- Use `stashy.css` tokens only. Everything must work in light and dark mode,
-  and no asset may load from the internet (a test enforces this).
-  Popovers open on hover and focus.
+- Use `stashy.css` tokens only: a colour is written in the two token blocks
+  at the top of the file, never in a rule (a test checks). Everything must
+  work in light and dark mode, and no asset may load from the internet (a
+  test enforces this). Popovers open on hover and focus.
 - Polish (empty states, copy, spacing, symbols vs. codes) is Claude's to fix
   without asking. Ask only about genuine forks that change behaviour or data.
 
@@ -551,8 +572,9 @@ check.bat                                                        # ruff check + 
     (05/10/2026). Item 3.6 closed as saved for later and moved to plan 03's
     last phase (10/10/2026).
   - **03, structure review** (the developer's side, making the code fit):
-    S1–S144 in 6 phases: Phases 1 to 4 are done (27/11/2026), 5 and 6 are
-    planned only. Start a phase when the user names it.
+    S1–S148 in 6 phases: Phases 1 to 4 are done (27/11/2026), Phase 5 is
+    built in parts A to D (A and B done 19/12/2026), 6 is planned only.
+    Start a phase, or a part of one, when the user names it.
     Q1 (S7) is answered yes; Q2 (S9, Content-Security-Policy) is open, and
     the user asked for more detail first. "Add to 03: …" (something odd in
     the code) means file it as the next S number, check it against the code

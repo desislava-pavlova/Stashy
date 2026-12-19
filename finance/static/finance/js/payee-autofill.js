@@ -1,6 +1,7 @@
 // Wires a payee name input to Stashy's per-category memory and to a styled typeahead of
 // known payee names (instead of the browser's native <datalist> popup, which can't be made
-// to look like the rest of the app).
+// to look like the rest of the app). The transaction form starts it with data-payee-autofill
+// (see the end of this file).
 function stashyPayeeAutofill(config) {
     var payeeInput = config.payeeInput;
     if (!payeeInput) return;
@@ -52,17 +53,30 @@ function stashyPayeeAutofill(config) {
         comboBox.hidden = combos.length === 0;
     }
 
+    // One GET that gives the parsed JSON, or null when the request failed, the server answered
+    // with an error page or the reply isn't JSON: there is then simply nothing to suggest.
+    function getJson(url) {
+        return fetch(url)
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .catch(function () { return null; });
+    }
+
+    // Each lookup gets a number, and typing takes one too. An answer that arrives after a newer
+    // lookup began, or after the name changed again, is dropped: it would fill in the category,
+    // memo and amount of a payee that is no longer in the box.
+    var latestLookup = 0;
+
     function lookupCombos(name) {
-        fetch(config.autofillUrl + '?name=' + encodeURIComponent(name))
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                var combos = (data && data.combos) || [];
-                if (combos.length === 1) {
-                    applyCombo(combos[0]);
-                } else if (combos.length > 1) {
-                    renderCombos(combos);
-                }
-            });
+        var thisLookup = ++latestLookup;
+        getJson(config.autofillUrl + '?name=' + encodeURIComponent(name)).then(function (data) {
+            if (thisLookup !== latestLookup) return;
+            var combos = (data && data.combos) || [];
+            if (combos.length === 1) {
+                applyCombo(combos[0]);
+            } else if (combos.length > 1) {
+                renderCombos(combos);
+            }
+        });
     }
 
     function renderNames(matches) {
@@ -88,6 +102,7 @@ function stashyPayeeAutofill(config) {
     var debounceTimer;
     payeeInput.addEventListener('input', function () {
         clearTimeout(debounceTimer);
+        latestLookup++;
         hideCombo();
         var value = payeeInput.value.trim();
         if (!value) {
@@ -107,10 +122,26 @@ function stashyPayeeAutofill(config) {
     });
 
     if (config.payeeListUrl) {
-        fetch(config.payeeListUrl)
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                knownNames = (data && data.payees) || [];
-            });
+        getJson(config.payeeListUrl).then(function (data) {
+            knownNames = (data && data.payees) || [];
+        });
     }
 }
+
+// Starts itself on the payee field of the transaction form. The element carries the two
+// addresses; the other boxes are found by their form field names in the same <form>.
+document.querySelectorAll('[data-payee-autofill]').forEach(function (field) {
+    var payeeInput = field.querySelector('input');
+    var form = payeeInput && payeeInput.form;
+    if (!form) return;
+    stashyPayeeAutofill({
+        payeeInput: payeeInput,
+        categorySelect: form.elements.namedItem('category'),
+        memoInput: form.elements.namedItem('memo'),
+        amountInput: form.elements.namedItem('amount'),
+        nameSuggestions: field.querySelector('[data-payee-names]'),
+        suggestions: field.querySelector('[data-payee-combos]'),
+        autofillUrl: field.dataset.autofillUrl,
+        payeeListUrl: field.dataset.payeeListUrl,
+    });
+});

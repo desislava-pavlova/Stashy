@@ -1,6 +1,7 @@
 """Small pieces several view modules share: column sorting, paging, the
-safe "next" redirect, plurals, what the Watched-expenses picker needs on
-two pages, and the inputs a report is built from."""
+safe "next" redirect, the Cancel link of a form or delete page, plurals,
+what the Watched-expenses picker needs on two pages, and the inputs a
+report is built from."""
 
 from django.core.paginator import Paginator
 from django.db.models import Case, DecimalField, F, When
@@ -110,6 +111,19 @@ def safe_next(request, url):
     """`url` if it stays on this site, else "" - never redirect
     off-site (see `same_site.stays_on_this_site()`)."""
     return url if stays_on_this_site(request, url) else ""
+
+
+class CancelLinkMixin:
+    """Gives a form or delete page its Cancel link: the list the view
+    goes on to after saving or deleting. It is a real address, so Cancel
+    works however the page was reached. (`history.back()` leaves Stashy
+    when the page was opened from outside, and after a refused save it
+    goes back only as far as the empty form.)"""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = str(self.success_url)
+        return context
 
 
 def plural(count, word, many=None):

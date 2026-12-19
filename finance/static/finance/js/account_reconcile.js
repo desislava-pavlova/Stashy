@@ -18,10 +18,7 @@
     const markAllButton = document.getElementById('mark-all-btn');
 
     function formatAmount(value) {
-        const number = stashyNumber(Math.abs(value), 2);
-        const signed = (value < 0 ? '-' : '') + number;
-        if (!symbol) return signed;
-        return suffix ? signed + ' ' + symbol : (value < 0 ? '-' + symbol + number : symbol + signed);
+        return stashyMoney(value, symbol, suffix);
     }
 
     function recalc() {

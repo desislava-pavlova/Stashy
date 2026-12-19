@@ -1,4 +1,8 @@
 {% extends "finance/base.html" %}
+{% comment %}
+  The "Are you sure?" page for a delete. The view gives it `object` and `cancel_url` (where
+  Cancel goes back to); a page that extends it fills `delete_title` and `delete_warning`.
+{% endcomment %}
 {% block title %}Delete · Stashy{% endblock %}
 {% block content %}
 <div class="card p-4 mx-auto mt-4" style="max-width: 560px;">
@@ -14,7 +18,7 @@
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         <button type="submit" class="btn btn-danger">Yes, delete it</button>
-        <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
     </form>
 </div>
 {% endblock %}

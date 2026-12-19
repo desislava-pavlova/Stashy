@@ -9,7 +9,7 @@ from datetime import date, timedelta
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView
@@ -20,6 +20,7 @@ from .. import regional
 from ..forms.reminders import ReminderForm
 from ..models import Reminder
 from ..tips import REMINDER_TIPS
+from ._helpers import CancelLinkMixin
 
 
 def _reminder_window_cutoff(window, today):
@@ -72,19 +73,12 @@ def reminder_list(request):
     return render(request, "finance/reminders/reminder_list.html", context)
 
 
-REMINDER_FORM_EXTRA_CONTEXT = {
-    "tips": REMINDER_TIPS,
-    "reminder_type_filter": True,
-    "unit_words": Reminder.FREQUENCY_UNIT_WORDS,
-}
-
-
-class ReminderCreateView(CreateView):
+class ReminderCreateView(CancelLinkMixin, CreateView):
     model = Reminder
     form_class = ReminderForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/reminders/reminder_form.html"
     success_url = reverse_lazy("finance:reminder_list")
-    extra_context = {"title": "Add reminder", **REMINDER_FORM_EXTRA_CONTEXT}
+    extra_context = {"title": "Add reminder", "tips": REMINDER_TIPS}
 
 
 def reminder_edit(request, pk):
@@ -93,11 +87,12 @@ def reminder_edit(request, pk):
     the edit applies to just this one or the whole series before showing
     the form."""
     reminder = get_object_or_404(Reminder, pk=pk)
+    cancel_url = reverse("finance:reminder_list")
     root = reminder.series if reminder.series_id else reminder
     has_connection = bool(reminder.series_id) or root.occurrences.exists()
     scope = request.POST.get("scope") or request.GET.get("scope")
     if has_connection and scope not in ("this", "series"):
-        context = {"reminder": reminder}
+        context = {"reminder": reminder, "cancel_url": cancel_url}
         return render(request, "finance/reminders/reminder_edit_scope.html", context)
 
     if request.method == "POST":
@@ -115,12 +110,13 @@ def reminder_edit(request, pk):
         "form": form,
         "title": "Edit reminder",
         "scope": scope if has_connection else None,
-        **REMINDER_FORM_EXTRA_CONTEXT,
+        "cancel_url": cancel_url,
+        "tips": REMINDER_TIPS,
     }
-    return render(request, "finance/generic_form.html", context)
+    return render(request, "finance/reminders/reminder_form.html", context)
 
 
-class ReminderDeleteView(DeleteView):
+class ReminderDeleteView(CancelLinkMixin, DeleteView):
     model = Reminder
     template_name = "finance/reminders/reminder_confirm_delete.html"
     success_url = reverse_lazy("finance:reminder_list")

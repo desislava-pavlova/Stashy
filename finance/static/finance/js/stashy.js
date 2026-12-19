@@ -1,4 +1,6 @@
-// Stashy page behavior: light/dark theme toggle and date pickers.
+// Stashy page behavior on every page: the light/dark theme toggle, date pickers, and the small
+// things a template asks for with a data- attribute (data-range-date, data-auto-submit,
+// data-confirm, data-select-all) instead of a script of its own.
 (function () {
     const STORAGE_KEY = 'stashy-theme';
     const root = document.documentElement;
@@ -73,5 +75,27 @@
                 if (range.value !== 'custom') range.value = 'custom';
             });
         });
+    });
+
+    // data-auto-submit on a filter control sends its form as soon as the value changes, so the
+    // page needs no Apply button. One listener on the document also covers a control added later.
+    document.addEventListener('change', function (event) {
+        const control = event.target.closest('[data-auto-submit]');
+        if (control && control.form) control.form.submit();
+    });
+
+    // data-confirm="Question?" on a link or button asks first; answering Cancel stops the click.
+    document.addEventListener('click', function (event) {
+        const control = event.target.closest('[data-confirm]');
+        if (control && !window.confirm(control.dataset.confirm)) event.preventDefault();
+    });
+
+    // data-select-all="name" on a checkbox: ticking it ticks every checkbox of that name in its
+    // form, and unticking it clears them again.
+    document.addEventListener('change', function (event) {
+        const master = event.target.closest('[data-select-all]');
+        if (!master) return;
+        const boxes = (master.form || document).querySelectorAll('input[name="' + master.dataset.selectAll + '"]');
+        boxes.forEach(function (box) { box.checked = master.checked; });
     });
 })();

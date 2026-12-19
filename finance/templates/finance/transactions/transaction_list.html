@@ -20,7 +20,7 @@
     <fieldset id="transaction-filter-fields">
     <div class="row g-2 mb-2">
         <div class="col-md-3">
-            <select name="range" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Date range">
+            <select name="range" class="form-select form-select-sm" data-auto-submit aria-label="Date range">
                 {% for value, label in range_choices %}<option value="{{ value }}" {% if range == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
         </div>
@@ -31,7 +31,7 @@
             <input type="text" name="end" class="form-control form-control-sm" data-datepicker data-range-date placeholder="End" value="{{ end|sdate }}" aria-label="End date" autocomplete="off">
         </div>
         <div class="col-md-3">
-            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Reconciliation status">
+            <select name="status" class="form-select form-select-sm" data-auto-submit aria-label="Reconciliation status">
                 <option value="">All Transactions</option>
                 <option value="reconciled" {% if status == "reconciled" %}selected{% endif %}>Reconciled</option>
                 <option value="unreconciled" {% if status == "unreconciled" %}selected{% endif %}>Unreconciled</option>
@@ -40,7 +40,7 @@
     </div>
     <div class="row g-2">
         <div class="col-md-3">
-            <select name="account" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Account">
+            <select name="account" class="form-select form-select-sm" data-auto-submit aria-label="Account">
                 <option value="">All accounts</option>
                 {% for a in accounts %}<option value="{{ a.pk }}" {% if selected_account == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
             </select>

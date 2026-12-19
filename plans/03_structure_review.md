@@ -272,6 +272,9 @@ Checked, so nobody has to check again:
   *12/11/2026 (template review): `history.back()` is in 4 templates, not 1:
   `generic_form`, `generic_confirm_delete`, `reminder_edit_scope` and
   `transaction_form`. S19's real Cancel link covers all four.*
+  *Done 19/12/2026 (part B): no template has an inline script, an event
+  attribute or a `javascript:` link, and a test fails for one. The header
+  itself is still item 5.10.*
 - **S10 — Small hardening odds and ends.**
   - `manage.py check --deploy` shows four HTTPS warnings that can never
     apply to a localhost-only app. Silence those four by name, with a
@@ -405,7 +408,8 @@ Checked, so nobody has to check again:
   - **Dates in imports:** `importing._parse_date()` repeats
     `regional.parse_date()`.
   - *The Python parts were done 25/11/2026 (item 3.4); the category totals
-    are S96 (4.4) and the JavaScript is Phase 5.*
+    are S96 (4.4) and the JavaScript (`format.js`, Chart.js only where
+    there is a chart) was done 19/12/2026 (item 5.4).*
 - **S19 — Templates repeat themselves, and the generic form isn't
   generic.**
   - **Shared page frame:** seven pages (the 5 picker and PIN pages, the
@@ -451,7 +455,8 @@ Checked, so nobody has to check again:
     of `javascript:history.back()`, which leaves Stashy if the page was
     opened directly.
   - *The shared frame was done 19/12/2026 (item 5.1). The generic form,
-    auto-submit and Cancel parts are items 5.2 and 5.3.*
+    auto-submit and Cancel parts are items 5.2 and 5.3, done the same day
+    (part B).*
 - **S20 — Small Django habits and rule slips.**
   - `reminder_skip` checks for POST by hand (a GET redirects); everything
     else uses `@require_POST` (a GET gets "405 not allowed").
@@ -1914,7 +1919,56 @@ Filed here:
   income and expense card subtracts two numbers the module already has;
   the unreachable defensive lines in `reporting.py` that no test reaches.
 
-<!-- Next number: S145 -->
+### V. Found by the reviews of Phase 5, part B (19/12/2026)
+
+The front-end and code reviewers read part B. Neither found anything
+Critical. Done on the spot: **a refused edit's Cancel went to the account
+just picked in the form** instead of the one the transaction is in (a
+bound ModelForm copies the posted values onto its instance, so the address
+was read too late; it is now worked out before the form is built, with a
+test that fails on the old order), the unsafe `?next=` test also tries
+`javascript:` and a backslash address, a test that every `data-` attribute
+the reminder form sets is read by name in `forms.js` (a typo on both
+sides used to pass), and `format.js`'s comment saying "every page". What
+is left, none of it caused by part B unless it says so:
+- **S145 — Edit mode's payee-name fetch is not hardened** (front-end
+  reviewer; Phase 5, 5.8). `loadPayeeNames()` in `transaction-quick-edit.js`
+  has no `response.ok` check and no failure handler, and `payeeNamesLoaded`
+  is set before the fetch, so an error page leaves Edit mode with no
+  payee suggestions and an unhandled error in the console, until the page
+  is reloaded. `payee-autofill.js` already has `getJson()` for this.
+  S67 listed only the other script. **Fix:** the same pattern.
+- **S146 — Three small leftovers in the scripts and templates** (front-end
+  reviewer; Phase 5, 5.8). `dashboard.js` writes `mainCurrency` into
+  `innerHTML` (a currency symbol from a fixed list, so safe, but
+  `textContent` and a span is cleaner); `data-finish-button` in
+  `accounts/account_reconcile_review.html` is written and no script reads
+  it. Both older than part B.
+- **S147 — Reports' six filter labels have no `for=`** (front-end reviewer;
+  Phase 5, 5.6; older than part B). `reports/reports.html` writes each
+  `<label>` beside `{{ form.range }}` and the others without linking them,
+  so a screen reader reads the fields with no name. **Fix:** `for="{{
+  form.range.id_for_label }}"` and the same for the rest, with S29.
+- **S148 — Three small code notes on the Cancel link** (code reviewer;
+  Phase 5, after the parts). (a) `CancelLinkMixin` turns a missing
+  `success_url` into the text "None", and is wrong for a view that
+  overrides `get_success_url()`; raise `ImproperlyConfigured` for a
+  missing one, or read `get_success_url()`. (b) The account register's
+  address is built in three places in `views/transactions.py`, and
+  `_form_cancel_url()` mirrors the after-save rule, so the two can drift;
+  one small helper would serve both. (c) `CategoryParentSelect` is now also
+  the Reminder form's Category select, so "Parent" misleads; a name like
+  `TypeTaggedCategorySelect` would read better.
+- **Your call, not a bug:** Cancel is now always the list (or a safe
+  `?next=`). Edit account, Edit payee and Add transaction with `?account=`
+  are opened from a detail page, so Cancel no longer returns there, while
+  the old Back did. It matches where Save goes. If you would rather Cancel
+  went back to the detail page, the account and payee views would have
+  to honour a safe `?next=` the way the transaction views do (they ignore
+  it today), and the three links in `account_detail.html` and
+  `payee_detail.html` would send it.
+
+<!-- Next number: S149 -->
 
 ---
 
@@ -2792,12 +2846,52 @@ this order because each part builds on the one before:
   frame's parts on all seven kinds of page, the tagline on three, the
   welcome step's scripts in order, the wider card, and a test that fails for
   a second copy of the frame.*
-- [ ] **5.2** `forms.js` and `data-` attributes instead of the scripts in
-  `generic_form.html`; a real Cancel link.
-- [ ] **5.3** `data-auto-submit` instead of `onchange=`; the remaining
-  inline scripts into static files.
-- [ ] **5.4** One shared money formatter in a small `format.js`; Chart.js
-  loads only on pages with charts.
+- [x] **5.2** `forms.js` and `data-` attributes instead of the scripts in
+  `generic_form.html`; a real Cancel link. *Done 19/12/2026: the page is
+  now `form_page.html` (and `generic_confirm_delete.html` is
+  `delete_page.html`), renamed first on its own and checked against the
+  rendered HTML of 76 pages before anything else changed. The five
+  scripts became one `forms.js` with four behaviours, each asked for by a
+  `data-` attribute that the form class sets on its own field, so the
+  template has no flags any more: `data-options-follow` (the Category
+  form's Parent list follows Type), `data-disables` (No end date),
+  `data-hide-rows` with `data-hide-rows-when` (a one-time reminder hides
+  four rows) and `data-unit-follows` with `data-unit-words` (the interval's
+  "week(s)"). A second field is named by its form field name, found in the
+  same form. The reminders' banner moved into `reminders/reminder_form.html`,
+  which extends `form_page.html` and fills its new `form_top` block, as S19
+  asked. The unit words used to travel in a `json_script` block; they are
+  now a JSON attribute on the interval box, so the page has no script data
+  at all. Cancel is a real link on all four pages S9 named, and on the
+  nine add, edit and delete pages of accounts, categories and payees:
+  class views get `{{ cancel_url }}` from the new `CancelLinkMixin` (their
+  success address), the reminder and transaction views build it
+  themselves. It is the list, or the page the person came from when a safe
+  `?next=` says so (Claude's call: it used to be the browser's Back, which
+  after a refused save only went back one more step of the same form).*
+- [x] **5.3** `data-auto-submit` instead of `onchange=`; the remaining
+  inline scripts into static files. *Done 19/12/2026: `data-auto-submit`
+  (Transactions' three filters, Payees', Reminders') and two more small
+  attributes, `data-confirm="Question?"` (the recovery-code page's
+  "continue?") and `data-select-all="name"` (Category usage's header box),
+  are three delegated listeners in `stashy.js`, so they also work for rows
+  a script adds later. The Add transaction page's own call became
+  `data-payee-autofill` plus the two addresses and the two suggestion
+  boxes as `data-` attributes; `payee-autofill.js` starts itself from
+  them and the boxes' ids are gone. The theme script in the `<head>` is
+  `theme-init.js` (a plain script in the head, so the page still never
+  flashes the wrong theme and the 500 page, which has no context, still
+  works). No template has an inline `<script>`, an `on…=` attribute or a
+  `javascript:` link, and `TemplateScriptTests` fails for one, which is
+  what 5.10 needs. `json_script` blocks stay: they are data, not code.*
+- [x] **5.4** One shared money formatter in a small `format.js`; Chart.js
+  loads only on pages with charts. *Done 19/12/2026: `format.js`
+  (`stashyNumber()`, `stashyMoney()`) loads on every app page before
+  `stashy.js`; the dashboard's and the reconcile page's copies of the
+  formatter are one line each. Chart.js and `charts.js` (colours only now,
+  plus the new `stashyAlpha()`) load through `includes/chart_scripts.html`
+  on the dashboard and Reports only, so the other 40-odd pages no longer
+  download about 200 KB they never use.*
 - [ ] **5.5** S26 and S27: the two reconcile steps' layout (Mark all on
   the left, the buttons on the right; labels on the left, values lined up
   on the right). With S135: the first step's date box gets the same
@@ -2809,13 +2903,34 @@ this order because each part builds on the one before:
   has no label and no `aria-label` (`_pin_widget()` in `forms/auth.py`
   could add `"aria-label": "PIN"`), and the "Categories" label on the
   wizard's Watched expenses step has no `for`, so its dropdown button
-  isn't named by it.*
+  isn't named by it.* *Also S147 (Reports' six filter labels have no
+  `for=`), from part B's front-end check.*
 - [ ] **5.7** S30: the error pages' tag (gold 404, red 500).
 - [ ] **5.8** S36 and S37: the small on-screen slips and the template
-  leftovers.
-- [ ] **5.9** S67 and S100: the JavaScript and CSS tidy-ups, and Edit
+  leftovers. *With S145 and S146 (Edit mode's payee-name fetch, and two
+  small leftovers in the scripts and templates), from part B's checks.*
+- [x] **5.9** S67 and S100: the JavaScript and CSS tidy-ups, and Edit
   mode's "Could not save" message, which blames the connection for every
-  failure.
+  failure. *Done 19/12/2026, all of S67: `payee-autofill.js` handles a
+  failed, error or non-JSON reply (no suggestions, no error) and drops an
+  answer that is older than the last keystroke or lookup (a counter);
+  `stashyNumber()` no longer swaps the no-break space for a plain one
+  (Claude's call: that swap was only there for canvas text, which never
+  wraps, and `regional` promises HTML amounts never wrap; the default is
+  the same no-break space the server writes); `dashboard.js` lost the
+  Uncategorized branch (`_reportable()` needs a category, so an id of
+  `null` never arrives); the sidebar's whites and the two Difference
+  tints are tokens (`--stashy-on-forest*`, `--stashy-diff-good/-bad`,
+  written in both themes; nothing changes on screen except the login
+  art's subtitle, 78% white before and 74% now, to share the sidebar's
+  muted token), and a test fails for a colour written in any rule;
+  `reports.js` calls `stashyAlpha(color, 0.13)` instead of appending
+  `22` to a hex colour, and a test checks the token is a six-digit hex in
+  both themes. S100: Edit mode says what happened: signed out or a page
+  that moved ("the page is out of date, or you were signed out. Reload
+  it"), a server error ("Stashy ran into a problem. Try again in a
+  moment"), any other answer by its number, and "check your connection"
+  only when the request never got a reply.*
 - [ ] **5.11** S84: one `includes/form_field.html`, whose error box has
   the id the box's `aria-describedby` names. Before 5.10.
 - [ ] **5.10** S9 (only if Q2 is yes), last: the Content-Security-Policy

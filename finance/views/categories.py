@@ -13,7 +13,7 @@ from ..forms.categories import CategoryForm
 from ..ids import as_id, as_ids
 from ..models import Category, Transaction, category_name_order, grouped_categories
 from ..tips import CATEGORY_TIPS
-from ._helpers import plural
+from ._helpers import CancelLinkMixin, plural
 
 
 class CategoryListView(ListView):
@@ -37,12 +37,12 @@ class CategoryListView(ListView):
         return ctx
 
 
-class CategoryCreateView(CreateView):
+class CategoryCreateView(CancelLinkMixin, CreateView):
     model = Category
     form_class = CategoryForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:category_list")
-    extra_context = {"title": "Add category", "tips": CATEGORY_TIPS, "category_type_filter": True}
+    extra_context = {"title": "Add category", "tips": CATEGORY_TIPS}
 
 
 class SystemManagedCategoryGuard:
@@ -72,15 +72,15 @@ class SystemManagedCategoryGuard:
         return super().dispatch(request, *args, **kwargs)
 
 
-class CategoryUpdateView(SystemManagedCategoryGuard, UpdateView):
+class CategoryUpdateView(CancelLinkMixin, SystemManagedCategoryGuard, UpdateView):
     model = Category
     form_class = CategoryForm
-    template_name = "finance/generic_form.html"
+    template_name = "finance/form_page.html"
     success_url = reverse_lazy("finance:category_list")
-    extra_context = {"title": "Edit category", "tips": CATEGORY_TIPS, "category_type_filter": True}
+    extra_context = {"title": "Edit category", "tips": CATEGORY_TIPS}
 
 
-class CategoryDeleteView(SystemManagedCategoryGuard, DeleteView):
+class CategoryDeleteView(CancelLinkMixin, SystemManagedCategoryGuard, DeleteView):
     model = Category
     template_name = "finance/categories/category_confirm_delete.html"
     success_url = reverse_lazy("finance:category_list")

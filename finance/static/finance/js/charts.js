@@ -1,18 +1,18 @@
-// Shared Chart.js setup: Stashy's number style, and colors that follow the light/dark theme.
+// Shared Chart.js setup: colors that follow the light/dark theme, and Stashy's number style on
+// the axes and tooltips (stashyNumber, from format.js). Only the pages with charts load this
+// file, after Chart.js itself.
 
 function stashyCssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-// The viewer's number format (D10), set on <body> by base.html and read at each call.
-function stashyNumber(value, decimals) {
-    const thousands = (document.body.dataset.thousandsSeparator || ' ').replace(/ /g, ' ');
-    const decimalMark = document.body.dataset.decimalSeparator || '.';
-    const formatted = new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-        .format(value);
-    const [whole, fraction] = formatted.split('.');
-    const grouped = whole.replace(/,/g, thousands);
-    return fraction ? grouped + decimalMark + fraction : grouped;
+// A "#rrggbb" color at the given opacity, as "rgba(r, g, b, opacity)". Anything else (a named
+// color, "rgb(...)") comes back unchanged: the fill is then fully opaque, never broken.
+function stashyAlpha(color, opacity) {
+    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+    if (!match) return color;
+    const [red, green, blue] = match.slice(1).map(function (part) { return parseInt(part, 16); });
+    return 'rgba(' + red + ', ' + green + ', ' + blue + ', ' + opacity + ')';
 }
 
 (function () {
