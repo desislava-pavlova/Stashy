@@ -69,7 +69,7 @@ def reminder_list(request):
         "show_done": show_done,
         "today": today,
     }
-    return render(request, "finance/reminder_list.html", context)
+    return render(request, "finance/reminders/reminder_list.html", context)
 
 
 REMINDER_FORM_EXTRA_CONTEXT = {
@@ -98,7 +98,7 @@ def reminder_edit(request, pk):
     scope = request.POST.get("scope") or request.GET.get("scope")
     if has_connection and scope not in ("this", "series"):
         context = {"reminder": reminder}
-        return render(request, "finance/reminder_edit_scope.html", context)
+        return render(request, "finance/reminders/reminder_edit_scope.html", context)
 
     if request.method == "POST":
         form = ReminderForm(request.POST, instance=reminder)
@@ -122,7 +122,7 @@ def reminder_edit(request, pk):
 
 class ReminderDeleteView(DeleteView):
     model = Reminder
-    template_name = "finance/reminder_confirm_delete.html"
+    template_name = "finance/reminders/reminder_confirm_delete.html"
     success_url = reverse_lazy("finance:reminder_list")
 
     def get_context_data(self, **kwargs):

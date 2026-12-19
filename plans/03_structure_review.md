@@ -450,6 +450,8 @@ Checked, so nobody has to check again:
   - **Cancel button:** it becomes a real link back to the list instead
     of `javascript:history.back()`, which leaves Stashy if the page was
     opened directly.
+  - *The shared frame was done 19/12/2026 (item 5.1). The generic form,
+    auto-submit and Cancel parts are items 5.2 and 5.3.*
 - **S20 — Small Django habits and rule slips.**
   - `reminder_skip` checks for POST by hand (a GET redirects); everything
     else uses `@require_POST` (a GET gets "405 not allowed").
@@ -511,7 +513,7 @@ Stashy.
 | S25 | 11/11/2026 | `finance/services/importing.py`, `_detect_date_format()` and the comment above it | You'd like date detection to cover the whole file: one date like `1/13/2022` means every date in it is month-first. **It already works that way (Claude checked the code):** every row's date is looked at before any row is read, and the first date that can only be read one way settles the whole file, so with `1/13/2022` anywhere, `03/04/2022` is read as 4 March. Two things make it look otherwise. The comment says "Ambiguous rows … are skipped", which means skipped *while guessing*, not left out of the import. And today's tests have only one row each, so nothing proves an earlier ambiguous row follows a later deciding one. Fix: reword the comment, and add a test with ambiguous rows before the deciding one. Claude's find: a file mixing both ways (`13/01/2022` and `01/13/2022`) trusts whichever comes first. Under plan 04's R3 (a date Stashy can't read fails the import, listing the rows), such a file will fail and say which rows, which is enough. Proposed phase: 2 (documentation and tests). | **done 16/11/2026** (item 2.6) |
 | S26 | 11/11/2026 | `finance/templates/finance/account_reconcile_review.html`, the reconcile page | **Mark all** sits on its own line above the two tables, on the right, while **Finish reconciling** and **Cancel** are at the very bottom, on the left. You'd like one line: Mark all on the left, Finish reconciling and Cancel on the right, on the line where Mark all is now. Proposed phase: 5 (templates). | open |
 | S27 | 12/11/2026 | `finance/templates/finance/account_reconcile_start.html`, the reconcile page's first step | Today only **Opening balance** is a row with its label on the left and the amount on the right. The two statement boxes have their labels above them, fill the card's width, and the balance box has the hint "The ending balance shown on your bank or card statement." under it. You'd like all three as rows, labels on the left and values on the right, with the hint centred below. **Claude's suggestion (your choice):** the three rows as you describe, with the two boxes only as wide as a date or an amount, right-aligned, so the three values line up under each other like on a statement. The hint goes under its own label, on the left, small and grey, instead of centred below: it stays next to what it explains, and the right side stays a clean column of values. Start reconciling and Cancel go on the right, the same side as on the next page after S26. On a phone the rows fall back to the label above its box. Proposed phase: 5, with S26. *12/11/2026 (you): the hint under its label, on the left, on one line, not two. So the wording stays short ("as shown on your bank or card statement") and the label side is wide enough to hold it on one line on a normal screen; only a phone may wrap it.* | open (decided 12/11/2026) |
-| S28 | 12/11/2026 | `finance/templates/finance/` (34 pages and an `includes/` folder, all side by side) | You're uneasy that every template sits in one folder; you'd usually split them by area (transactions, reminders, …). **Claude:** both are normal in Django. One flat folder named `<thing>_<action>.html` is Django's own default (its generic views look for `finance/transaction_list.html`), and it's fine for small apps. At Stashy's size, folders per area are clearer, and the code is already split that way: `views/` has one module per area and the tests one file per area. So the templates follow the same map: `accounts/` (list, detail, delete, transfer, both reconcile steps), `categories/`, `payees/`, `transactions/`, `reminders/`, `imports/`, `reports/` (with its three report-only pieces from `includes/`), `settings/`, `dashboard/`, `welcome/`. Shared pages stay at the top of `finance/`: `base.html`, `error_page.html`, and S19's `form_page.html` and `delete_page.html`; `includes/` keeps only pieces several areas use. Two folders stay where they are, because Django looks for them by name: `registration/` (the picker and PIN pages; Django's login view looks there) and `404.html`/`500.html` at the top. Claude's call: files keep their full names (`transactions/transaction_list.html`, not `transactions/list.html`), so PyCharm's tabs and search results never show five files all called `list.html`. The work is mechanical: move the files, update each view's `template_name`, the `{% extends %}`/`{% include %}` paths and the tests that name a template. Proposed phase: 5, as its first step, so S19's new files land straight in their folders. *12/11/2026 (you): "folders it is", and you accept Claude's other suggestions here and in S19, S25 and S27.* *Later on 12/11/2026 (you): each layout sits with the pages that use it ("by use"), not all layouts together. So `welcome_base.html` goes into `welcome/` with the five steps, and the error pages' layout leaves `finance/` to sit beside `404.html` and `500.html` at the top of `finance/templates/`, renamed `error_base.html` (Stashy names its layouts `*_base.html`, like `welcome_base.html`). `404.html` and `500.html` themselves don't move: Django looks them up by exact name at the top, and moving them would need our own error handlers in `stashy/urls.py`. The only cost: `error_base.html` is outside the app's own `finance/` folder, which normally keeps names from clashing with another app's, and nothing Stashy installs has a template of that name.* | open (decided 12/11/2026) |
+| S28 | 12/11/2026 | `finance/templates/finance/` (34 pages and an `includes/` folder, all side by side) | You're uneasy that every template sits in one folder; you'd usually split them by area (transactions, reminders, …). **Claude:** both are normal in Django. One flat folder named `<thing>_<action>.html` is Django's own default (its generic views look for `finance/transaction_list.html`), and it's fine for small apps. At Stashy's size, folders per area are clearer, and the code is already split that way: `views/` has one module per area and the tests one file per area. So the templates follow the same map: `accounts/` (list, detail, delete, transfer, both reconcile steps), `categories/`, `payees/`, `transactions/`, `reminders/`, `imports/`, `reports/` (with its three report-only pieces from `includes/`), `settings/`, `dashboard/`, `welcome/`. Shared pages stay at the top of `finance/`: `base.html`, `error_page.html`, and S19's `form_page.html` and `delete_page.html`; `includes/` keeps only pieces several areas use. Two folders stay where they are, because Django looks for them by name: `registration/` (the picker and PIN pages; Django's login view looks there) and `404.html`/`500.html` at the top. Claude's call: files keep their full names (`transactions/transaction_list.html`, not `transactions/list.html`), so PyCharm's tabs and search results never show five files all called `list.html`. The work is mechanical: move the files, update each view's `template_name`, the `{% extends %}`/`{% include %}` paths and the tests that name a template. Proposed phase: 5, as its first step, so S19's new files land straight in their folders. *12/11/2026 (you): "folders it is", and you accept Claude's other suggestions here and in S19, S25 and S27.* *Later on 12/11/2026 (you): each layout sits with the pages that use it ("by use"), not all layouts together. So `welcome_base.html` goes into `welcome/` with the five steps, and the error pages' layout leaves `finance/` to sit beside `404.html` and `500.html` at the top of `finance/templates/`, renamed `error_base.html` (Stashy names its layouts `*_base.html`, like `welcome_base.html`). `404.html` and `500.html` themselves don't move: Django looks them up by exact name at the top, and moving them would need our own error handlers in `stashy/urls.py`. The only cost: `error_base.html` is outside the app's own `finance/` folder, which normally keeps names from clashing with another app's, and nothing Stashy installs has a template of that name.* | done 19/12/2026 (item 5.0) |
 | S29 | 12/11/2026 | `finance/templates/finance/settings.html` (Watched expenses card) and `welcome_watched_expenses.html`, with `includes/category_checkbox_filter.html` | Found while checking the two red "Invalid id reference" marks PyCharm shows in `settings.html`. **Those two are false alarms (Claude checked the rendered page):** every label points at a box that exists (`id_main_currency`, …, `id_watched_expenses_title`) and no id repeats. PyCharm reads the template as plain HTML, so it takes `{{ field.id_for_label }}` as a literal id; nothing to change in the code. The real find: the **Categories** label next to the tick-some-categories dropdown has no `for`, and the dropdown's button has no id, so clicking the word does nothing and a screen reader doesn't connect the two. Fix: the include gives its button an id built from `field_name`, and both pages' Categories labels point at it with `for` (clicking the label then opens the dropdown). Transactions has no visible label there and needs none: its button text already says "All categories" or "3 categories selected". Proposed phase: 5 (templates). | open |
 | S30 | 12/11/2026 | `finance/templates/404.html`, `500.html` and their shared `finance/error_page.html` (`error_base.html` beside them after S28) | You like how the two error pages look, but they're hard to tell apart from the PIN login page: same squirrel, same card, nothing that says "error". You chose a small coloured tag above the heading, with a warning icon (`bi-exclamation-triangle-fill`, from the Bootstrap Icons Stashy already ships): **Error 404** in soft gold (a missing page is a mild problem, usually an old link) and **Error 500** in soft red (something really broke). Everything else stays as it is: the squirrel, the wordmark, the headings, the text and the button. How: `error_page.html` gets a block for the tag and each page fills in its code and colour. The 500 page gets no context, and the tag needs none (plain HTML and a class). Claude's call: the colours come from the tokens the reminders' Overdue and Today badges already use (`--stashy-negative(-soft)`, `--stashy-gold-soft`/`--stashy-gold-ink`), as one shared pair of pill classes that those badges switch to as well, so the colours are defined once and dark mode comes for free. A test checks that each page shows its tag. Proposed phase: 5 (templates). | open (decided 12/11/2026) |
 | S31 | 12/11/2026 | `finance/views/dashboard.py`, `dashboard.html` (Net worth tile) | Found by the template review you asked for (12/11/2026), like S32-S37. The dashboard's net worth quietly leaves out every account whose currency has no known exchange rate. The Accounts page warns about this ("No known rate for USD — not included above"), and the dashboard view gets the same list (`missing_rates` from `convert_balances()`) but the page never shows it, so the total is simply lower, with no hint why. Fix: the same warning under the Net worth tile, from one small include that the Accounts page uses too (no copy-paste). A test with a USD account and no USD rate. Proposed phase: 1. | done 15/11/2026 (item 1.11) |
@@ -2735,10 +2737,61 @@ footer by its old name, "Total", and now skip it by position.*
 
 ## Phase 5 — Templates and JavaScript  (S28, S19, S18's JavaScript part, S26, S27, S29, S30, S35–S37, S67, S84, S100; S9 last, if Q2 is yes)
 
-- [ ] **5.0** S28 first: the templates move into folders per area, so
-  S19's new files land straight in their folders.
-- [ ] **5.1** One shared frame, `mascot_base.html`, for the seven picker,
+Built in four parts (Claude's call, 19/12/2026: 12 items is too many for
+one review, and Phases 1 to 3 went the same way), each one a commit, in
+this order because each part builds on the one before:
+- **A, the folders and the shared frame:** 5.0, 5.1 (S28, S19's frame).
+  First, because every later item lands in its final folder and the
+  frame's blocks, and nothing else can change the seven pages' markup
+  while they are being merged into one.
+- **B, JavaScript out of the HTML:** 5.2, 5.3, 5.4, 5.9 (S19's form and
+  auto-submit parts, S18's JavaScript part, S67, S100). Every script
+  that sits inside a template moves to a static file, which is also what
+  5.10 needs.
+- **C, what you see and hear:** 5.5, 5.6, 5.7, 5.8, 5.11 (S26, S27, S135,
+  S29, S35, S30, S36, S37, S84): the reconcile layout, labels and screen
+  reader names, the error pages' tag, small slips, the shared form field.
+- **D, the Content-Security-Policy header:** 5.10 (S9), only if Q2 is
+  yes. Last, because it needs every inline script gone and you to click
+  through each page once.
+
+- [x] **5.0** S28 first: the templates move into folders per area, so
+  S19's new files land straight in their folders. *Done 19/12/2026: 31
+  pages moved into `accounts/`, `categories/`, `dashboard/`, `imports/`,
+  `payees/`, `reminders/`, `reports/` (with its three report-only pieces
+  from `includes/`), `settings/` (the settings page, Change PIN, the
+  recovery code and the restore confirmation: their views are in
+  `views/settings.py`), `transactions/` and `welcome/` (with
+  `welcome_base.html`), all under `finance/templates/finance/` and each
+  keeping its full name. `error_page.html` became `error_base.html`
+  beside `404.html` and `500.html`. `includes/` keeps the nine pieces
+  several areas use (`missing_rates_hint.html` serves Accounts and the
+  dashboard, `category_checkbox_filter.html` Transactions, Settings and
+  the wizard). `generic_form.html` and `generic_confirm_delete.html` stay
+  at the top until item 5.2 renames them. 66 quoted names in 24 files
+  (templates, views, tests) were rewritten by a script that works on
+  bytes, so every file kept its own line endings. A test lists what may
+  sit at the top of `finance/`, and two more fail for a template name no
+  file has (an include in a branch no test reaches would hide one).*
+- [x] **5.1** One shared frame, `mascot_base.html`, for the seven picker,
   PIN, welcome and error pages, with the light/dark switch on all seven.
+  *Done 19/12/2026: `finance/mascot_base.html` holds the head, the squirrel,
+  the card with the wordmark and the switch, and `stashy.js`; a page fills
+  `card` (and `title`). The five picker and PIN pages extend it directly;
+  `welcome/welcome_base.html` and `error_base.html` are thin layouts over
+  it (the step counter and the date and number scripts; the "Back to
+  Stashy" button). The "Stash smarter." line is a block that login, the
+  picker and Create a stash fill with `includes/mascot_tagline.html`, so
+  the text is written once and the other pages show nothing (Claude's call:
+  an empty block by default, not the line by default, so a new page gets a
+  clean frame). The four welcome steps name their tab with `title` now (it
+  was `welcome_title`). The frame uses nothing from the context, since the
+  500 page gets none. New on screen: the light/dark switch on Forgot PIN,
+  the recovery code page, the 404 and the 500 page, and `stashy.js` loading
+  on the two error pages; everything else renders as before. Tests: the
+  frame's parts on all seven kinds of page, the tagline on three, the
+  welcome step's scripts in order, the wider card, and a test that fails for
+  a second copy of the frame.*
 - [ ] **5.2** `forms.js` and `data-` attributes instead of the scripts in
   `generic_form.html`; a real Cancel link.
 - [ ] **5.3** `data-auto-submit` instead of `onchange=`; the remaining
@@ -2751,7 +2804,12 @@ footer by its old name, "Total", and now skip it by position.*
   `form-control` class as the amount box, or says why not.
 - [ ] **5.6** S29 and S35: labels linked to their boxes, names for the
   controls a screen reader can't name, page headings, charts described,
-  and `.usage-empty` readable (G's note).
+  and `.usage-empty` readable (G's note). *Added 19/12/2026 from part A's
+  front-end check (both older than part A): the PIN box on the Log in page
+  has no label and no `aria-label` (`_pin_widget()` in `forms/auth.py`
+  could add `"aria-label": "PIN"`), and the "Categories" label on the
+  wizard's Watched expenses step has no `for`, so its dropdown button
+  isn't named by it.*
 - [ ] **5.7** S30: the error pages' tag (gold 404, red 500).
 - [ ] **5.8** S36 and S37: the small on-screen slips and the template
   leftovers.

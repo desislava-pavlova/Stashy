@@ -36,7 +36,7 @@ def import_transactions(request):
     recent_batches = ImportBatch.objects.select_related("account")[:15]
 
     context = {"form": form, "recent_batches": recent_batches, "tips": IMPORT_TIPS}
-    return render(request, "finance/import_form.html", context)
+    return render(request, "finance/imports/import_form.html", context)
 
 
 def _import_summary(result):

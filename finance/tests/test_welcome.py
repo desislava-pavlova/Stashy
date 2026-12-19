@@ -301,7 +301,7 @@ class WelcomeStepThreeTests(WelcomeWizardTestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/welcome_watched_expenses.html")
+        self.assertTemplateUsed(response, "finance/welcome/welcome_watched_expenses.html")
         self.assertContains(response, "Select a valid choice")
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.welcome_step, 2)

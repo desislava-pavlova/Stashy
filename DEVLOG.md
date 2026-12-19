@@ -7137,3 +7137,63 @@ The same habit found the bug above: the QA tester wrote tests for how the export
 **Files touched:** new `finance/report_tables.py`, `finance/tests/test_report_tables.py`; changed `finance/reporting.py`, `finance/views/reports.py`, `finance/views/exports.py`, `finance/views/_helpers.py`,
 `finance/filters.py`, `finance/forms/filters.py`, the tests (`test_reporting`, `test_reports`, `test_exports`, `test_project`); `CLAUDE.md`, `README.md`, `plans/03_structure_review.md`, `plans/04_fixes_and_changes_plan.md`,
 `plans/README.md`, this log. No migration, no template, no static file.
+
+## 19/12/2026 — Plan 03, Phase 5, part A: templates in folders per area, one frame for the pages outside the app (S28, S19)
+
+**What changed:** part A of plan 03's Phase 5 (items 5.0 and 5.1). The phase is built in four parts (A the folders and the frame, B JavaScript out of the HTML,
+C what you see and hear, D the Content-Security-Policy header if Q2 is yes), written into the plan first. 1,533 tests (1,525 before; 8 new, and still the one expected failure, R38),
+ruff clean, no migration, no data touched, no static file changed.
+- **5.0, S28: the templates move into folders per area.** 31 pages went into `accounts/`, `categories/`, `dashboard/`, `imports/`, `payees/`, `reminders/`, `reports/`, `settings/`,
+  `transactions/` and `welcome/`, all under `finance/templates/finance/`. Every page keeps its full name (`transactions/transaction_list.html`, not `transactions/list.html`), so PyCharm's tabs and
+  search results never show five files called `list.html`. `error_page.html` became `error_base.html`, beside `404.html` and `500.html`. 66 quoted names in 24 files (templates, views, tests)
+  were rewritten by a script.
+- **5.1, S19: one frame, `mascot_base.html`, for the seven kinds of page outside the app.** The picker, Log in, Create a stash, Forgot PIN, the recovery code, the welcome wizard and the error pages
+  each repeated the same 25 lines (head, squirrel, card, wordmark, scripts). They are now `mascot_base.html` plus what is theirs: login, the picker and Create fill `card` and `art_tagline`; Forgot PIN and the recovery
+  code fill `card`; `welcome/welcome_base.html` and `error_base.html` are thin layouts over it, and the wizard's steps and the 404 and 500 pages sit on those. The seven pages went from 311 lines to 153, and the frame and the tagline add 50, so about 110 lines fewer overall.
+- **Docs:** the plan (items ticked, S28 marked done), `plans/README.md`, `CLAUDE.md` (a templates bullet in the architecture map, the paths of `reports/reports.html`) and the README (the switch's new places).
+
+**What is different on screen:** the light/dark switch now sits in the card's top row on all seven kinds of page. Forgot PIN, the recovery code page, the 404 and the 500 page did not have it before (you chose
+that on 12/11/2026); the two error pages also load `stashy.js` now, which is what makes the switch work there. Everything else renders as before: a throwaway test recorded 66 pages (every page
+the app has, the welcome steps, the login with a wrong PIN, Create a stash with nothing filled in, the 404 and the 500 page) before the work, and after 5.0 all 66 were identical byte for byte;
+after 5.1 only the seven pages above differed, and only by the switch row, the script and a trailing space inside a class name (`class="login-card "`, which the welcome pages already had).
+
+**Why the code looks like this:**
+- **Two steps, in this order: move, then change.** 5.0 changes no markup at all, so the 66-page recording had to come out identical, and it did. Only then did 5.1 change markup, so its diff shows nothing but what was meant.
+  Doing both at once would leave a diff full of moved lines that hides the real change.
+- **A piece moves into an area's folder only if that area alone uses it.** The three report pieces (`report_card_header`, `report_category_table`, `report_vs_average_table`) are used only by Reports, so they went
+  to `reports/`. `missing_rates_hint.html` serves Accounts and the dashboard, `category_checkbox_filter.html` Transactions, Settings and the wizard: they stay in `includes/`. Change PIN, the recovery code and the restore's
+  confirmation went to `settings/` because their views live in `views/settings.py`: the template folders follow the code's own map.
+- **`404.html`, `500.html` and `registration/` stay where they are.** Django looks up the two error pages by exact name, and its login view looks in `registration/`. Moving them would mean our own handlers in `stashy/urls.py`
+  for no gain, so the thin error layout sits beside them instead.
+- **Three levels of templates, as Django's own documentation suggests.** The frames (`base.html` for the app, `mascot_base.html` for the rest), then thin layouts that sit with their pages (`welcome/welcome_base.html`,
+  `error_base.html`), then the pages. A child fills the parent's *blocks*, the way one fills slots; anything a child writes outside a block is ignored, and a block may sit inside another block (the wizard's `step_title`
+  sits inside `card`).
+- **The tagline is a block that is empty by default.** "Stash smarter." appears on login, the picker and Create a stash only, so those three fill `art_tagline` with one include, `includes/mascot_tagline.html`, and the text
+  exists once. The other way round (shown unless a page empties it) would have needed four pages to opt out, and a page added later would pick the line up without anyone deciding it should.
+- **`body_attributes` and `vendor_js` are blocks too, for the wizard's sake.** Its date box needs `<body data-date-format=...>` and flatpickr loaded before `stashy.js`, because `stashy.js` reads the date format and
+  calls flatpickr when it loads. A test pins that order, since nothing but the browser would notice it going wrong.
+- **The frame uses nothing from the context.** Django renders the 500 page with no request and no context, and an error page that itself raises while rendering is the worst kind. The frame only has static files and
+  fixed text; a test renders `500.html` the way Django does, with no context.
+- **Two tests guard the move itself.** One fails for a template name no file has, in an `{% extends %}` or `{% include %}` or in a view; Django looks an include up only when its branch runs, so a typo in a branch no test
+  reaches would stay hidden until a user hit it. Both were proved by putting a typo in a scratch copy of the templates and of one view. A third lists what may sit at the top of `finance/` (the two frames and the two generic
+  pages), so a new page goes into a folder, and a fourth fails for a second copy of the squirrel frame.
+- **The move was done by a script that works on bytes, not text.** Line endings differ file by file in this project (nine of the moved templates are CRLF, the rest LF), and a script that reads and writes text would turn
+  them all into one style. I checked the endings of every file I touched against a copy I took at the start; one of my own checks, a `grep` for the carriage-return character, had said "all LF", and a count in Python
+  found the nine. The script had kept them as they were, so nothing needed fixing, but the check that was wrong is worth remembering: count in Python, don't trust a grep for `\r` in this shell.
+
+**Teaching note: record the output before a refactor, and keep the move separate from the change.** A refactor that is "only moving files" can still break a page (one wrong name in one branch). Before I moved
+anything I wrote a throwaway test that rendered every page and saved its HTML (with the form's security token blanked, because it differs on every request) and ran it twice on the untouched code: the two recordings were
+identical, so the recording was trustworthy. After the move I ran it again and compared with `cmp`: identical. That is the proof "nothing changed", and it is much stronger than "the tests pass", because no test looks at
+most of what a page prints. Then I changed the markup and compared again, ignoring blank space between tags, so the diff listed exactly the seven pages and exactly the lines I meant to change. The same habit is
+why the new tests were run against the old templates too: they fail there (no switch on four pages, the layout test, the second copy of the frame), which shows they test the change and not just the new code.
+
+**What the review changed.** Only the front-end check ran (no Python logic, model, query or setting moved, so no code, database or security review: the Python edits are template names in views and tests).
+It found nothing Critical or Should fix: every `{% extends %}` and `{% include %}` target exists, every block a child fills exists in its parent, `{% load static %}` is where `{% static %}` is used, and
+`mascot_base.html`, `error_base.html`, `404.html` and `500.html` use nothing from the context. Two small things that were already so before the move went into plan 03's item 5.6 (S29), where labels and screen
+reader names are done: the PIN box on Log in has no name for a screen reader, and the "Categories" label on the wizard's Watched expenses step has no `for`.
+
+**Files touched:** new `finance/templates/finance/mascot_base.html`, `finance/templates/finance/includes/mascot_tagline.html`, `finance/templates/error_base.html` (the old `finance/error_page.html`, rewritten); 31 templates moved into
+their area's folder (the welcome layout and its four steps, the report page and its three pieces, and the rest), the five `registration/` pages and `404.html`/`500.html` rewritten or repointed; the views that name a template
+(`accounts`, `categories`, `dashboard`, `imports`, `payees`, `reminders`, `reports`, `settings`, `transactions`, `welcome`); the tests that name one (`test_auth`, `test_backup`, `test_middleware`, `test_reconciliation`,
+`test_reports`, `test_settings`, `test_welcome`) and the two that gained tests (`test_pages`, `test_project`); `CLAUDE.md`, `README.md`, `plans/03_structure_review.md`, `plans/README.md`, this log.
+No migration, no static file, no URL.

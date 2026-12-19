@@ -18,7 +18,7 @@ from ._helpers import plural
 
 class CategoryListView(ListView):
     model = Category
-    template_name = "finance/category_list.html"
+    template_name = "finance/categories/category_list.html"
     context_object_name = "categories"
 
     def get_queryset(self):
@@ -82,7 +82,7 @@ class CategoryUpdateView(SystemManagedCategoryGuard, UpdateView):
 
 class CategoryDeleteView(SystemManagedCategoryGuard, DeleteView):
     model = Category
-    template_name = "finance/category_confirm_delete.html"
+    template_name = "finance/categories/category_confirm_delete.html"
     success_url = reverse_lazy("finance:category_list")
 
     def get_context_data(self, **kwargs):
@@ -140,4 +140,4 @@ def category_usage(request, pk):
         "transactions": transactions,
         "other_categories": other_categories,
     }
-    return render(request, "finance/category_usage.html", context)
+    return render(request, "finance/categories/category_usage.html", context)

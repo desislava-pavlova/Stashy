@@ -63,7 +63,7 @@ def payee_list(request):
         "sort": sort,
         "sort_next": sort_next,
     }
-    return render(request, "finance/payee_list.html", context)
+    return render(request, "finance/payees/payee_list.html", context)
 
 
 def payee_detail(request, pk):
@@ -73,7 +73,7 @@ def payee_detail(request, pk):
     history = payee.category_history()
 
     context = {"payee": payee, "history": history}
-    return render(request, "finance/payee_detail.html", context)
+    return render(request, "finance/payees/payee_detail.html", context)
 
 
 class PayeeCreateView(CreateView):

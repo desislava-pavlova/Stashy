@@ -147,6 +147,60 @@ class StaticFileTests(SimpleTestCase):
         self.assertEqual(missing, [])
 
 
+class TemplateFoldersTests(SimpleTestCase):
+    """S28 and S19: a page sits in the folder of its area, and the
+    frame the pages outside the app share is written once."""
+
+    # What stays at the top of `finance/`: the two frames and the pages
+    # every area uses. Everything else sits in a folder for its area.
+    SHARED_AT_THE_TOP = {
+        "base.html",
+        "mascot_base.html",
+        "generic_form.html",
+        "generic_confirm_delete.html",
+    }
+    TEMPLATE_NAME = re.compile(r"""\{%\s*(?:extends|include)\s+["']([^"']+)["']""")
+
+    def test_only_the_shared_pages_sit_at_the_top_of_the_finance_folder(self):
+        top = {path.name for path in (TEMPLATES_DIR / "finance").glob("*.html")}
+
+        self.assertEqual(top, self.SHARED_AT_THE_TOP)
+
+    def test_the_squirrel_frame_is_written_once(self):
+        """Seven pages once repeated the same 25 lines: the squirrel,
+        the card and the theme switch."""
+        frames = [
+            path.name
+            for path in TEMPLATES_DIR.rglob("*.html")
+            if 'class="login-art"' in path.read_text(encoding="utf-8")
+        ]
+
+        self.assertEqual(frames, ["mascot_base.html"])
+
+    def test_every_template_a_template_extends_or_includes_exists(self):
+        """Django looks an include up only when its branch runs, so a
+        wrong name in a branch no test reaches would stay hidden."""
+        names = {}
+        for template in TEMPLATES_DIR.rglob("*.html"):
+            for name in self.TEMPLATE_NAME.findall(template.read_text(encoding="utf-8")):
+                names[name] = template.name
+
+        self.assertTrue(names)
+        missing = {name: used_in for name, used_in in names.items() if not self.exists(name)}
+        self.assertEqual(missing, {})
+
+    def test_every_template_a_view_names_exists(self):
+        names = set()
+        for view in (TEMPLATES_DIR.parent / "views").glob("*.py"):
+            names.update(re.findall(r"""["']([\w/]+\.html)["']""", view.read_text("utf-8")))
+
+        self.assertTrue(names)
+        self.assertEqual(sorted(name for name in names if not self.exists(name)), [])
+
+    def exists(self, name):
+        return (TEMPLATES_DIR / name).is_file()
+
+
 class TestSettingsTests(SimpleTestCase):
     def test_the_suite_runs_with_its_own_settings(self):
         self.assertEqual(settings.SETTINGS_MODULE, "stashy.settings.test")

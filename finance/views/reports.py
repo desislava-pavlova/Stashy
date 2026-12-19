@@ -386,4 +386,4 @@ def reports_view(request):
     for card in REPORT_CARDS:
         context.update(card(inputs))
 
-    return render(request, "finance/reports.html", context)
+    return render(request, "finance/reports/reports.html", context)

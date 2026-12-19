@@ -60,7 +60,7 @@ def _step_money_region(request, profile, step):
         form = ProfileForm(instance=profile)
 
     context = _step_context(step, form=form)
-    return render(request, "finance/welcome_money_region.html", context)
+    return render(request, "finance/welcome/welcome_money_region.html", context)
 
 
 def _step_categories(request, profile, step):
@@ -82,7 +82,7 @@ def _step_categories(request, profile, step):
             return _to_step(step + 1)
 
     context = _step_context(step, available=available)
-    return render(request, "finance/welcome_categories.html", context)
+    return render(request, "finance/welcome/welcome_categories.html", context)
 
 
 def _step_watched_expenses(request, profile, step):
@@ -99,7 +99,7 @@ def _step_watched_expenses(request, profile, step):
         form = WatchedExpensesForm(instance=profile)
 
     context = _step_context(step, form=form, **watched_expenses_picker_context(profile))
-    return render(request, "finance/welcome_watched_expenses.html", context)
+    return render(request, "finance/welcome/welcome_watched_expenses.html", context)
 
 
 def _step_first_account(request, profile, step):
@@ -116,7 +116,7 @@ def _step_first_account(request, profile, step):
         form = AccountCreateForm()
 
     context = _step_context(step, form=form)
-    return render(request, "finance/welcome_first_account.html", context)
+    return render(request, "finance/welcome/welcome_first_account.html", context)
 
 
 _STEP_HANDLERS = {

@@ -59,7 +59,8 @@ name says which stash, why and when, like
 Once installed, Stashy needs no internet connection: every style, font, icon
 and script ships inside the app (the only optional online feature is fetching
 exchange rates). It follows your Windows light/dark setting, and the sidebar
-toggle switches it (your choice is remembered).
+toggle switches it (your choice is remembered). The same switch sits in the
+corner of the stash picker, PIN, welcome and error pages.
 
 ## Stashes and PINs
 
@@ -329,7 +330,7 @@ Stashy/
 │   ├── tests/            # one file per area (test_accounts.py, test_reminders.py, …);
 │   │                     #   base.py: the setup the tests share
 │   ├── migrations/
-│   └── templates/, static/
+│   └── templates/, static/   # templates: a folder per area, two shared frames
 ├── stashes/<name>/       # one folder per stash: db.sqlite3 + backups/ (not in git)
 └── logs/stashy.log       # errors with their details, if anything goes wrong (not in git)
 ```

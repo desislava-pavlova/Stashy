@@ -1,0 +1,21 @@
+{% extends "finance/mascot_base.html" %}
+{% load static %}
+{% comment %}
+The welcome wizard's layout: the shared frame plus the step counter, the messages and the
+scripts the date and region boxes need. A step fills `step_title` and `step_content`.
+{% endcomment %}
+{% block title %}Welcome{% endblock %}
+{% block body_attributes %} data-date-format="{{ regional.picker_date_format }}" data-first-day="{{ regional.first_day_of_week }}"
+      data-thousands-separator="{{ regional.thousands_separator }}" data-decimal-separator="{{ regional.decimal_separator }}"{% endblock %}
+{% block card %}
+<p class="text-body-secondary small mb-1">Step {{ step_number }} of {{ step_total }}</p>
+<h1 class="h3 mb-4">{% block step_title %}{% endblock %}</h1>
+{% for message in messages %}
+<div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>
+{% endfor %}
+{% block step_content %}{% endblock %}
+{% endblock %}
+{% block vendor_js %}
+<script src="{% static 'finance/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'finance/vendor/flatpickr/flatpickr.min.js' %}"></script>
+{% endblock %}

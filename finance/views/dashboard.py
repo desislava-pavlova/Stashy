@@ -84,4 +84,4 @@ def dashboard(request):
         # applies server-side.
         "currency_is_suffix": main_currency in SUFFIX_CURRENCIES,
     }
-    return render(request, "finance/dashboard.html", context)
+    return render(request, "finance/dashboard/dashboard.html", context)

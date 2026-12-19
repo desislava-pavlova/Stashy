@@ -252,7 +252,7 @@ class RestoreBackupTests(LoggedInWithAccountTestCase):
             response = self.client.post(reverse("finance:backup_restore"), data, follow=True)
         self.assertContains(response, "It is damaged.")
         self.assertNotContains(response, "Restored from")
-        self.assertTemplateUsed(response, "finance/settings.html")
+        self.assertTemplateUsed(response, "finance/settings/settings.html")
 
     def test_a_wrong_pin_restores_nothing_and_counts_toward_the_lockout(self):
         backup = self.existing_backup()
@@ -393,7 +393,7 @@ class RestoreBackupTests(LoggedInWithAccountTestCase):
                 self.restore_url(backup), {"current_pin": self.PIN}, follow=True
             )
         self.assertContains(response, "Restored from")
-        self.assertTemplateUsed(response, "finance/settings.html")
+        self.assertTemplateUsed(response, "finance/settings/settings.html")
 
 
 class BackupNamesCarryTheStashTests(SimpleTestCase):

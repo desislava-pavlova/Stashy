@@ -73,7 +73,7 @@ class ReconcileStartTests(LoggedInWithAccountTestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/account_reconcile_review.html")
+        self.assertTemplateUsed(response, "finance/accounts/account_reconcile_review.html")
         self.assertEqual(len(response.context["payments"]), 1)
         self.assertEqual(len(response.context["deposits"]), 0)
 
@@ -171,7 +171,7 @@ class ReconcileFinishTests(LoggedInWithAccountTestCase):
         )
         response = self._finish("2026-01-31", "90.00", [t1])
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/account_reconcile_review.html")
+        self.assertTemplateUsed(response, "finance/accounts/account_reconcile_review.html")
         t1.refresh_from_db()
         self.assertFalse(t1.reconciled)
         self.assertEqual(Reconciliation.objects.count(), 0)
@@ -310,8 +310,8 @@ class ReconcileFinishFormTests(LoggedInWithAccountTestCase):
     def test_a_garbled_finish_shows_the_first_step_again_with_a_fresh_form(self):
         response = self.finish(statement_date="yesterday", statement_balance="lots")
 
-        self.assertTemplateUsed(response, "finance/account_reconcile_start.html")
-        self.assertTemplateNotUsed(response, "finance/account_reconcile_review.html")
+        self.assertTemplateUsed(response, "finance/accounts/account_reconcile_start.html")
+        self.assertTemplateNotUsed(response, "finance/accounts/account_reconcile_review.html")
         self.assertFalse(response.context["form"].is_bound)
         self.assertEqual(response.context["account"], self.account)
 
@@ -375,7 +375,7 @@ class ReconcileFinishFormTests(LoggedInWithAccountTestCase):
     def test_nothing_ticked_and_a_statement_that_disagrees_shows_the_difference(self):
         response = self.finish(statement_date="2026-09-30", statement_balance="-20.00")
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/account_reconcile_review.html")
+        self.assertTemplateUsed(response, "finance/accounts/account_reconcile_review.html")
         self.assertNotContains(response, "didn&#x27;t come through")
         self.assertFalse(Reconciliation.objects.exists())
 
@@ -455,7 +455,7 @@ class ReconcileSizeTests(LoggedInWithAccountTestCase):
         self.reconciled("-500")
         response = self.finish("9999999999.00")
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/account_reconcile_review.html")
+        self.assertTemplateUsed(response, "finance/accounts/account_reconcile_review.html")
         self.assertContains(response, "more than Stashy can store")
         # The two figures in the message: the one that is too big, and
         # the largest that fits.

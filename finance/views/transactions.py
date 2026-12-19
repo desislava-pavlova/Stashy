@@ -136,7 +136,7 @@ def transaction_list(request):
         "sort_next": sort_next,
         "search": filters["search"],
     }
-    return render(request, "finance/transaction_list.html", context)
+    return render(request, "finance/transactions/transaction_list.html", context)
 
 
 def initial_from_reminder(reminder):
@@ -244,7 +244,7 @@ def transaction_form_view(request, pk=None):
                 # only act once they say yes.
                 context = _transaction_form_context(form, instance, next_url, reminder)
                 context["inactive_account_confirm"] = account
-                return render(request, "finance/transaction_form.html", context)
+                return render(request, "finance/transactions/transaction_form.html", context)
 
             if not account.is_active:
                 with system_action(
@@ -278,7 +278,7 @@ def transaction_form_view(request, pk=None):
         form = TransactionForm(instance=instance, initial=initial)
 
     context = _transaction_form_context(form, instance, next_url, reminder)
-    return render(request, "finance/transaction_form.html", context)
+    return render(request, "finance/transactions/transaction_form.html", context)
 
 
 def _quick_edit_row(txn):

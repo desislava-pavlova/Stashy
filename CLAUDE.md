@@ -103,8 +103,8 @@ check.bat                                                        # ruff check + 
   admin all call it) and `formats/en` (European formats).
 - `DEBUG` defaults to off. Errors go to the console and to `logs/stashy.log`
   (rotating). `finance/templates/404.html` and `500.html` are the friendly
-  pages; the 500 page gets no context, so it uses only static files and
-  plain links.
+  pages (layout: `error_base.html`, beside them); the 500 page gets no
+  context, so it uses only static files and plain links.
 - `finance/`: the whole app.
   - `models.py`: Profile, Account, Category, Payee, Transaction,
     ImportBatch, Reminder, ExchangeRate, Reconciliation. One file, in
@@ -226,8 +226,8 @@ check.bat                                                        # ruff check + 
   - The Reports page (`views/reports.py`) is a loop over `REPORT_CARDS`:
     one small function per report, which shapes that report's chart data
     (floats for Chart.js, the stat row's arrows) and returns the context
-    keys its card in `reports.html` reads. No two cards may add the same
-    key (a test checks). A card does no report maths.
+    keys its card in `reports/reports.html` reads. No two cards may add the
+    same key (a test checks). A card does no report maths.
   - Settings: the page saves preferences; `check_rates`, `create_backup`
     and `save_watched_expenses` are their own POST URLs.
   - `tips.py`: the help-card tips (`*_TIPS`).
@@ -294,6 +294,20 @@ check.bat                                                        # ruff check + 
     = top-level, never a transfer category.
   - `templatetags/stashy_format.py`: the `money`, `moneyc`, `sdate` and
     `diff_tint` filters.
+  - `templates/finance/`: a folder per area (`accounts/`, `categories/`,
+    `dashboard/`, `imports/`, `payees/`, `reminders/`, `reports/`,
+    `settings/`, `transactions/`, `welcome/`), each page keeping its full
+    name (`transactions/transaction_list.html`). A new page goes in its
+    area's folder. At the top sit the two frames, `base.html` (the app, with
+    the sidebar) and `mascot_base.html` (the squirrel and a card: the picker,
+    the PIN pages, the welcome wizard and the error pages, each with the
+    light/dark switch), and the two pages every area uses
+    (`generic_form.html`, `generic_confirm_delete.html`); a test lists them.
+    `includes/` holds only pieces several areas use. Thin layouts sit with
+    their pages: `welcome/welcome_base.html`, and `error_base.html` beside
+    `404.html` and `500.html` (Django finds those two by exact name).
+    `registration/` stays, because Django's login looks there.
+    `mascot_base.html` uses nothing from the context: the 500 page gets none.
 - `audit/`: signal-based audit log (every save and delete of finance
   models). `audit.context.system_action(reason)` marks automatic changes;
   `audit.context.audit_suspended()` writes nothing for this request only
@@ -513,7 +527,7 @@ check.bat                                                        # ruff check + 
   series need their own identity (Watched-expenses lines, the dashboard
   donut). A category with no earlier activity gets its average dot at 0
   (R6); only the "No earlier data" case draws no dots.
-- The report titles in `reports.html` are the user's own wording. Never
+- The report titles in `reports/reports.html` are the user's own wording. Never
   rewrite them.
 - Use `stashy.css` tokens only. Everything must work in light and dark mode,
   and no asset may load from the internet (a test enforces this).

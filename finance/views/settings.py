@@ -71,7 +71,7 @@ def _render_settings(request, profile, form=None, watched_form=None):
         "known_rates": known_rates,
         "recent_backups": recent_backups,
     }
-    return render(request, "finance/settings.html", context)
+    return render(request, "finance/settings/settings.html", context)
 
 
 def settings_view(request):
@@ -169,7 +169,7 @@ def change_pin_view(request):
         form = ChangePinForm(profile=profile)
 
     context = {"form": form}
-    return render(request, "finance/change_pin.html", context)
+    return render(request, "finance/settings/change_pin.html", context)
 
 
 RECOVERY_CODE_CACHE_SECONDS = 5 * 60
@@ -221,14 +221,14 @@ def recovery_code_view(request):
             return _log_out_after_lockout(request)
 
         context = {"form": form}
-        return render(request, "finance/recovery_code.html", context)
+        return render(request, "finance/settings/recovery_code.html", context)
 
     # Taking the code changes the session and the cache, so it is done
     # here, not inside the dictionary below.
     new_code = _take_new_recovery_code(request)
 
     context = {"new_code": new_code, "form": CurrentPinForm(profile=profile)}
-    return render(request, "finance/recovery_code.html", context)
+    return render(request, "finance/settings/recovery_code.html", context)
 
 
 def _backup_path_or_404(request, name):
@@ -281,4 +281,4 @@ def backup_restore(request):
         form = CurrentPinForm(profile=profile)
 
     context = {"backup": backup_path.name, "form": form}
-    return render(request, "finance/backup_restore_confirm.html", context)
+    return render(request, "finance/settings/backup_restore_confirm.html", context)

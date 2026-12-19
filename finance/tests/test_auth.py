@@ -618,7 +618,7 @@ class AdminPasswordChangeTests(StashTestCase):
         admin_home = self.client.get(reverse("admin:index"))
         self.assertContains(admin_home, f'href="{reverse("admin:password_change")}"')
         response = self.client.get(reverse("admin:password_change"), follow=True)
-        self.assertTemplateUsed(response, "finance/change_pin.html")
+        self.assertTemplateUsed(response, "finance/settings/change_pin.html")
 
     def test_the_admin_has_no_users_page_to_set_a_password_from(self):
         """The same hole by another door: the admin's Users page would

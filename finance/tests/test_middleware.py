@@ -534,7 +534,7 @@ class MiddlewareChainTests(StashTestCase):
             reverse("login"), {"username": settings.TEST_STASH, "password": "1234"}, follow=True
         )
         self.assertEqual(response.redirect_chain, [(reverse("finance:dashboard"), 302)])
-        self.assertTemplateUsed(response, "finance/dashboard.html")
+        self.assertTemplateUsed(response, "finance/dashboard/dashboard.html")
         cookie = browser.cookies[registry.LAST_STASH_COOKIE]
         self.assertEqual(cookie.value, settings.TEST_STASH)
         # Plan 03, S10: page scripts can't read it.

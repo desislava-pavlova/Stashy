@@ -1,18 +1,32 @@
 {% load static %}<!DOCTYPE html>
+{% comment %}
+The frame of every page outside the app: the stash picker, the PIN pages, the welcome wizard
+and the error pages. The squirrel on the left, a card on the right, and the light/dark switch
+in the card's top row. (base.html is the other frame, the one with the sidebar.)
+
+Django renders the 500 page without the request or any context, so this frame uses nothing
+but static files and plain text. A page fills `card`, and may also set:
+  title            the browser tab, before " · Stashy"
+  art_tagline      a line under the squirrel (includes/mascot_tagline.html)
+  card_width       login-card-wide, for a card that needs more room
+  body_attributes  data- attributes for the page's script
+  vendor_js        scripts that must load before stashy.js
+  extra_js         scripts that load after it
+{% endcomment %}
 <html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block welcome_title %}Welcome{% endblock %} · Stashy</title>
+    <title>{% block title %}{% endblock %} · Stashy</title>
     {% include "finance/includes/head_assets.html" %}
 </head>
-<body data-date-format="{{ regional.picker_date_format }}" data-first-day="{{ regional.first_day_of_week }}"
-      data-thousands-separator="{{ regional.thousands_separator }}" data-decimal-separator="{{ regional.decimal_separator }}">
+<body{% block body_attributes %}{% endblock %}>
 <div class="login-page">
     <section class="login-art">
         <div class="mascot-frame">
             <img src="{% static 'finance/img/mascot-full-720.webp' %}" alt="Stashy the squirrel holding an acorn coin" width="720" height="720">
         </div>
+        {% block art_tagline %}{% endblock %}
     </section>
 
     <section class="login-form-side">
@@ -21,17 +35,11 @@
                 <span class="stashy-wordmark">Stashy</span>
                 <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
             </div>
-            <p class="text-body-secondary small mb-1">Step {{ step_number }} of {{ step_total }}</p>
-            <h1 class="h3 mb-4">{% block step_title %}{% endblock %}</h1>
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>
-            {% endfor %}
-            {% block step_content %}{% endblock %}
+            {% block card %}{% endblock %}
         </div>
     </section>
 </div>
-<script src="{% static 'finance/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'finance/vendor/flatpickr/flatpickr.min.js' %}"></script>
+{% block vendor_js %}{% endblock %}
 <script src="{% static 'finance/js/stashy.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>

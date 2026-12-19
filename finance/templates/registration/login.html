@@ -1,55 +1,28 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Log in · Stashy</title>
-    {% include "finance/includes/head_assets.html" %}
-</head>
-<body>
-<div class="login-page">
-    <section class="login-art">
-        <div class="mascot-frame">
-            <img src="{% static 'finance/img/mascot-full-720.webp' %}" alt="Stashy the squirrel holding an acorn coin" width="720" height="720">
-        </div>
-        <div>
-            <h2>Stash smarter.</h2>
-            <p>Every coin you keep is an acorn for later. Stashy remembers where they all went — so you don't have to.</p>
-        </div>
-    </section>
-
-    <section class="login-form-side">
-        <div class="login-card">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-                <span class="stashy-wordmark">Stashy</span>
-                <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
-            </div>
-            <h1 class="h3 mb-1">Welcome back, {{ owner_name }}</h1>
-            <p class="text-body-secondary mb-4">Enter your PIN to continue.</p>
-            {% if locked_out %}
-            <div class="alert alert-danger py-2">Too many wrong PINs. Try again in about {{ lockout_minutes }} minute{{ lockout_minutes|pluralize }}, or <a href="{% url 'forgot_pin' %}">reset it with your recovery code</a>.</div>
-            {% else %}
-            {% if form.errors %}
-            <div class="alert alert-danger py-2">{{ form.non_field_errors.0|default:"That PIN isn't right. Try again?" }}</div>
-            {% endif %}
-            <form method="post">
-                {% csrf_token %}
-                {{ form.username }}
-                <div class="mb-4">
-                    {{ form.password }}
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
-                <input type="hidden" name="next" value="{{ next }}">
-            </form>
-            <div class="text-center mt-3"><a href="{% url 'forgot_pin' %}">Forgot PIN?</a></div>
-            {% endif %}
-            <form method="post" action="{% url 'switch_stash' %}" class="text-center mt-2">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-link p-0 align-baseline">Choose a different stash</button>
-            </form>
-        </div>
-    </section>
-</div>
-<script src="{% static 'finance/js/stashy.js' %}"></script>
-</body>
-</html>
+{% extends "finance/mascot_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block art_tagline %}{% include "finance/includes/mascot_tagline.html" %}{% endblock %}
+{% block card %}
+<h1 class="h3 mb-1">Welcome back, {{ owner_name }}</h1>
+<p class="text-body-secondary mb-4">Enter your PIN to continue.</p>
+{% if locked_out %}
+<div class="alert alert-danger py-2">Too many wrong PINs. Try again in about {{ lockout_minutes }} minute{{ lockout_minutes|pluralize }}, or <a href="{% url 'forgot_pin' %}">reset it with your recovery code</a>.</div>
+{% else %}
+{% if form.errors %}
+<div class="alert alert-danger py-2">{{ form.non_field_errors.0|default:"That PIN isn't right. Try again?" }}</div>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.username }}
+    <div class="mb-4">
+        {{ form.password }}
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
+    <input type="hidden" name="next" value="{{ next }}">
+</form>
+<div class="text-center mt-3"><a href="{% url 'forgot_pin' %}">Forgot PIN?</a></div>
+{% endif %}
+<form method="post" action="{% url 'switch_stash' %}" class="text-center mt-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-link p-0 align-baseline">Choose a different stash</button>
+</form>
+{% endblock %}

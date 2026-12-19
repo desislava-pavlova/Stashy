@@ -398,7 +398,7 @@ class SettingsEndpointsTests(LoggedInWithAccountTestCase):
             {"watched_expenses_title": "Bills", "watched_expenses_categories": [salary.pk]},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "finance/settings.html")
+        self.assertTemplateUsed(response, "finance/settings/settings.html")
         self.assertContains(response, "Watched expenses weren&#x27;t saved")
         self.assertContains(response, "Select a valid choice")
         self.assertFalse(self.profile.watched_expenses_categories.exists())
@@ -420,7 +420,7 @@ class SettingsEndpointsTests(LoggedInWithAccountTestCase):
                     },
                 )
                 self.assertEqual(response.status_code, 200)
-                self.assertTemplateUsed(response, "finance/settings.html")
+                self.assertTemplateUsed(response, "finance/settings/settings.html")
                 self.assertContains(response, "Select a valid choice")
                 self.assertFalse(self.profile.watched_expenses_categories.exists())
 

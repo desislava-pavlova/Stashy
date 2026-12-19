@@ -1,6 +1,6 @@
 """Checks that hold for every page: no leaked template syntax, nothing
-loaded from the internet, the error pages, the sidebar, and the
-help-card tips."""
+loaded from the internet, the error pages, the frame of the pages
+outside the app, the sidebar, and the help-card tips."""
 
 import re
 from datetime import date
@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import Client, override_settings
 from django.urls import path as url_path
 from django.urls import reverse
@@ -19,6 +20,7 @@ from ..models import Category, Payee, Profile, Reminder, Transaction
 from .base import (
     LEAKED_TEMPLATE_SYNTAX,
     LoggedInWithAccountTestCase,
+    StashClient,
     StashTestCase,
     every_finance_url,
     leaked_syntax_in,
@@ -63,6 +65,74 @@ class ErrorPageTests(StashTestCase):
         for syntax in LEAKED_TEMPLATE_SYNTAX:
             self.assertNotIn(syntax, content)
         self.assertIn("deliberate failure for the 500 page test", "\n".join(logs.output))
+
+
+class MascotFrameTests(LoggedInWithAccountTestCase):
+    """S19: the pages outside the app (the picker, the PIN pages, the
+    welcome wizard and the error pages) share one frame, so each has the
+    squirrel, the wordmark and the light/dark switch."""
+
+    databases = {"default", settings.TEST_STASH}  # the picker looks at the placeholder
+
+    def pages(self):
+        """Each kind of page's HTML. The 500 page is rendered the way
+        Django renders it: with no request and no context."""
+        picker_client = Client()  # no stash chosen yet, so the picker and Create answer
+        pin_client = StashClient()
+        profile = Profile.for_user(self.user)
+        profile.welcome_step = 0
+        profile.save(update_fields=["welcome_step"])
+        responses = {
+            "the picker": picker_client.get(reverse("stash_picker")),
+            "create a stash": picker_client.get(reverse("stash_create")),
+            "the PIN screen": pin_client.get(reverse("login")),
+            "forgot PIN": pin_client.get(reverse("forgot_pin")),
+            "a welcome step": self.client.get(reverse("finance:welcome_step", args=[1])),
+            "the 404 page": pin_client.get("/no-such-page/"),
+        }
+        pages = {name: response.content.decode() for name, response in responses.items()}
+        pages["the recovery code"] = render_to_string(
+            "registration/stash_recovery_code.html",
+            {"recovery_code": "ABCD-EFGH-JKLM", "owner_possessive": "Alex's"},
+        )
+        pages["the 500 page"] = render_to_string("500.html")
+        return pages
+
+    def test_every_page_has_the_squirrel_the_wordmark_and_the_theme_switch(self):
+        for name, html in self.pages().items():
+            with self.subTest(page=name):
+                self.assertEqual(html.count("mascot-full-720"), 1)
+                self.assertEqual(html.count('class="stashy-wordmark"'), 1)
+                self.assertEqual(html.count("data-theme-toggle"), 1)
+                self.assertEqual(html.count("finance/js/stashy.js"), 1)
+
+    def test_the_tagline_is_only_on_the_picker_the_pin_screen_and_create(self):
+        with_tagline = {"the picker", "create a stash", "the PIN screen"}
+        for name, html in self.pages().items():
+            with self.subTest(page=name):
+                self.assertEqual("Stash smarter." in html, name in with_tagline)
+
+    def test_a_welcome_step_keeps_what_its_date_and_number_boxes_need(self):
+        html = self.pages()["a welcome step"]
+
+        self.assertIn("data-date-format=", html)
+        self.assertIn("data-decimal-separator=", html)
+        # stashy.js reads the date format when it loads, so flatpickr
+        # (which it calls) and Bootstrap come first.
+        scripts = ("bootstrap.bundle", "flatpickr.min.js", "stashy.js")
+        order = [html.index(name) for name in scripts]
+        self.assertEqual(order, sorted(order))
+
+    def test_a_welcome_step_that_needs_room_gets_the_wider_card(self):
+        profile = Profile.for_user(self.user)
+        profile.welcome_step = 1  # so steps 1 and 2 can be viewed
+        profile.save(update_fields=["welcome_step"])
+
+        short_form = self.client.get(reverse("finance:welcome_step", args=[1])).content.decode()
+        categories = self.client.get(reverse("finance:welcome_step", args=[2])).content.decode()
+
+        self.assertNotIn("login-card-wide", short_form)
+        self.assertIn("login-card-wide", categories)
 
 
 class RenderCheckTests(LoggedInWithAccountTestCase):

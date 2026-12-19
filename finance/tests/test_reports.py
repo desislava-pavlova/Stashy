@@ -985,7 +985,7 @@ class TableRenderTests(SimpleTestCase):
     def _html(self, rows, totals, **extra):
         table = {"groups": [{"key": "x", "name": "G", "rows": rows}], "totals": totals}
         return render_to_string(
-            "finance/includes/report_vs_average_table.html",
+            "finance/reports/report_vs_average_table.html",
             {
                 "table": table,
                 "main_currency": "EUR",

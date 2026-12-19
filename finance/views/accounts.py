@@ -30,7 +30,7 @@ from ._helpers import AMOUNT_SORT_COLUMNS, apply_sort, paged
 
 class AccountListView(ListView):
     model = Account
-    template_name = "finance/account_list.html"
+    template_name = "finance/accounts/account_list.html"
     context_object_name = "accounts"
 
     def get_queryset(self):
@@ -74,7 +74,7 @@ def account_detail(request, pk):
         "sort": sort,
         "sort_next": sort_next,
     }
-    return render(request, "finance/account_detail.html", context)
+    return render(request, "finance/accounts/account_detail.html", context)
 
 
 class AccountCreateView(CreateView):
@@ -95,7 +95,7 @@ class AccountUpdateView(UpdateView):
 
 class AccountDeleteView(DeleteView):
     model = Account
-    template_name = "finance/account_confirm_delete.html"
+    template_name = "finance/accounts/account_confirm_delete.html"
     success_url = reverse_lazy("finance:account_list")
 
     def get_context_data(self, **kwargs):
@@ -125,7 +125,7 @@ def account_transfer(request, pk):
         form = TransferForm(from_account=account)
 
     context = {"form": form, "account": account}
-    return render(request, "finance/transfer_form.html", context)
+    return render(request, "finance/accounts/transfer_form.html", context)
 
 
 def _reconcile_review_context(account, statement_date, statement_balance, checked_ids=None):
@@ -199,7 +199,7 @@ def _reconcile_finish(request, account):
             "Something in that reconciliation didn't come through. Please start it again.",
         )
         context = _reconcile_start_context(account, ReconcileStartForm())
-        return render(request, "finance/account_reconcile_start.html", context)
+        return render(request, "finance/accounts/account_reconcile_start.html", context)
 
     statement_date = finish_form.cleaned_data["statement_date"]
     statement_balance = finish_form.cleaned_data["statement_balance"]
@@ -221,7 +221,7 @@ def _reconcile_finish(request, account):
         context = _reconcile_review_context(
             account, statement_date, statement_balance, checked_ids
         )
-        return render(request, "finance/account_reconcile_review.html", context)
+        return render(request, "finance/accounts/account_reconcile_review.html", context)
 
     messages.success(
         request, f"{account.name} reconciled to {regional.format_date(statement_date)}."
@@ -244,9 +244,9 @@ def account_reconcile(request, pk):
             statement_date = start_form.cleaned_data["statement_date"]
             statement_balance = start_form.cleaned_data["statement_balance"]
             context = _reconcile_review_context(account, statement_date, statement_balance)
-            return render(request, "finance/account_reconcile_review.html", context)
+            return render(request, "finance/accounts/account_reconcile_review.html", context)
     else:
         start_form = ReconcileStartForm()
 
     context = _reconcile_start_context(account, start_form)
-    return render(request, "finance/account_reconcile_start.html", context)
+    return render(request, "finance/accounts/account_reconcile_start.html", context)
