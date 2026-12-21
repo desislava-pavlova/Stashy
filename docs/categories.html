@@ -1,0 +1,3437 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categories · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class="active"><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categories</h1>
+    <div class="d-flex gap-2">
+        
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+
+        <a href="#" data-demo-off class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add category</a>
+    </div>
+</div>
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by name" value="" aria-label="Search categories">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-sm btn-outline-secondary w-100">Search</button>
+        </div>
+    </div>
+    
+</form>
+
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Income</span>
+        
+    </div>
+    <div class="card">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Name</th><th class="text-end">Usage</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Other Income</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Gifts</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Lends Return</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Other Income</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            2 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Parent Help</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Reconcilations</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Refunds</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Other Income &gt; Sells</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Work Income</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Work Income &gt; Bonuses</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            1 transaction
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Work Income &gt; Coupons</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Work Income &gt; Other Work Income</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Work Income &gt; Salary</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Expense</span>
+        
+    </div>
+    <div class="card">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Name</th><th class="text-end">Usage</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Asset Purchases</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Asset Purchases &gt; Other Asset Purchases</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Asset Purchases &gt; Property Purchases</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Asset Purchases &gt; Vehicle Purchases</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Auto</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Car Maintenance &amp; Repairs</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Car Wash</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Fuel</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Mandatory Annuals</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Other Auto</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Parking</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Registration &amp; Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Auto &gt; Upgrades</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Bank Fees</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bank Fees &gt; ATM Fees</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bank Fees &gt; Monthly Fees</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bank Fees &gt; Other Bank Fees</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Bills &amp; Utilities</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Electricity</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Heating &amp; Hot Water</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            3 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Internet &amp; Television</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Mobile Phone</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Rent</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Subscriptions</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            12 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Bills &amp; Utilities &gt; Water</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Clothing &amp; Accessories</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            3 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Accessories</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Clothes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Jewelry</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Other Clothing &amp; Accessories</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Shoes &amp; Bags</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Underwear</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Clothing &amp; Accessories &gt; Watches</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Donations &amp; Tips</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Donations &amp; Tips &gt; Donations</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Donations &amp; Tips &gt; Tips</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Education</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Education &gt; Books &amp; Supplies</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Education &gt; Courses &amp; Formal Education</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Education &gt; Seminars &amp; Conferences</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Education &gt; Subscriptions for Education</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Entertainment</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Books</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            3 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Hobbies</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Movies</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Music</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Newspaper &amp; Magazines</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Other Entertainment</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Entertainment &gt; Video &amp; Board Games</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            3 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Fees &amp; Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fees &amp; Taxes &gt; Customs &amp; Import Fees</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fees &amp; Taxes &gt; Other Fees &amp; Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fees &amp; Taxes &gt; Personal Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fees &amp; Taxes &gt; Property Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Financial</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Financial &gt; Leasing</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Financial &gt; Loans</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Financial &gt; Money Lends</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Fitness &amp; Sports</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fitness &amp; Sports &gt; Sporting Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Fitness &amp; Sports &gt; Sports Tuition</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Food &amp; Dining</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Alcohol</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Groceries</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            46 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Restaurants &amp; Canteens</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            18 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Special Occasions</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Take-Outs</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Food &amp; Dining &gt; Treats</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            23 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Gifts</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            2 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Gifts &gt; Financial Gifts</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Gifts &gt; Material Gifts</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Health</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Dental Health</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Doctor Visits</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Eyecare</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Health Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Health Taxes</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Massage &amp; Therapy</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Medical Tests</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Mental Health</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Health &gt; Pharmacy</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Home &amp; Tech</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Furniture</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Home Appliances</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Home Decor</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Item Repairs</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Kitchenware</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Lawn &amp; Garden</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Linens &amp; Textile</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Renovations</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Home &amp; Tech &gt; Tech Devices &amp; Electronics</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Household Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Household Goods &gt; Expendable Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Household Goods &gt; Holiday Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Household Goods &gt; Long Lasting Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Household Goods &gt; Stationery</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Kids</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Kids &gt; Baby Supplies</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Kids &gt; Babysitter &amp; Daycare</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Kids &gt; Kids Activities</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Kids &gt; Toys</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Misc.</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            3 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Misc. &gt; Courier &amp; Post Services</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Misc. &gt; Misc. Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Misc. &gt; Misc. Services</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Misc. &gt; Other Misc.</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Misc. &gt; Relatives</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Personal Care</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Personal Care &gt; Cosmetic Devices</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Personal Care &gt; Cosmetic Products</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Personal Care &gt; Cosmetic Tools</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Personal Care &gt; Hair Services</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Personal Care &gt; Waxing</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Pets</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Pets &gt; Pet Food</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Pets &gt; Pet Supplies &amp; Toys</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Pets &gt; Vet</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Religion &amp; Spirituality</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Religion &amp; Spirituality &gt; Religious Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Religion &amp; Spirituality &gt; Religious Services</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Religion &amp; Spirituality &gt; Spiritual Goods</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Religion &amp; Spirituality &gt; Spiritual Services</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Smoking</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Social Life</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Bars &amp; Nightclubs</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Cinema</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Concerts</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Events</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Going Out</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Museums &amp; Historical Sites</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Social Life &gt; Restaurant Events</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">Travel</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Travel &gt; Accommodation</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            1 transaction
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Travel &gt; Air Travel</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Travel &gt; Other</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Travel &gt; Public Transport</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-sub"><i class="bi bi-arrow-return-right category-connector"></i>Travel &gt; Taxi &amp; Private Transport</span>
+                        
+                        
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none usage-empty">
+                            0 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                        
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Transfer</span>
+        <span class="account-group-explainer">System-managed — one per account, created and deleted with it</span>
+    </div>
+    <div class="card">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Name</th><th class="text-end">Usage</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">[Credit card]</span>
+                        
+                        <span class="badge text-bg-secondary ms-1">system</span>
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            6 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">[Everyday card]</span>
+                        
+                        <span class="badge text-bg-secondary ms-1">system</span>
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            18 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">[Food vouchers]</span>
+                        
+                        <span class="badge text-bg-secondary ms-1">system</span>
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            1 transaction
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">[Savings]</span>
+                        
+                        <span class="badge text-bg-secondary ms-1">system</span>
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            7 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td>
+                        
+                        <span class="category-main">[Wallet]</span>
+                        
+                        <span class="badge text-bg-secondary ms-1">system</span>
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="text-decoration-none ">
+                            7 transactions
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class="active"><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>

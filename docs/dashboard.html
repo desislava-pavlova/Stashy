@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class="active"><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="dash">
+    <div class="dash-header">
+        <div class="dash-greeting">
+            <img src="assets/img/mascot-face-192.png" alt="" width="56" height="56">
+            <div>
+                <h1>Good afternoon, Alex</h1>
+                <p>Here's your stash on Monday, 21 December.</p>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="stat-grid">
+        <div class="card stat-tile">
+            <div class="stat-icon stat-icon-forest"><i class="bi bi-safe2"></i></div>
+            <div class="min-w-0">
+                <div class="stat-label">Net worth</div>
+                <div class="stat-value">10 751.14 €</div>
+                <div class="stat-hint">5 active accounts</div>
+                
+
+
+
+            </div>
+        </div>
+        <div class="card stat-tile">
+            <div class="stat-icon stat-icon-forest"><i class="bi bi-arrow-down-left-circle"></i></div>
+            <div class="min-w-0">
+                <div class="stat-label">Income this month</div>
+                <div class="stat-value amount-positive">2 256.40 €</div>
+                <div class="stat-hint">Since 1 December</div>
+            </div>
+        </div>
+        <div class="card stat-tile">
+            <div class="stat-icon stat-icon-acorn"><i class="bi bi-bag"></i></div>
+            <div class="min-w-0">
+                <div class="stat-label">Spent this month</div>
+                <div class="stat-value amount-negative">1 193.04 €</div>
+                <div class="stat-hint">Since 1 December</div>
+            </div>
+        </div>
+        <div class="card stat-tile">
+            <div class="stat-icon stat-icon-gold"><i class="bi bi-piggy-bank"></i></div>
+            <div class="min-w-0 flex-grow-1">
+                <div class="stat-label">Saved in November</div>
+                
+                <div class="stat-value">41.0%</div>
+                <div class="savings-bar" aria-hidden="true"><span style="width: 41%"></span></div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="dash-panels">
+        <section class="card panel" aria-labelledby="accounts-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="accounts-title">Accounts</h2>
+                <a href="accounts.html" class="small">All accounts</a>
+            </div>
+            <div class="panel-body">
+                
+                
+                
+                <a href="account-5.html" class="account-row">
+                    <span class="min-w-0">
+                        <span class="d-block fw-semibold text-truncate">Food vouchers</span>
+                        <small>Coupons / Vouchers</small>
+                    </span>
+                    <span class="num fw-bold">452.69 €</span>
+                </a>
+                
+                <a href="account-3.html" class="account-row">
+                    <span class="min-w-0">
+                        <span class="d-block fw-semibold text-truncate">Wallet</span>
+                        <small>Cash</small>
+                    </span>
+                    <span class="num fw-bold">251.28 €</span>
+                </a>
+                
+                
+                <div class="account-group-divider"></div>
+                
+                <a href="account-1.html" class="account-row">
+                    <span class="min-w-0">
+                        <span class="d-block fw-semibold text-truncate">Everyday card</span>
+                        <small>Debit Card / Checking</small>
+                    </span>
+                    <span class="num fw-bold">4 904.18 €</span>
+                </a>
+                
+                
+                <div class="account-group-divider"></div>
+                
+                <a href="account-4.html" class="account-row">
+                    <span class="min-w-0">
+                        <span class="d-block fw-semibold text-truncate">Credit card</span>
+                        <small>Credit Card</small>
+                    </span>
+                    <span class="num fw-bold amount-negative">-269.81 €</span>
+                </a>
+                
+                <a href="account-2.html" class="account-row">
+                    <span class="min-w-0">
+                        <span class="d-block fw-semibold text-truncate">Savings</span>
+                        <small>Savings</small>
+                    </span>
+                    <span class="num fw-bold">5 412.80 €</span>
+                </a>
+                
+                
+            </div>
+        </section>
+
+        <section class="card panel" id="spending-panel" aria-labelledby="spending-title"
+                 data-transactions-url="transactions.html"
+                 data-main-currency="€"
+                 data-currency-suffix="1">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="spending-title">Spending in December</h2>
+                    <div class="panel-subtitle" data-subtitle>Click a category to dig deeper</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-back hidden><i class="bi bi-arrow-left me-1"></i>All categories</button>
+            </div>
+            <div class="panel-body">
+                
+                <div class="donut-layout">
+                    <div class="donut-canvas">
+                        <canvas id="spending-donut" role="img" aria-label="Donut chart of spending by category"></canvas>
+                        <div class="donut-center"><strong data-center-value></strong><span data-center-label></span></div>
+                    </div>
+                    <div class="donut-legend" data-legend></div>
+                </div>
+                
+            </div>
+        </section>
+
+        <section class="card panel" aria-labelledby="due-title">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="due-title">Due soon</h2>
+                    <div class="panel-subtitle">Next 7 days</div>
+                </div>
+                <a href="reminders.html" class="small">All reminders</a>
+            </div>
+            <div class="panel-body">
+                
+                <div class="due-item">
+                    <div class="due-date"><span class="day">19</span><span class="month">Dec</span></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">FitClub</div>
+                        <div class="small text-body-secondary due-meta">
+                            <span class="badge pill-danger">Overdue</span>
+                            
+                            · Everyday card
+                        </div>
+                    </div>
+                    <div class="num amount-negative">-35.00 €</div>
+                </div>
+                
+                <div class="due-item">
+                    <div class="due-date"><span class="day">21</span><span class="month">Dec</span></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">Power Co</div>
+                        <div class="small text-body-secondary due-meta">
+                            <span class="badge pill-gold">Today</span>
+                            
+                            · Everyday card
+                        </div>
+                    </div>
+                    <div class="num amount-negative">—</div>
+                </div>
+                
+                <div class="due-item">
+                    <div class="due-date"><span class="day">22</span><span class="month">Dec</span></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">FiberNet</div>
+                        <div class="small text-body-secondary due-meta">
+                            in 1 day
+                            · Everyday card
+                        </div>
+                    </div>
+                    <div class="num amount-negative">-24.90 €</div>
+                </div>
+                
+                <div class="due-item">
+                    <div class="due-date"><span class="day">27</span><span class="month">Dec</span></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">MobileOne</div>
+                        <div class="small text-body-secondary due-meta">
+                            in 6 days
+                            · Everyday card
+                        </div>
+                    </div>
+                    <div class="num amount-negative">-15.99 €</div>
+                </div>
+                
+                <div class="due-item">
+                    <div class="due-date"><span class="day">28</span><span class="month">Dec</span></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">Toy Box</div>
+                        <div class="small text-body-secondary due-meta">
+                            in 7 days
+                            · Everyday card
+                        </div>
+                    </div>
+                    <div class="num amount-negative">-40.00 €</div>
+                </div>
+                
+            </div>
+        </section>
+    </div>
+    
+</div>
+<script id="spending-tree" type="application/json">[{"id": 31, "name": "Bills \u0026 Utilities", "total": 700.82, "children": [{"id": 150, "name": "Rent", "with_subcategories": true, "total": 520.0}, {"id": 33, "name": "Heating \u0026 Hot Water", "with_subcategories": true, "total": 54.84}, {"id": 32, "name": "Electricity", "with_subcategories": true, "total": 48.03}, {"id": 34, "name": "Internet \u0026 Television", "with_subcategories": true, "total": 24.9}, {"id": 37, "name": "Water", "with_subcategories": true, "total": 20.58}, {"id": 36, "name": "Subscriptions", "with_subcategories": true, "total": 16.48}, {"id": 35, "name": "Mobile Phone", "with_subcategories": true, "total": 15.99}]}, {"id": 74, "name": "Food \u0026 Dining", "total": 264.93, "children": [{"id": 76, "name": "Groceries", "with_subcategories": true, "total": 150.29}, {"id": 77, "name": "Restaurants \u0026 Canteens", "with_subcategories": true, "total": 87.04}, {"id": 80, "name": "Treats", "with_subcategories": true, "total": 20.31}, {"id": 79, "name": "Take-Outs", "with_subcategories": true, "total": 7.29}]}, {"id": 81, "name": "Gifts", "total": 74.5, "children": [{"id": 81, "name": "Gifts (general)", "with_subcategories": false, "total": 74.5}]}, {"id": 38, "name": "Clothing \u0026 Accessories", "total": 47.88, "children": [{"id": 38, "name": "Clothing \u0026 Accessories (general)", "with_subcategories": false, "total": 47.88}]}, {"id": 54, "name": "Entertainment", "total": 43.91, "children": [{"id": 61, "name": "Video \u0026 Board Games", "with_subcategories": true, "total": 34.34}, {"id": 57, "name": "Movies", "with_subcategories": true, "total": 9.57}]}, {"id": 71, "name": "Fitness \u0026 Sports", "total": 35.0, "children": [{"id": 73, "name": "Sports Tuition", "with_subcategories": true, "total": 35.0}]}, {"id": 144, "name": "Travel", "total": 26.0, "children": [{"id": 148, "name": "Public Transport", "with_subcategories": true, "total": 26.0}]}]</script>
+<script id="spending-period" type="application/json">{"start": "2026-12-01", "end": "2026-12-21"}</script>
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class="active"><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+
+
+<script src="assets/vendor/chartjs/chart.umd.min.js"></script>
+<script src="assets/js/charts.js"></script>
+
+<script src="assets/js/dashboard.js"></script>
+
+</body>
+</html>

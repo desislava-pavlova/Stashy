@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Savings · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Savings</h1>
+        <div class="text-muted small">Savings · EUR</div>
+    </div>
+    <div class="text-end">
+        <div class="text-muted small">Balance</div>
+        
+        <div class="stat-value amount-positive">5 412.80 €</div>
+        
+    </div>
+</div>
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="#" data-demo-off class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New transaction</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left-right me-1"></i>Transfer</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-square me-1"></i>Reconcile</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm">Edit account</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm">Import file</a>
+    <span class="text-muted small ms-auto">9 transactions</span>
+</div>
+
+
+
+<div class="card">
+    <table class="table table-hover mb-0 align-middle register">
+        <thead>
+            <tr>
+                <th><a href="#" data-demo-off class="sort-link">Date
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Num
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Payee
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Category
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Memo
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Payment
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Deposit
+</a></th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        
+            <tr>
+                <td class="text-muted text-nowrap">20/12/2026</td>
+                <td class="text-muted">191</td>
+                <td>Savings interest</td>
+                <td class="text-muted">Other Income &gt; Other Income</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">6.40 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/12/2026</td>
+                <td class="text-muted">221</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/11/2026</td>
+                <td class="text-muted">215</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/10/2026</td>
+                <td class="text-muted">209</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">20/09/2026</td>
+                <td class="text-muted">93</td>
+                <td>Savings interest</td>
+                <td class="text-muted">Other Income &gt; Other Income</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">6.40 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/09/2026</td>
+                <td class="text-muted">203</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/08/2026</td>
+                <td class="text-muted">197</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/07/2026</td>
+                <td class="text-muted">193</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Transfer from Everyday card</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/07/2026</td>
+                <td class="text-muted">2</td>
+                <td>Opening Balance</td>
+                <td class="text-muted">[Savings]</td>
+                <td class="text-muted">Opening Balance</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">4 200.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+        </tbody>
+    </table>
+</div>
+
+
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>

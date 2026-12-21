@@ -355,6 +355,11 @@ check.bat                                                        # ruff check + 
     and Reports, through `includes/chart_scripts.html`). Cancel on a form
     or delete page is a real link, `{{ cancel_url }}`, which the view gives
     (`CancelLinkMixin` for the class views): never `history.back()`.
+- `docs/`: the public online demo that GitHub Pages serves (21/12/2026):
+  saved copies of real pages with made-up data, plus copies of the static
+  files and a `demo.js` that blocks anything needing a server. Generated:
+  never edit it by hand, and never build it from a real stash. It is a
+  snapshot, so rebuild it after a visible change the user wants shown.
 - `audit/`: signal-based audit log (every save and delete of finance
   models). `audit.context.system_action(reason)` marks automatic changes;
   `audit.context.audit_suspended()` writes nothing for this request only

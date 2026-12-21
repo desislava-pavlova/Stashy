@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Everyday card · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Everyday card</h1>
+        <div class="text-muted small">Debit Card / Checking · EUR</div>
+    </div>
+    <div class="text-end">
+        <div class="text-muted small">Balance</div>
+        
+        <div class="stat-value amount-positive">4 904.18 €</div>
+        
+    </div>
+</div>
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="#" data-demo-off class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New transaction</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left-right me-1"></i>Transfer</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-square me-1"></i>Reconcile</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm">Edit account</a>
+    <a href="#" data-demo-off class="btn btn-outline-secondary btn-sm">Import file</a>
+    <span class="text-muted small ms-auto">100 transactions</span>
+</div>
+
+
+
+<div class="card">
+    <table class="table table-hover mb-0 align-middle register">
+        <thead>
+            <tr>
+                <th><a href="#" data-demo-off class="sort-link">Date
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Num
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Payee
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Category
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Memo
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Payment
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Deposit
+</a></th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        
+            <tr>
+                <td class="text-muted text-nowrap">16/12/2026</td>
+                <td class="text-muted">183</td>
+                <td>City Heating</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Heating &amp; Hot Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">54.84 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">15/12/2026</td>
+                <td class="text-muted">182</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Bonuses</td>
+                <td class="text-muted">Year-end bonus</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">300.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/12/2026</td>
+                <td class="text-muted">176</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/12/2026</td>
+                <td class="text-muted">175</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/12/2026</td>
+                <td class="text-muted">224</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Credit card</td>
+                <td class="text-end text-nowrap amount-negative">128.13 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/12/2026</td>
+                <td class="text-muted">173</td>
+                <td>Corner Shop</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">53.49 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/12/2026</td>
+                <td class="text-muted">171</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">20.58 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/12/2026</td>
+                <td class="text-muted">170</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">48.03 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/12/2026</td>
+                <td class="text-muted">168</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">52.27 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/12/2026</td>
+                <td class="text-muted">167</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/12/2026</td>
+                <td class="text-muted">222</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/12/2026</td>
+                <td class="text-muted">220</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/12/2026</td>
+                <td class="text-muted">164</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/12/2026</td>
+                <td class="text-muted">161</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/12/2026</td>
+                <td class="text-muted">160</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">27/11/2026</td>
+                <td class="text-muted">159</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">39.82 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">21/11/2026</td>
+                <td class="text-muted">155</td>
+                <td>Happy Paws</td>
+                <td class="text-muted">Misc.</td>
+                <td class="text-muted">Cat food</td>
+                <td class="text-end text-nowrap amount-negative">33.35 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">17/11/2026</td>
+                <td class="text-muted">150</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">9.01 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">16/11/2026</td>
+                <td class="text-muted">149</td>
+                <td>City Heating</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Heating &amp; Hot Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">48.34 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">13/11/2026</td>
+                <td class="text-muted">145</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">36.85 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/11/2026</td>
+                <td class="text-muted">143</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/11/2026</td>
+                <td class="text-muted">142</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/11/2026</td>
+                <td class="text-muted">218</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Credit card</td>
+                <td class="text-end text-nowrap amount-negative">228.01 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/11/2026</td>
+                <td class="text-muted">141</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">45.09 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/11/2026</td>
+                <td class="text-muted">139</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">17.07 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/11/2026</td>
+                <td class="text-muted">138</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">50.07 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/11/2026</td>
+                <td class="text-muted">137</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.61 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/11/2026</td>
+                <td class="text-muted">136</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/11/2026</td>
+                <td class="text-muted">216</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/11/2026</td>
+                <td class="text-muted">214</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/11/2026</td>
+                <td class="text-muted">133</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/11/2026</td>
+                <td class="text-muted">132</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">48.44 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/11/2026</td>
+                <td class="text-muted">130</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/11/2026</td>
+                <td class="text-muted">129</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">27/10/2026</td>
+                <td class="text-muted">128</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">57.26 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">20/10/2026</td>
+                <td class="text-muted">124</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">21.39 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">17/10/2026</td>
+                <td class="text-muted">121</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">21.36 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">16/10/2026</td>
+                <td class="text-muted">119</td>
+                <td>City Heating</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Heating &amp; Hot Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.81 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/10/2026</td>
+                <td class="text-muted">113</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/10/2026</td>
+                <td class="text-muted">112</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/10/2026</td>
+                <td class="text-muted">212</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Credit card</td>
+                <td class="text-end text-nowrap amount-negative">111.66 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/10/2026</td>
+                <td class="text-muted">110</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">13.82 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/10/2026</td>
+                <td class="text-muted">109</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">54.33 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/10/2026</td>
+                <td class="text-muted">106</td>
+                <td>Corner Shop</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">44.26 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/10/2026</td>
+                <td class="text-muted">105</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/10/2026</td>
+                <td class="text-muted">210</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/10/2026</td>
+                <td class="text-muted">208</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/10/2026</td>
+                <td class="text-muted">102</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/10/2026</td>
+                <td class="text-muted">101</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">54.01 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/10/2026</td>
+                <td class="text-muted">99</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/10/2026</td>
+                <td class="text-muted">98</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">27/09/2026</td>
+                <td class="text-muted">97</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">40.60 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">21/09/2026</td>
+                <td class="text-muted">94</td>
+                <td>Happy Paws</td>
+                <td class="text-muted">Misc.</td>
+                <td class="text-muted">Cat food</td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">17/09/2026</td>
+                <td class="text-muted">88</td>
+                <td>Corner Shop</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">14.32 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">13/09/2026</td>
+                <td class="text-muted">84</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">16.66 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/09/2026</td>
+                <td class="text-muted">82</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/09/2026</td>
+                <td class="text-muted">81</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/09/2026</td>
+                <td class="text-muted">206</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Credit card</td>
+                <td class="text-end text-nowrap amount-negative">438.61 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/09/2026</td>
+                <td class="text-muted">79</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">19.84 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/09/2026</td>
+                <td class="text-muted">77</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">35.60 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/09/2026</td>
+                <td class="text-muted">75</td>
+                <td>Corner Shop</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">37.68 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/09/2026</td>
+                <td class="text-muted">74</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/09/2026</td>
+                <td class="text-muted">204</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/09/2026</td>
+                <td class="text-muted">202</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/09/2026</td>
+                <td class="text-muted">71</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/09/2026</td>
+                <td class="text-muted">68</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/09/2026</td>
+                <td class="text-muted">67</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">24/08/2026</td>
+                <td class="text-muted">63</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">28.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">20/08/2026</td>
+                <td class="text-muted">61</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">33.55 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">17/08/2026</td>
+                <td class="text-muted">56</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">47.14 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">13/08/2026</td>
+                <td class="text-muted">53</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">52.55 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/08/2026</td>
+                <td class="text-muted">50</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/08/2026</td>
+                <td class="text-muted">49</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">10/08/2026</td>
+                <td class="text-muted">200</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Credit card</td>
+                <td class="text-end text-nowrap amount-negative">138.04 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/08/2026</td>
+                <td class="text-muted">47</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">14.85 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/08/2026</td>
+                <td class="text-muted">46</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">61.93 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/08/2026</td>
+                <td class="text-muted">44</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">16.98 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/08/2026</td>
+                <td class="text-muted">43</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/08/2026</td>
+                <td class="text-muted">198</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/08/2026</td>
+                <td class="text-muted">196</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/08/2026</td>
+                <td class="text-muted">40</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/08/2026</td>
+                <td class="text-muted">37</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/08/2026</td>
+                <td class="text-muted">36</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">27/07/2026</td>
+                <td class="text-muted">35</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">56.75 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">24/07/2026</td>
+                <td class="text-muted">33</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">55.32 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">21/07/2026</td>
+                <td class="text-muted">32</td>
+                <td>Happy Paws</td>
+                <td class="text-muted">Misc.</td>
+                <td class="text-muted">Cat food</td>
+                <td class="text-end text-nowrap amount-negative">29.47 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">20/07/2026</td>
+                <td class="text-muted">31</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">54.14 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">17/07/2026</td>
+                <td class="text-muted">28</td>
+                <td>Green Market</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">14.72 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">13/07/2026</td>
+                <td class="text-muted">23</td>
+                <td>Lidl</td>
+                <td class="text-muted">Food &amp; Dining &gt; Groceries</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">16.04 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">12/07/2026</td>
+                <td class="text-muted">21</td>
+                <td>MobileOne</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Mobile Phone</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">15.99 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">11/07/2026</td>
+                <td class="text-muted">20</td>
+                <td>FiberNet</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Internet &amp; Television</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">24.90 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">09/07/2026</td>
+                <td class="text-muted">17</td>
+                <td>City Water</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Water</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">14.54 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">08/07/2026</td>
+                <td class="text-muted">16</td>
+                <td>Power Co</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Electricity</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">47.26 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">06/07/2026</td>
+                <td class="text-muted">14</td>
+                <td>FitClub</td>
+                <td class="text-muted">Fitness &amp; Sports &gt; Sports Tuition</td>
+                <td class="text-muted">Gym pass</td>
+                <td class="text-end text-nowrap amount-negative">35.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">05/07/2026</td>
+                <td class="text-muted">194</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Wallet</td>
+                <td class="text-end text-nowrap amount-negative">60.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">04/07/2026</td>
+                <td class="text-muted">192</td>
+                <td>Transfer Money</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Transfer to Savings</td>
+                <td class="text-end text-nowrap amount-negative">200.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">03/07/2026</td>
+                <td class="text-muted">10</td>
+                <td>Landlord</td>
+                <td class="text-muted">Bills &amp; Utilities &gt; Rent</td>
+                <td class="text-muted">Flat rent</td>
+                <td class="text-end text-nowrap amount-negative">520.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">02/07/2026</td>
+                <td class="text-muted">7</td>
+                <td>City Transport</td>
+                <td class="text-muted">Travel &gt; Public Transport</td>
+                <td class="text-muted"></td>
+                <td class="text-end text-nowrap amount-negative">26.00 €</td>
+                <td class="text-end text-nowrap amount-positive"></td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/07/2026</td>
+                <td class="text-muted">6</td>
+                <td>Acme Studio</td>
+                <td class="text-muted">Work Income &gt; Salary</td>
+                <td class="text-muted">Monthly salary</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 850.00 €</td>
+                <td>
+                    <span class="badge text-bg-success">R</span>
+                    
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td class="text-muted text-nowrap">01/07/2026</td>
+                <td class="text-muted">1</td>
+                <td>Opening Balance</td>
+                <td class="text-muted">[Everyday card]</td>
+                <td class="text-muted">Opening Balance</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap amount-positive">1 450.00 €</td>
+                <td>
+                    <span class="text-muted">—</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        
+        </tbody>
+    </table>
+</div>
+
+
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>

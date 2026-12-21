@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reminders · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class="active"><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Bill &amp; income reminders</h1>
+    <a href="#" data-demo-off class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add reminder</a>
+</div>
+
+<form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="btn-group btn-group-sm" role="group" aria-label="Due within">
+        <a href="#" data-demo-off class="btn btn-outline-secondary ">All</a>
+        <a href="#" data-demo-off class="btn btn-outline-secondary active">This month</a>
+        <a href="#" data-demo-off class="btn btn-outline-secondary ">Next 15 days</a>
+        <a href="#" data-demo-off class="btn btn-outline-secondary ">Next 30 days</a>
+        <a href="#" data-demo-off class="btn btn-outline-secondary ">Next 90 days</a>
+        <a href="#" data-demo-off class="btn btn-outline-secondary " title="Through 31 December this year">Yearly</a>
+    </div>
+    <input type="hidden" name="window" value="month">
+    <div class="form-check ms-2">
+        <input type="hidden" name="show_done" value="0">
+        <input type="checkbox" class="form-check-input" id="show-done" name="show_done" value="1" checked data-auto-submit>
+        <label class="form-check-label small" for="show-done">Show paid/skipped</label>
+    </div>
+</form>
+
+<div class="card">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Status</th><th>Due</th><th>Type</th><th>Account</th><th>Payee</th><th class="text-end">Amount</th><th></th></tr></thead>
+        <tbody>
+        
+            
+            <tr>
+                <td>
+                    <span class="badge text-bg-danger">Overdue</span>
+                    
+                </td>
+                <td>19/12/2026</td>
+                <td class="text-muted small">Expense</td>
+                <td class="text-muted small">Everyday card</td>
+                <td>FitClub</td>
+                <td class="text-end text-nowrap amount-negative">-35.00 €</td>
+                <td class="text-end text-nowrap">
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="/reminders/1/skip/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                        <button class="btn btn-sm btn-outline-secondary" title="Move to the next due date without entering a transaction">Skip</button>
+                    </form>
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+            
+        
+            
+            <tr>
+                <td>
+                    <span class="badge text-bg-warning">Due soon</span>
+                    
+                </td>
+                <td>21/12/2026</td>
+                <td class="text-muted small">Expense</td>
+                <td class="text-muted small">Everyday card</td>
+                <td>Power Co</td>
+                <td class="text-end text-nowrap amount-negative"></td>
+                <td class="text-end text-nowrap">
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="/reminders/5/skip/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                        <button class="btn btn-sm btn-outline-secondary" title="Move to the next due date without entering a transaction">Skip</button>
+                    </form>
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+            
+        
+            
+            <tr>
+                <td>
+                    <span class="badge text-bg-warning">Due soon</span>
+                    
+                </td>
+                <td>22/12/2026</td>
+                <td class="text-muted small">Expense</td>
+                <td class="text-muted small">Everyday card</td>
+                <td>FiberNet</td>
+                <td class="text-end text-nowrap amount-negative">-24.90 €</td>
+                <td class="text-end text-nowrap">
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="/reminders/9/skip/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                        <button class="btn btn-sm btn-outline-secondary" title="Move to the next due date without entering a transaction">Skip</button>
+                    </form>
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+            
+        
+            
+            <tr>
+                <td>
+                    <span class="badge text-bg-warning">Due soon</span>
+                    
+                </td>
+                <td>27/12/2026</td>
+                <td class="text-muted small">Expense</td>
+                <td class="text-muted small">Everyday card</td>
+                <td>MobileOne</td>
+                <td class="text-end text-nowrap amount-negative">-15.99 €</td>
+                <td class="text-end text-nowrap">
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="/reminders/12/skip/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                        <button class="btn btn-sm btn-outline-secondary" title="Move to the next due date without entering a transaction">Skip</button>
+                    </form>
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+            
+        
+            
+            <tr>
+                <td>
+                    <span class="badge text-bg-warning">Due soon</span>
+                    
+                </td>
+                <td>28/12/2026</td>
+                <td class="text-muted small">Expense</td>
+                <td class="text-muted small">Everyday card</td>
+                <td>Toy Box</td>
+                <td class="text-end text-nowrap amount-negative">-40.00 €</td>
+                <td class="text-end text-nowrap">
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="/reminders/15/skip/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                        <button class="btn btn-sm btn-outline-secondary" title="Mark as skipped">Skip</button>
+                    </form>
+                    
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+            
+        
+        </tbody>
+    </table>
+</div>
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class="active"><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>

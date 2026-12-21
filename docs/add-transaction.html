@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New transaction · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class="active"><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="page-header">
+    <h1 class="h3 mb-0">New transaction</h1>
+</div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7 col-xxl-6">
+        <div class="card p-4">
+            <form method="post">
+                <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+                
+                
+                
+                <div class="row g-3">
+                    
+
+<div class="col-md-5" id="field-account">
+    <label class="form-label" for="id_account">Account</label>
+    <select name="account" class="form-select" required id="id_account">
+  <option value="" selected>- Select an option -</option>
+
+  <option value="4">Credit card</option>
+
+  <option value="1">Everyday card</option>
+
+  <option value="5">Food vouchers</option>
+
+  <option value="2">Savings</option>
+
+  <option value="3">Wallet</option>
+
+</select>
+    
+
+
+    
+
+
+</div>
+
+
+                    
+
+<div class="col-md-4" id="field-date">
+    <label class="form-label" for="id_date">Date</label>
+    <input type="text" name="date" value="21/12/2026" data-datepicker="" placeholder="DD/MM/YYYY" autocomplete="off" class="form-control" required id="id_date">
+    
+
+
+    
+
+
+</div>
+
+
+                    
+
+<div class="col-md-3" id="field-transaction_number">
+    <label class="form-label" for="id_transaction_number">Number</label>
+    <input type="number" name="transaction_number" value="226" min="0" class="form-control" id="id_transaction_number">
+    
+
+
+    
+
+
+</div>
+
+
+                    <div class="col-12">
+                        <label class="form-label" for="id_payee_name">Payee</label>
+                        <div class="payee-field" data-payee-autofill
+                             data-autofill-url="/api/payee-autofill/"
+                             data-payee-list-url="/api/payees/">
+                            <input type="text" name="payee_name" autocomplete="off" class="form-control" aria-describedby="id_payee_name_helptext" id="id_payee_name">
+                            <div class="payee-suggestions" data-payee-names hidden></div>
+                            <div class="payee-suggestions" data-payee-combos hidden></div>
+                        </div>
+                        
+<div class="form-text" id="id_payee_name_helptext">Start typing — matching memorized payees will autofill category/memo/amount.</div>
+
+                        
+
+
+                    </div>
+                    
+
+<div class="col-md-6" id="field-category">
+    <label class="form-label" for="id_category">Category</label>
+    <select name="category" class="form-select" id="id_category">
+  <option value="" selected>- Select an option -</option>
+
+  <option value="1">Other Income</option>
+
+  <option value="2">    Gifts</option>
+
+  <option value="3">    Lends Return</option>
+
+  <option value="4">    Other Income</option>
+
+  <option value="5">    Parent Help</option>
+
+  <option value="6">    Reconcilations</option>
+
+  <option value="7">    Refunds</option>
+
+  <option value="8">    Sells</option>
+
+  <option value="9">Work Income</option>
+
+  <option value="10">    Bonuses</option>
+
+  <option value="11">    Coupons</option>
+
+  <option value="12">    Other Work Income</option>
+
+  <option value="13">    Salary</option>
+
+  <option value="14">Asset Purchases</option>
+
+  <option value="15">    Other Asset Purchases</option>
+
+  <option value="16">    Property Purchases</option>
+
+  <option value="17">    Vehicle Purchases</option>
+
+  <option value="18">Auto</option>
+
+  <option value="19">    Car Maintenance &amp; Repairs</option>
+
+  <option value="20">    Car Wash</option>
+
+  <option value="21">    Fuel</option>
+
+  <option value="22">    Mandatory Annuals</option>
+
+  <option value="23">    Other Auto</option>
+
+  <option value="24">    Parking</option>
+
+  <option value="25">    Registration &amp; Taxes</option>
+
+  <option value="26">    Upgrades</option>
+
+  <option value="27">Bank Fees</option>
+
+  <option value="28">    ATM Fees</option>
+
+  <option value="29">    Monthly Fees</option>
+
+  <option value="30">    Other Bank Fees</option>
+
+  <option value="31">Bills &amp; Utilities</option>
+
+  <option value="32">    Electricity</option>
+
+  <option value="33">    Heating &amp; Hot Water</option>
+
+  <option value="34">    Internet &amp; Television</option>
+
+  <option value="35">    Mobile Phone</option>
+
+  <option value="150">    Rent</option>
+
+  <option value="36">    Subscriptions</option>
+
+  <option value="37">    Water</option>
+
+  <option value="38">Clothing &amp; Accessories</option>
+
+  <option value="39">    Accessories</option>
+
+  <option value="40">    Clothes</option>
+
+  <option value="41">    Jewelry</option>
+
+  <option value="42">    Other Clothing &amp; Accessories</option>
+
+  <option value="43">    Shoes &amp; Bags</option>
+
+  <option value="44">    Underwear</option>
+
+  <option value="45">    Watches</option>
+
+  <option value="46">Donations &amp; Tips</option>
+
+  <option value="47">    Donations</option>
+
+  <option value="48">    Tips</option>
+
+  <option value="49">Education</option>
+
+  <option value="50">    Books &amp; Supplies</option>
+
+  <option value="51">    Courses &amp; Formal Education</option>
+
+  <option value="52">    Seminars &amp; Conferences</option>
+
+  <option value="53">    Subscriptions for Education</option>
+
+  <option value="54">Entertainment</option>
+
+  <option value="55">    Books</option>
+
+  <option value="56">    Hobbies</option>
+
+  <option value="57">    Movies</option>
+
+  <option value="58">    Music</option>
+
+  <option value="59">    Newspaper &amp; Magazines</option>
+
+  <option value="60">    Other Entertainment</option>
+
+  <option value="61">    Video &amp; Board Games</option>
+
+  <option value="62">Fees &amp; Taxes</option>
+
+  <option value="63">    Customs &amp; Import Fees</option>
+
+  <option value="64">    Other Fees &amp; Taxes</option>
+
+  <option value="65">    Personal Taxes</option>
+
+  <option value="66">    Property Taxes</option>
+
+  <option value="67">Financial</option>
+
+  <option value="68">    Leasing</option>
+
+  <option value="69">    Loans</option>
+
+  <option value="70">    Money Lends</option>
+
+  <option value="71">Fitness &amp; Sports</option>
+
+  <option value="72">    Sporting Goods</option>
+
+  <option value="73">    Sports Tuition</option>
+
+  <option value="74">Food &amp; Dining</option>
+
+  <option value="75">    Alcohol</option>
+
+  <option value="76">    Groceries</option>
+
+  <option value="77">    Restaurants &amp; Canteens</option>
+
+  <option value="78">    Special Occasions</option>
+
+  <option value="79">    Take-Outs</option>
+
+  <option value="80">    Treats</option>
+
+  <option value="81">Gifts</option>
+
+  <option value="82">    Financial Gifts</option>
+
+  <option value="83">    Material Gifts</option>
+
+  <option value="84">Health</option>
+
+  <option value="85">    Dental Health</option>
+
+  <option value="86">    Doctor Visits</option>
+
+  <option value="87">    Eyecare</option>
+
+  <option value="88">    Health Goods</option>
+
+  <option value="89">    Health Taxes</option>
+
+  <option value="90">    Massage &amp; Therapy</option>
+
+  <option value="91">    Medical Tests</option>
+
+  <option value="92">    Mental Health</option>
+
+  <option value="93">    Pharmacy</option>
+
+  <option value="94">Home &amp; Tech</option>
+
+  <option value="95">    Furniture</option>
+
+  <option value="96">    Home Appliances</option>
+
+  <option value="97">    Home Decor</option>
+
+  <option value="98">    Item Repairs</option>
+
+  <option value="99">    Kitchenware</option>
+
+  <option value="100">    Lawn &amp; Garden</option>
+
+  <option value="101">    Linens &amp; Textile</option>
+
+  <option value="102">    Renovations</option>
+
+  <option value="103">    Tech Devices &amp; Electronics</option>
+
+  <option value="104">Household Goods</option>
+
+  <option value="105">    Expendable Goods</option>
+
+  <option value="106">    Holiday Goods</option>
+
+  <option value="107">    Long Lasting Goods</option>
+
+  <option value="108">    Stationery</option>
+
+  <option value="109">Kids</option>
+
+  <option value="110">    Baby Supplies</option>
+
+  <option value="111">    Babysitter &amp; Daycare</option>
+
+  <option value="112">    Kids Activities</option>
+
+  <option value="113">    Toys</option>
+
+  <option value="114">Misc.</option>
+
+  <option value="115">    Courier &amp; Post Services</option>
+
+  <option value="116">    Misc. Goods</option>
+
+  <option value="117">    Misc. Services</option>
+
+  <option value="118">    Other Misc.</option>
+
+  <option value="119">    Relatives</option>
+
+  <option value="120">Personal Care</option>
+
+  <option value="121">    Cosmetic Devices</option>
+
+  <option value="122">    Cosmetic Products</option>
+
+  <option value="123">    Cosmetic Tools</option>
+
+  <option value="124">    Hair Services</option>
+
+  <option value="125">    Waxing</option>
+
+  <option value="126">Pets</option>
+
+  <option value="127">    Pet Food</option>
+
+  <option value="128">    Pet Supplies &amp; Toys</option>
+
+  <option value="129">    Vet</option>
+
+  <option value="130">Religion &amp; Spirituality</option>
+
+  <option value="131">    Religious Goods</option>
+
+  <option value="132">    Religious Services</option>
+
+  <option value="133">    Spiritual Goods</option>
+
+  <option value="134">    Spiritual Services</option>
+
+  <option value="135">Smoking</option>
+
+  <option value="136">Social Life</option>
+
+  <option value="137">    Bars &amp; Nightclubs</option>
+
+  <option value="138">    Cinema</option>
+
+  <option value="139">    Concerts</option>
+
+  <option value="140">    Events</option>
+
+  <option value="141">    Going Out</option>
+
+  <option value="142">    Museums &amp; Historical Sites</option>
+
+  <option value="143">    Restaurant Events</option>
+
+  <option value="144">Travel</option>
+
+  <option value="145">    Accommodation</option>
+
+  <option value="146">    Air Travel</option>
+
+  <option value="147">    Other</option>
+
+  <option value="148">    Public Transport</option>
+
+  <option value="149">    Taxi &amp; Private Transport</option>
+
+</select>
+    
+
+
+    
+
+
+</div>
+
+
+                    
+
+<div class="col-md-6" id="field-amount">
+    <label class="form-label" for="id_amount">Amount</label>
+    <input type="number" name="amount" step="0.01" class="form-control" required aria-describedby="id_amount_helptext" id="id_amount">
+    
+<div class="form-text" id="id_amount_helptext">Positive = money in, negative = money out.</div>
+
+    
+
+
+</div>
+
+
+                    
+
+<div class="col-12" id="field-memo">
+    <label class="form-label" for="id_memo">Memo</label>
+    <input type="text" name="memo" maxlength="255" class="form-control" id="id_memo">
+    
+
+
+    
+
+
+</div>
+
+
+                    <div class="col-12 d-flex flex-wrap gap-4">
+                        
+
+<div class="form-check" id="field-reconciled">
+    <input type="checkbox" name="reconciled" class="form-check-input" id="id_reconciled">
+    <label class="form-check-label" for="id_reconciled">Reconciled</label>
+    
+
+
+    
+
+
+</div>
+
+
+                    </div>
+                </div>
+
+                
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                    
+                    <button type="submit" name="save_and_add" value="1" class="btn btn-outline-primary">Save and add another</button>
+                    
+                    <a href="transactions.html" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5 col-xxl-4">
+        
+<aside class="card help-card p-4">
+    <div class="help-head">
+        <img src="assets/img/mascot-face-192.png" alt="" width="56" height="56">
+        <div>
+            <div class="card-title-sm">Stashy tips</div>
+            <h2 class="h5 mb-0">Good to know</h2>
+        </div>
+    </div>
+    
+    <ul><li>Type a payee you&#x27;ve used before and Stashy fills in the category, memo and amount.</li><li>Use a minus sign for money going out, like -12.50.</li><li>Moving money between your own accounts? Use the Transfer button on the account page instead.</li></ul>
+    
+</aside>
+
+    </div>
+</div>
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class="active"><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+<script src="assets/js/payee-autofill.js"></script>
+
+</body>
+</html>

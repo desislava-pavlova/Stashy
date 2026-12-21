@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payees · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class="active"><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Memorized payees</h1>
+    <div class="d-flex gap-2">
+        
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+
+        <a href="#" data-demo-off class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add payee</a>
+    </div>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by name" value="" aria-label="Search payees">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select form-select-sm" data-auto-submit aria-label="Used with category">
+                <option value="">Any category</option>
+                <option value="none" >Uncategorized</option>
+                <option value="1" >Other Income</option><option value="2" >    Gifts</option><option value="3" >    Lends Return</option><option value="4" >    Other Income</option><option value="5" >    Parent Help</option><option value="6" >    Reconcilations</option><option value="7" >    Refunds</option><option value="8" >    Sells</option><option value="9" >Work Income</option><option value="10" >    Bonuses</option><option value="11" >    Coupons</option><option value="12" >    Other Work Income</option><option value="13" >    Salary</option><option value="14" >Asset Purchases</option><option value="15" >    Other Asset Purchases</option><option value="16" >    Property Purchases</option><option value="17" >    Vehicle Purchases</option><option value="18" >Auto</option><option value="19" >    Car Maintenance &amp; Repairs</option><option value="20" >    Car Wash</option><option value="21" >    Fuel</option><option value="22" >    Mandatory Annuals</option><option value="23" >    Other Auto</option><option value="24" >    Parking</option><option value="25" >    Registration &amp; Taxes</option><option value="26" >    Upgrades</option><option value="27" >Bank Fees</option><option value="28" >    ATM Fees</option><option value="29" >    Monthly Fees</option><option value="30" >    Other Bank Fees</option><option value="31" >Bills &amp; Utilities</option><option value="32" >    Electricity</option><option value="33" >    Heating &amp; Hot Water</option><option value="34" >    Internet &amp; Television</option><option value="35" >    Mobile Phone</option><option value="150" >    Rent</option><option value="36" >    Subscriptions</option><option value="37" >    Water</option><option value="38" >Clothing &amp; Accessories</option><option value="39" >    Accessories</option><option value="40" >    Clothes</option><option value="41" >    Jewelry</option><option value="42" >    Other Clothing &amp; Accessories</option><option value="43" >    Shoes &amp; Bags</option><option value="44" >    Underwear</option><option value="45" >    Watches</option><option value="46" >Donations &amp; Tips</option><option value="47" >    Donations</option><option value="48" >    Tips</option><option value="49" >Education</option><option value="50" >    Books &amp; Supplies</option><option value="51" >    Courses &amp; Formal Education</option><option value="52" >    Seminars &amp; Conferences</option><option value="53" >    Subscriptions for Education</option><option value="54" >Entertainment</option><option value="55" >    Books</option><option value="56" >    Hobbies</option><option value="57" >    Movies</option><option value="58" >    Music</option><option value="59" >    Newspaper &amp; Magazines</option><option value="60" >    Other Entertainment</option><option value="61" >    Video &amp; Board Games</option><option value="62" >Fees &amp; Taxes</option><option value="63" >    Customs &amp; Import Fees</option><option value="64" >    Other Fees &amp; Taxes</option><option value="65" >    Personal Taxes</option><option value="66" >    Property Taxes</option><option value="67" >Financial</option><option value="68" >    Leasing</option><option value="69" >    Loans</option><option value="70" >    Money Lends</option><option value="71" >Fitness &amp; Sports</option><option value="72" >    Sporting Goods</option><option value="73" >    Sports Tuition</option><option value="74" >Food &amp; Dining</option><option value="75" >    Alcohol</option><option value="76" >    Groceries</option><option value="77" >    Restaurants &amp; Canteens</option><option value="78" >    Special Occasions</option><option value="79" >    Take-Outs</option><option value="80" >    Treats</option><option value="81" >Gifts</option><option value="82" >    Financial Gifts</option><option value="83" >    Material Gifts</option><option value="84" >Health</option><option value="85" >    Dental Health</option><option value="86" >    Doctor Visits</option><option value="87" >    Eyecare</option><option value="88" >    Health Goods</option><option value="89" >    Health Taxes</option><option value="90" >    Massage &amp; Therapy</option><option value="91" >    Medical Tests</option><option value="92" >    Mental Health</option><option value="93" >    Pharmacy</option><option value="94" >Home &amp; Tech</option><option value="95" >    Furniture</option><option value="96" >    Home Appliances</option><option value="97" >    Home Decor</option><option value="98" >    Item Repairs</option><option value="99" >    Kitchenware</option><option value="100" >    Lawn &amp; Garden</option><option value="101" >    Linens &amp; Textile</option><option value="102" >    Renovations</option><option value="103" >    Tech Devices &amp; Electronics</option><option value="104" >Household Goods</option><option value="105" >    Expendable Goods</option><option value="106" >    Holiday Goods</option><option value="107" >    Long Lasting Goods</option><option value="108" >    Stationery</option><option value="109" >Kids</option><option value="110" >    Baby Supplies</option><option value="111" >    Babysitter &amp; Daycare</option><option value="112" >    Kids Activities</option><option value="113" >    Toys</option><option value="114" >Misc.</option><option value="115" >    Courier &amp; Post Services</option><option value="116" >    Misc. Goods</option><option value="117" >    Misc. Services</option><option value="118" >    Other Misc.</option><option value="119" >    Relatives</option><option value="120" >Personal Care</option><option value="121" >    Cosmetic Devices</option><option value="122" >    Cosmetic Products</option><option value="123" >    Cosmetic Tools</option><option value="124" >    Hair Services</option><option value="125" >    Waxing</option><option value="126" >Pets</option><option value="127" >    Pet Food</option><option value="128" >    Pet Supplies &amp; Toys</option><option value="129" >    Vet</option><option value="130" >Religion &amp; Spirituality</option><option value="131" >    Religious Goods</option><option value="132" >    Religious Services</option><option value="133" >    Spiritual Goods</option><option value="134" >    Spiritual Services</option><option value="135" >Smoking</option><option value="136" >Social Life</option><option value="137" >    Bars &amp; Nightclubs</option><option value="138" >    Cinema</option><option value="139" >    Concerts</option><option value="140" >    Events</option><option value="141" >    Going Out</option><option value="142" >    Museums &amp; Historical Sites</option><option value="143" >    Restaurant Events</option><option value="144" >Travel</option><option value="145" >    Accommodation</option><option value="146" >    Air Travel</option><option value="147" >    Other</option><option value="148" >    Public Transport</option><option value="149" >    Taxi &amp; Private Transport</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="memo" class="form-control form-control-sm" placeholder="Filter by memo" value="" aria-label="Filter by memo">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-sm btn-outline-secondary w-100">Filter</button>
+        </div>
+    </div>
+    
+</form>
+
+<div class="card">
+    <table class="table mb-0 align-middle">
+        <thead>
+            <tr>
+                <th><a href="#" data-demo-off class="sort-link">Payee
+    <i class="bi bi-caret-up-fill sort-arrow" aria-hidden="true"></i>
+
+</a></th>
+                <th><a href="#" data-demo-off class="sort-link">Categories
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Total amount
+</a></th>
+                <th class="text-end"><a href="#" data-demo-off class="sort-link">Usage
+</a></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Acme Studio</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Work Income &gt; Bonuses</div><div>Work Income &gt; Salary</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-positive">11 400.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        7 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Book Nook</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Entertainment &gt; Books</div><div>Gifts</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-80.54 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        4 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Burger Spot</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Take-Outs</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-62.12 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">City Heating</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Heating &amp; Hot Water</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-129.99 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        3 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">City Transport</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Travel &gt; Public Transport</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-156.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">City Water</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Water</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-100.70 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Coffee Stop</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Treats</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-126.60 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        23 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Corner Shop</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Groceries</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-215.63 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        10 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Employer</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Work Income &gt; Coupons</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-positive">600.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">FiberNet</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Internet &amp; Television</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-149.40 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">FitClub</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Fitness &amp; Sports &gt; Sports Tuition</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-210.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">GameHub</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Entertainment &gt; Video &amp; Board Games</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-104.51 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        3 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Green Market</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Groceries</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-388.55 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        13 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Happy Paws</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Misc.</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-88.82 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        3 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Landlord</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Rent</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-3 120.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Lidl</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Groceries</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-596.43 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        23 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">MobileOne</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Mobile Phone</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-95.94 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Noodle House</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Restaurants &amp; Canteens</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-191.48 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        7 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Opening Balance</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>[Credit card]</div><div>[Everyday card]</div><div>[Food vouchers]</div><div>[Savings]</div><div>[Wallet]</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-positive">5 790.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        5 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Pizza Corner</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Restaurants &amp; Canteens</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-212.42 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        7 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Power Co</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Electricity</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-297.22 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Savings interest</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Other Income &gt; Other Income</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-positive">12.80 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        2 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Star Cinema</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Entertainment &gt; Movies</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-78.49 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">StreamBox</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Subscriptions</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-59.94 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">SunTravel</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Travel &gt; Accommodation</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-240.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        1 transaction
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">The Garden Table</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Food &amp; Dining &gt; Restaurants &amp; Canteens</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-86.11 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        4 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Thread &amp; Co</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Clothing &amp; Accessories</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-175.33 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        3 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Toy Box</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Gifts</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-46.50 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        1 transaction
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">Transfer Money</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>[Credit card]</div><div>[Everyday card]</div><div>[Savings]</div><div>[Wallet]</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-positive">0.00 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        34 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+            <tr>
+                <td>
+                    <a href="#" data-demo-off class="text-decoration-none">TuneWave</a>
+                    
+                </td>
+                <td class="text-muted">
+                    <div>Bills &amp; Utilities &gt; Subscriptions</div>
+                </td>
+                <td class="text-end text-nowrap">
+                    
+                    <div class="amount-negative">-38.94 €</div>
+                    
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="text-decoration-none ">
+                        6 transactions
+                    </a>
+                </td>
+                <td class="text-end">
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                </td>
+            </tr>
+        
+        </tbody>
+    </table>
+</div>
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class="active"><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>

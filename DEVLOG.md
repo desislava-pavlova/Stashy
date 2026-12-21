@@ -7315,3 +7315,20 @@ No migration, no static file, no URL.
 **What to check:** nothing visible. To finish the item, run `/visual-check` and have it read the console for "Content-Security-Policy" lines.
 
 **Files touched:** `stashy/settings/base.py`, `finance/tests/test_project.py`, `CLAUDE.md`, `plans/03_structure_review.md`, `plans/README.md`, this log.
+
+## 21/12/2026 — An online demo, so Stashy can be shown without installing it
+
+**What changed:** a new `docs/` folder holds a clickable demo: 13 of Stashy's real pages (dashboard, transactions, accounts, reports, reminders, categories, payees, the Add form), filled with six months of made-up data for "Alex". GitHub Pages can serve it as a website. The app itself is unchanged.
+
+**Why the code looks like this:**
+- **A snapshot, not a server.** Stashy needs Python and a database; a free web host like GitHub Pages only hands out files. So the pages were rendered once, against a temporary test database, and saved. Their charts work because the chart numbers are written into each page, and the scripts and styles are copies of the app's own.
+- **`demo.js` stands in for the missing server.** Anything that would save, send a form or open a page that isn't there shows a "this is a demo" note instead of a broken page. It also covers `form.submit()`, which the filters call and which fires no submit event.
+- **Made-up data only.** This folder is public. Your stashes are never opened to build it.
+- **`docs/` because GitHub says so.** Pages can serve only the whole repository or a folder called exactly `docs`, so the name doesn't mean documentation. `.nojekyll` tells GitHub to hand the files out as they are.
+- **The demo doesn't follow the app by itself.** It shows Stashy as it was on the day it was made, and has to be generated again after a change you want people to see.
+
+**Teaching note: static and dynamic sites.** A dynamic site builds each page when you ask for it, from a database. A static site is files made in advance. Static is free to host and has nothing to attack, but it can't remember anything you type.
+
+**What to check:** open `docs/index.html` on your computer, or the web link once GitHub Pages is on, and click through each page.
+
+**Files touched:** new `docs/` (generated; don't edit by hand); `CLAUDE.md`, this log.

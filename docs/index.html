@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stashy demo</title>
+<meta name="description" content="A clickable demo of Stashy, a personal finance app, with made-up data.">
+<link rel="icon" type="image/png" href="assets/img/stashy-icon-32.png">
+<style>
+    html, body { margin: 0; height: 100%; }
+    body {
+        display: flex;
+        flex-direction: column;
+        background: #1d3a2c;
+        font-family: system-ui, sans-serif;
+    }
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        align-items: center;
+        padding: 8px 16px;
+        color: #f6efe2;
+        font-size: 14px;
+    }
+    header strong { font-size: 16px; }
+    header span { opacity: .8; }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+    <strong>Stashy</strong>
+    <span>A personal finance app. This is a demo with made-up data: click around.</span>
+</header>
+<iframe src="dashboard.html" title="The Stashy app"></iframe>
+</body>
+</html>

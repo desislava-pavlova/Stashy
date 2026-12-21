@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class="active"><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<h1 class="h3 mb-3">Reports</h1>
+
+<form method="get" class="card p-3 mb-2">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <div class="small mb-1 d-flex align-items-center gap-1">
+                <label class="form-label mb-0" for="id_range">Date range</label>
+                <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About Date range"
+                   data-bs-content="Which dates the reports cover. Affects every report. For the vs-average reports, this is the &quot;current&quot; period."></i>
+            </div>
+            <select name="range" class="form-select form-select-sm" id="id_range">
+  <option value="this_month" selected>This month</option>
+
+  <option value="last_month">Last month</option>
+
+  <option value="this_quarter">This quarter</option>
+
+  <option value="ytd">Year to date</option>
+
+  <option value="last_12_months">Last 12 months</option>
+
+  <option value="this_year">This year</option>
+
+  <option value="last_year">Last year</option>
+
+  <option value="earliest">Earliest to date</option>
+
+  <option value="custom">Custom range</option>
+
+</select>
+        </div>
+        <div class="col-md-3">
+            <div class="small mb-1 d-flex align-items-center gap-1">
+                <label class="form-label mb-0" for="id_subtotal">Subtotal by</label>
+                <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About Subtotal by"
+                   data-bs-content="Splits tables into one column per period plus a Total, and switches the Spending, Income and Income &amp; expense charts to one column per period. Doesn't affect the vs-average reports."></i>
+            </div>
+            <select name="subtotal" class="form-select form-select-sm" id="id_subtotal">
+  <option value="" selected>No subtotal</option>
+
+  <option value="week">Week</option>
+
+  <option value="month">Month</option>
+
+  <option value="quarter">Quarter</option>
+
+  <option value="half_year">Half-year</option>
+
+  <option value="year">Year</option>
+
+</select>
+        </div>
+        <div class="col-md-3">
+            <div class="small mb-1 d-flex align-items-center gap-1">
+                <label class="form-label mb-0" for="id_interval">Average interval</label>
+                <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About Average interval"
+                   data-bs-content="How many earlier periods before your Date range, the average is built from. Affects the three vs-average reports and the comparison stats."></i>
+            </div>
+            <select name="interval" class="form-select form-select-sm" id="id_interval">
+  <option value="3" selected>Last 3 periods</option>
+
+  <option value="6">Last 6 periods</option>
+
+  <option value="9">Last 9 periods</option>
+
+  <option value="12">Last 12 periods</option>
+
+</select>
+        </div>
+        <div class="col-md-3">
+            <div class="small mb-1 d-flex align-items-center gap-1">
+                <label class="form-label mb-0" for="id_account">Account</label>
+                <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About Account"
+                   data-bs-content="Limits reports to one account. Affects every report except Net worth, which always includes all accounts."></i>
+            </div>
+            <select name="account" class="form-select form-select-sm" id="id_account">
+  <option value="" selected>- Select an option -</option>
+
+  <option value="4">Credit card</option>
+
+  <option value="1">Everyday card</option>
+
+  <option value="5">Food vouchers</option>
+
+  <option value="2">Savings</option>
+
+  <option value="3">Wallet</option>
+
+</select>
+        </div>
+    </div>
+    <div class="row g-2 mt-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="id_start">Start</label>
+            <input type="text" name="start" data-datepicker="" placeholder="DD/MM/YYYY" autocomplete="off" data-range-date="" class="form-control form-control-sm" id="id_start">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="id_end">End</label>
+            <input type="text" name="end" data-datepicker="" placeholder="DD/MM/YYYY" autocomplete="off" data-range-date="" class="form-control form-control-sm" id="id_end">
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-sm btn-outline-secondary w-100">Apply</button>
+        </div>
+    </div>
+    
+</form>
+<div class="text-body-secondary small mb-2">Showing 01/12/2026 to 21/12/2026.</div>
+
+
+
+
+<div class="row g-3 mb-3 report-row">
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Spending by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="spendingByCategoryChart" data-subtotal="" role="img" aria-label="Chart of spending by category"></canvas></div></div>
+            <div class="report-table mt-3" hidden>
+                
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead>
+        <tr>
+            <th>Category</th>
+            
+                <th class="text-end">Spending</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+    
+        
+        
+        <tr data-cat-id="spend-31">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spend-31" aria-expanded="false" aria-label="Subcategories of Bills &amp; Utilities"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Bills &amp; Utilities</span>
+            </td>
+            <td class="text-end amount-negative">700.82 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Electricity</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">48.03 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Heating &amp; Hot Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">54.84 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Internet &amp; Television</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">24.90 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Mobile Phone</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">15.99 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Rent</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">520.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Subscriptions</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">16.48 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">20.58 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-38">
+            <td>
+                
+                <span class="category-main">Clothing &amp; Accessories</span>
+            </td>
+            <td class="text-end amount-negative">47.88 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-54">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spend-54" aria-expanded="false" aria-label="Subcategories of Entertainment"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Entertainment</span>
+            </td>
+            <td class="text-end amount-negative">43.91 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Movies</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">9.57 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Video &amp; Board Games</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">34.34 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-71">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spend-71" aria-expanded="false" aria-label="Subcategories of Fitness &amp; Sports"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Fitness &amp; Sports</span>
+            </td>
+            <td class="text-end amount-negative">35.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-71" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Sports Tuition</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">35.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-74">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spend-74" aria-expanded="false" aria-label="Subcategories of Food &amp; Dining"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Food &amp; Dining</span>
+            </td>
+            <td class="text-end amount-negative">264.93 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Groceries</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">150.29 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Restaurants &amp; Canteens</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">87.04 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Take-Outs</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">7.29 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Treats</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">20.31 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-81">
+            <td>
+                
+                <span class="category-main">Gifts</span>
+            </td>
+            <td class="text-end amount-negative">74.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spend-144">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spend-144" aria-expanded="false" aria-label="Subcategories of Travel"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Travel</span>
+            </td>
+            <td class="text-end amount-negative">26.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spend-144" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Public Transport</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">26.00 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-negative">1 193.04 €</td>
+            
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Current Spending vs. Average Spending by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="spendingVsAverageChart" role="img" aria-label="Chart of current spending against average spending by category"></canvas></div></div>
+            <div class="report-table mt-3" hidden>
+                
+
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead><tr><th>Category</th><th class="text-end">Current</th><th class="text-end">Average</th><th class="text-end">Difference</th></tr></thead>
+    <tbody>
+    
+        
+        
+        <tr data-cat-id="spendavg-31">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spendavg-31" aria-expanded="false" aria-label="Subcategories of Bills &amp; Utilities"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Bills &amp; Utilities</span>
+            </td>
+            <td class="text-end amount-negative">700.82 €</td>
+            <td class="text-end text-muted">666.00 €</td>
+            
+            <td class="text-end diff-bad">34.82 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Electricity</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">48.03 €</td>
+            <td class="text-end text-muted report-value-sub">46.67 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">1.36 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Heating &amp; Hot Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">54.84 €</td>
+            <td class="text-end text-muted report-value-sub">25.05 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">29.79 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Internet &amp; Television</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">24.90 €</td>
+            <td class="text-end text-muted report-value-sub">24.90 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Mobile Phone</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">15.99 €</td>
+            <td class="text-end text-muted report-value-sub">15.99 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Rent</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">520.00 €</td>
+            <td class="text-end text-muted report-value-sub">520.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Subscriptions</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">16.48 €</td>
+            <td class="text-end text-muted report-value-sub">16.48 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">20.58 €</td>
+            <td class="text-end text-muted report-value-sub">16.91 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">3.67 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-38">
+            <td>
+                
+                <span class="category-main">Clothing &amp; Accessories</span>
+            </td>
+            <td class="text-end amount-negative">47.88 €</td>
+            <td class="text-end text-muted">20.80 €</td>
+            
+            <td class="text-end diff-bad">27.08 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-54">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spendavg-54" aria-expanded="false" aria-label="Subcategories of Entertainment"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Entertainment</span>
+            </td>
+            <td class="text-end amount-negative">43.91 €</td>
+            <td class="text-end text-muted">36.08 €</td>
+            
+            <td class="text-end diff-bad">7.83 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Books</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">0.00 €</td>
+            <td class="text-end text-muted report-value-sub">11.41 €</td>
+            
+            <td class="text-end diff-good report-value-sub">-11.41 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Movies</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">9.57 €</td>
+            <td class="text-end text-muted report-value-sub">12.04 €</td>
+            
+            <td class="text-end diff-good report-value-sub">-2.47 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Video &amp; Board Games</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">34.34 €</td>
+            <td class="text-end text-muted report-value-sub">12.63 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">21.71 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-71">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spendavg-71" aria-expanded="false" aria-label="Subcategories of Fitness &amp; Sports"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Fitness &amp; Sports</span>
+            </td>
+            <td class="text-end amount-negative">35.00 €</td>
+            <td class="text-end text-muted">35.00 €</td>
+            
+            <td class="text-end ">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-71" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Sports Tuition</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">35.00 €</td>
+            <td class="text-end text-muted report-value-sub">35.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-74">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spendavg-74" aria-expanded="false" aria-label="Subcategories of Food &amp; Dining"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Food &amp; Dining</span>
+            </td>
+            <td class="text-end amount-negative">264.93 €</td>
+            <td class="text-end text-muted">319.32 €</td>
+            
+            <td class="text-end diff-good">-54.39 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Groceries</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">150.29 €</td>
+            <td class="text-end text-muted report-value-sub">204.79 €</td>
+            
+            <td class="text-end diff-good report-value-sub">-54.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Restaurants &amp; Canteens</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">87.04 €</td>
+            <td class="text-end text-muted report-value-sub">82.57 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">4.47 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Take-Outs</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">7.29 €</td>
+            <td class="text-end text-muted report-value-sub">12.04 €</td>
+            
+            <td class="text-end diff-good report-value-sub">-4.75 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Treats</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">20.31 €</td>
+            <td class="text-end text-muted report-value-sub">19.92 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">0.39 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-81">
+            <td>
+                
+                <span class="category-main">Gifts</span>
+            </td>
+            <td class="text-end amount-negative">74.50 €</td>
+            <td class="text-end text-muted">—</td>
+            
+            <td class="text-end diff-bad">74.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-114">
+            <td>
+                
+                <span class="category-main">Misc.</span>
+            </td>
+            <td class="text-end amount-negative">0.00 €</td>
+            <td class="text-end text-muted">19.78 €</td>
+            
+            <td class="text-end diff-good">-19.78 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="spendavg-144">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="spendavg-144" aria-expanded="false" aria-label="Subcategories of Travel"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Travel</span>
+            </td>
+            <td class="text-end amount-negative">26.00 €</td>
+            <td class="text-end text-muted">26.00 €</td>
+            
+            <td class="text-end ">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="spendavg-144" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Public Transport</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">26.00 €</td>
+            <td class="text-end text-muted report-value-sub">26.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-negative">1 193.04 €</td>
+            <td class="text-end text-muted">1 122.98 €</td>
+            <td class="text-end diff-bad">70.06 €</td>
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3 report-row">
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Income by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeByCategoryChart" data-subtotal="" role="img" aria-label="Chart of income by category"></canvas></div></div>
+            <div class="report-table mt-3" hidden>
+                
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead>
+        <tr>
+            <th>Category</th>
+            
+                <th class="text-end">Income</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+    
+        
+        
+        <tr data-cat-id="inc-1">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="inc-1" aria-expanded="false" aria-label="Subcategories of Other Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Other Income</span>
+            </td>
+            <td class="text-end amount-negative">6.40 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="inc-1" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Other Income</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">6.40 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="inc-9">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="inc-9" aria-expanded="false" aria-label="Subcategories of Work Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Work Income</span>
+            </td>
+            <td class="text-end amount-negative">2 250.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="inc-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Bonuses</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="inc-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Coupons</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">100.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="inc-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Salary</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">1 850.00 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-negative">2 256.40 €</td>
+            
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Current Income vs. Average Income by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeVsAverageChart" role="img" aria-label="Chart of current income against average income by category"></canvas></div></div>
+            <div class="report-table mt-3" hidden>
+                
+
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead><tr><th>Category</th><th class="text-end">Current</th><th class="text-end">Average</th><th class="text-end">Difference</th></tr></thead>
+    <tbody>
+    
+        
+        
+        <tr data-cat-id="incavg-1">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incavg-1" aria-expanded="false" aria-label="Subcategories of Other Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Other Income</span>
+            </td>
+            <td class="text-end amount-negative">6.40 €</td>
+            <td class="text-end text-muted">2.13 €</td>
+            
+            <td class="text-end diff-good">4.27 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incavg-1" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Other Income</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">6.40 €</td>
+            <td class="text-end text-muted report-value-sub">2.13 €</td>
+            
+            <td class="text-end diff-good report-value-sub">4.27 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incavg-9">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incavg-9" aria-expanded="false" aria-label="Subcategories of Work Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Work Income</span>
+            </td>
+            <td class="text-end amount-negative">2 250.00 €</td>
+            <td class="text-end text-muted">1 950.00 €</td>
+            
+            <td class="text-end diff-good">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Bonuses</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">300.00 €</td>
+            <td class="text-end text-muted report-value-sub">—</td>
+            
+            <td class="text-end diff-good report-value-sub">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Coupons</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">100.00 €</td>
+            <td class="text-end text-muted report-value-sub">100.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Salary</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">1 850.00 €</td>
+            <td class="text-end text-muted report-value-sub">1 850.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-negative">2 256.40 €</td>
+            <td class="text-end text-muted">1 952.13 €</td>
+            <td class="text-end diff-good">304.27 €</td>
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3 report-row">
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Income/Expense by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeExpenseChart" role="img" aria-label="Chart of income and expense by category"></canvas></div></div>
+            <div class="row text-center my-3">
+                <div class="col-3">
+                    <div class="text-muted small">Income</div>
+                    <div class="stat-value amount-positive">2 256.40 €</div>
+                </div>
+                <div class="col-3">
+                    <div class="text-muted small">Expense</div>
+                    <div class="stat-value amount-negative">1 193.04 €</div>
+                </div>
+                <div class="col-3">
+                    <div class="text-muted small">Net</div>
+                    <div class="stat-value amount-positive">1 063.36 €</div>
+                </div>
+                <div class="col-3">
+                    <div class="text-muted small">Savings rate</div>
+                    <div class="stat-value">47.1%</div>
+                </div>
+            </div>
+            <div class="report-table mt-3" hidden>
+                
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead>
+        <tr>
+            <th>Category</th>
+            
+                <th class="text-end">Amount</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+    
+        
+        <tr><td colspan="2" class="text-muted small fw-semibold pt-3">Income</td></tr>
+        
+        
+        <tr data-cat-id="incexp-1">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-1" aria-expanded="false" aria-label="Subcategories of Other Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Other Income</span>
+            </td>
+            <td class="text-end amount-positive">6.40 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-1" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Other Income</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">6.40 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-9">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-9" aria-expanded="false" aria-label="Subcategories of Work Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Work Income</span>
+            </td>
+            <td class="text-end amount-positive">2 250.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Bonuses</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Coupons</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">100.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Salary</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">1 850.00 €</td>
+            
+        </tr>
+        
+    
+        
+        <tr><td colspan="2" class="text-muted small fw-semibold pt-3">Expense</td></tr>
+        
+        
+        <tr data-cat-id="incexp-31">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-31" aria-expanded="false" aria-label="Subcategories of Bills &amp; Utilities"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Bills &amp; Utilities</span>
+            </td>
+            <td class="text-end amount-negative">-700.82 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Electricity</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-48.03 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Heating &amp; Hot Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-54.84 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Internet &amp; Television</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-24.90 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Mobile Phone</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-15.99 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Rent</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-520.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Subscriptions</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-16.48 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-20.58 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-38">
+            <td>
+                
+                <span class="category-main">Clothing &amp; Accessories</span>
+            </td>
+            <td class="text-end amount-negative">-47.88 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-54">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-54" aria-expanded="false" aria-label="Subcategories of Entertainment"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Entertainment</span>
+            </td>
+            <td class="text-end amount-negative">-43.91 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Movies</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-9.57 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Video &amp; Board Games</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-34.34 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-71">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-71" aria-expanded="false" aria-label="Subcategories of Fitness &amp; Sports"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Fitness &amp; Sports</span>
+            </td>
+            <td class="text-end amount-negative">-35.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-71" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Sports Tuition</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-35.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-74">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-74" aria-expanded="false" aria-label="Subcategories of Food &amp; Dining"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Food &amp; Dining</span>
+            </td>
+            <td class="text-end amount-negative">-264.93 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Groceries</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-150.29 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Restaurants &amp; Canteens</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-87.04 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Take-Outs</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-7.29 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Treats</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-20.31 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-81">
+            <td>
+                
+                <span class="category-main">Gifts</span>
+            </td>
+            <td class="text-end amount-negative">-74.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexp-144">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexp-144" aria-expanded="false" aria-label="Subcategories of Travel"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Travel</span>
+            </td>
+            <td class="text-end amount-negative">-26.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexp-144" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Public Transport</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-26.00 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-positive">1 063.36 €</td>
+            
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Current Income/Expense vs. Average Income/Expense by Category</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeExpenseVsAverageChart" role="img" aria-label="Chart of current income and expense against their averages by category"></canvas></div></div>
+            <div class="row text-center my-3 small">
+                
+                <div class="col-3">
+                    <div class="text-muted">Income</div>
+                    <div class="fw-semibold">2 256.40 €</div>
+                    <div class="text-muted">avg 1 952.13 €</div>
+                    
+                    <div class="amount-positive">▲ 304.27 €</div>
+                    
+                </div>
+                
+                <div class="col-3">
+                    <div class="text-muted">Expense</div>
+                    <div class="fw-semibold">1 193.04 €</div>
+                    <div class="text-muted">avg 1 122.99 €</div>
+                    
+                    <div class="amount-negative">▲ 70.05 €</div>
+                    
+                </div>
+                
+                <div class="col-3">
+                    <div class="text-muted">Net</div>
+                    <div class="fw-semibold">1 063.36 €</div>
+                    <div class="text-muted">avg 829.14 €</div>
+                    
+                    <div class="amount-positive">▲ 234.22 €</div>
+                    
+                </div>
+                
+                <div class="col-3">
+                    <div class="text-muted">Savings rate</div>
+                    <div class="fw-semibold">47.1%</div>
+                    <div class="text-muted">avg 42.5%</div>
+                    
+                    <div class="amount-positive">▲ 4.6%</div>
+                    
+                </div>
+                
+            </div>
+            <div class="report-table mt-3" hidden>
+                
+
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead><tr><th>Category</th><th class="text-end">Current</th><th class="text-end">Average</th><th class="text-end">Difference</th></tr></thead>
+    <tbody>
+    
+        
+        <tr><td colspan="4" class="text-muted small fw-semibold pt-3">Income</td></tr>
+        
+        
+        <tr data-cat-id="incexpavg-1">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-1" aria-expanded="false" aria-label="Subcategories of Other Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Other Income</span>
+            </td>
+            <td class="text-end amount-positive">6.40 €</td>
+            <td class="text-end text-muted">2.13 €</td>
+            
+            <td class="text-end diff-good">4.27 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-1" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Other Income</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">6.40 €</td>
+            <td class="text-end text-muted report-value-sub">2.13 €</td>
+            
+            <td class="text-end diff-good report-value-sub">4.27 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-9">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-9" aria-expanded="false" aria-label="Subcategories of Work Income"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Work Income</span>
+            </td>
+            <td class="text-end amount-positive">2 250.00 €</td>
+            <td class="text-end text-muted">1 950.00 €</td>
+            
+            <td class="text-end diff-good">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Bonuses</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">300.00 €</td>
+            <td class="text-end text-muted report-value-sub">—</td>
+            
+            <td class="text-end diff-good report-value-sub">300.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Coupons</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">100.00 €</td>
+            <td class="text-end text-muted report-value-sub">100.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-9" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Salary</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">1 850.00 €</td>
+            <td class="text-end text-muted report-value-sub">1 850.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+    
+        
+        <tr><td colspan="4" class="text-muted small fw-semibold pt-3">Expense</td></tr>
+        
+        
+        <tr data-cat-id="incexpavg-31">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-31" aria-expanded="false" aria-label="Subcategories of Bills &amp; Utilities"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Bills &amp; Utilities</span>
+            </td>
+            <td class="text-end amount-negative">-700.82 €</td>
+            <td class="text-end text-muted">-666.00 €</td>
+            
+            <td class="text-end diff-bad">-34.82 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Electricity</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-48.03 €</td>
+            <td class="text-end text-muted report-value-sub">-46.67 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-1.36 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Heating &amp; Hot Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-54.84 €</td>
+            <td class="text-end text-muted report-value-sub">-25.05 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-29.79 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Internet &amp; Television</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-24.90 €</td>
+            <td class="text-end text-muted report-value-sub">-24.90 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Mobile Phone</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-15.99 €</td>
+            <td class="text-end text-muted report-value-sub">-15.99 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Rent</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-520.00 €</td>
+            <td class="text-end text-muted report-value-sub">-520.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Subscriptions</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-16.48 €</td>
+            <td class="text-end text-muted report-value-sub">-16.48 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-31" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Water</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-20.58 €</td>
+            <td class="text-end text-muted report-value-sub">-16.91 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-3.67 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-38">
+            <td>
+                
+                <span class="category-main">Clothing &amp; Accessories</span>
+            </td>
+            <td class="text-end amount-negative">-47.88 €</td>
+            <td class="text-end text-muted">-20.80 €</td>
+            
+            <td class="text-end diff-bad">-27.08 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-54">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-54" aria-expanded="false" aria-label="Subcategories of Entertainment"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Entertainment</span>
+            </td>
+            <td class="text-end amount-negative">-43.91 €</td>
+            <td class="text-end text-muted">-36.08 €</td>
+            
+            <td class="text-end diff-bad">-7.83 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Books</span>
+            </td>
+            <td class="text-end amount-positive report-value-sub">0.00 €</td>
+            <td class="text-end text-muted report-value-sub">-11.41 €</td>
+            
+            <td class="text-end diff-good report-value-sub">11.41 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Movies</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-9.57 €</td>
+            <td class="text-end text-muted report-value-sub">-12.04 €</td>
+            
+            <td class="text-end diff-good report-value-sub">2.47 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-54" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Video &amp; Board Games</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-34.34 €</td>
+            <td class="text-end text-muted report-value-sub">-12.63 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-21.71 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-71">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-71" aria-expanded="false" aria-label="Subcategories of Fitness &amp; Sports"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Fitness &amp; Sports</span>
+            </td>
+            <td class="text-end amount-negative">-35.00 €</td>
+            <td class="text-end text-muted">-35.00 €</td>
+            
+            <td class="text-end ">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-71" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Sports Tuition</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-35.00 €</td>
+            <td class="text-end text-muted report-value-sub">-35.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-74">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-74" aria-expanded="false" aria-label="Subcategories of Food &amp; Dining"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Food &amp; Dining</span>
+            </td>
+            <td class="text-end amount-negative">-264.93 €</td>
+            <td class="text-end text-muted">-319.32 €</td>
+            
+            <td class="text-end diff-good">54.39 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Groceries</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-150.29 €</td>
+            <td class="text-end text-muted report-value-sub">-204.79 €</td>
+            
+            <td class="text-end diff-good report-value-sub">54.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Restaurants &amp; Canteens</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-87.04 €</td>
+            <td class="text-end text-muted report-value-sub">-82.57 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-4.47 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Take-Outs</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-7.29 €</td>
+            <td class="text-end text-muted report-value-sub">-12.04 €</td>
+            
+            <td class="text-end diff-good report-value-sub">4.75 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-74" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Treats</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-20.31 €</td>
+            <td class="text-end text-muted report-value-sub">-19.92 €</td>
+            
+            <td class="text-end diff-bad report-value-sub">-0.39 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-81">
+            <td>
+                
+                <span class="category-main">Gifts</span>
+            </td>
+            <td class="text-end amount-negative">-74.50 €</td>
+            <td class="text-end text-muted">—</td>
+            
+            <td class="text-end diff-bad">-74.50 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-114">
+            <td>
+                
+                <span class="category-main">Misc.</span>
+            </td>
+            <td class="text-end amount-positive">0.00 €</td>
+            <td class="text-end text-muted">-19.78 €</td>
+            
+            <td class="text-end diff-good">19.78 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-144">
+            <td>
+                <button type="button" class="report-toggle-icon is-collapsed" data-toggle-target="incexpavg-144" aria-expanded="false" aria-label="Subcategories of Travel"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Travel</span>
+            </td>
+            <td class="text-end amount-negative">-26.00 €</td>
+            <td class="text-end text-muted">-26.00 €</td>
+            
+            <td class="text-end ">0.00 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="incexpavg-144" hidden>
+            <td class="ps-4">
+                
+                <span class="category-sub">Public Transport</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">-26.00 €</td>
+            <td class="text-end text-muted report-value-sub">-26.00 €</td>
+            
+            <td class="text-end  report-value-sub">0.00 €</td>
+            
+        </tr>
+        
+    
+        
+        <tr><td colspan="4" class="text-muted small fw-semibold pt-3">Summary</td></tr>
+        
+        
+        <tr data-cat-id="incexpavg-summary_income">
+            <td>
+                
+                <span class="category-main">Income total</span>
+            </td>
+            <td class="text-end amount-positive">2 256.40 €</td>
+            <td class="text-end text-muted">1 952.13 €</td>
+            
+            <td class="text-end diff-good">304.27 €</td>
+            
+        </tr>
+        
+        <tr data-cat-id="incexpavg-summary_expense">
+            <td>
+                
+                <span class="category-main">Expense total</span>
+            </td>
+            <td class="text-end amount-positive">1 193.04 €</td>
+            <td class="text-end text-muted">1 122.99 €</td>
+            
+            <td class="text-end diff-bad">70.05 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Net</td>
+            <td class="text-end amount-positive">1 063.36 €</td>
+            <td class="text-end text-muted">829.15 €</td>
+            <td class="text-end diff-good">234.21 €</td>
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3 report-row">
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Net Worth</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="netWorthChart" role="img" aria-label="Chart of net worth over time"></canvas></div></div>
+            <div class="report-table mt-3" hidden>
+                <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Account</th><th class="text-end">Dec 2026</th></tr></thead>
+                    <tbody>
+                    
+                    <tr data-cat-id="networth-physical" class="fw-semibold">
+                        <td>
+                            <button type="button" class="report-toggle-icon" data-toggle-target="networth-physical" aria-expanded="true" aria-label="Accounts in Physical Liquid"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                            <span class="category-main">Physical Liquid</span>
+                        </td>
+                        <td class="text-end amount-positive">703.97 €</td>
+                    </tr>
+                    
+                    <tr data-cat-parent="networth-physical">
+                        <td class="ps-4"><span class="category-sub">Food vouchers</span></td>
+                        <td class="text-end amount-positive report-value-sub">452.69 €</td>
+                    </tr>
+                    
+                    <tr data-cat-parent="networth-physical">
+                        <td class="ps-4"><span class="category-sub">Wallet</span></td>
+                        <td class="text-end amount-positive report-value-sub">251.28 €</td>
+                    </tr>
+                    
+                    
+                    <tr data-cat-id="networth-digital" class="fw-semibold">
+                        <td>
+                            <button type="button" class="report-toggle-icon" data-toggle-target="networth-digital" aria-expanded="true" aria-label="Accounts in Digital Liquid"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                            <span class="category-main">Digital Liquid</span>
+                        </td>
+                        <td class="text-end amount-positive">4 904.18 €</td>
+                    </tr>
+                    
+                    <tr data-cat-parent="networth-digital">
+                        <td class="ps-4"><span class="category-sub">Everyday card</span></td>
+                        <td class="text-end amount-positive report-value-sub">4 904.18 €</td>
+                    </tr>
+                    
+                    
+                    <tr data-cat-id="networth-illiquid" class="fw-semibold">
+                        <td>
+                            <button type="button" class="report-toggle-icon" data-toggle-target="networth-illiquid" aria-expanded="true" aria-label="Accounts in Illiquid"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                            <span class="category-main">Illiquid</span>
+                        </td>
+                        <td class="text-end amount-positive">5 142.99 €</td>
+                    </tr>
+                    
+                    <tr data-cat-parent="networth-illiquid">
+                        <td class="ps-4"><span class="category-sub">Credit card</span></td>
+                        <td class="text-end amount-negative report-value-sub">-269.81 €</td>
+                    </tr>
+                    
+                    <tr data-cat-parent="networth-illiquid">
+                        <td class="ps-4"><span class="category-sub">Savings</span></td>
+                        <td class="text-end amount-positive report-value-sub">5 412.80 €</td>
+                    </tr>
+                    
+                    
+                    </tbody>
+                    
+                    <tfoot>
+                        <tr class="fw-semibold">
+                            <td>Total</td>
+                            <td class="text-end amount-positive">10 751.14 €</td>
+                        </tr>
+                    </tfoot>
+                    
+                </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <div class="col-md-6 report-col">
+        <div class="card p-3 h-100 report-card">
+            
+<div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+    <div class="text-muted small">Food I keep an eye on</div>
+    <div class="d-flex gap-2">
+        
+        
+        <div class="report-showhide" hidden>
+            <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
+        </div>
+        
+        
+        
+        <div class="report-export" hidden>
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+</div>
+        
+        <button type="button" class="btn btn-outline-secondary btn-sm report-expand-btn">
+            <i class="bi bi-arrows-fullscreen me-1" data-expand-icon></i><span data-expand-text>Expand</span>
+        </button>
+    </div>
+</div>
+
+            
+            
+            <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="watchedExpensesChart" role="img" aria-label="Chart of Food I keep an eye on"></canvas></div></div>
+            
+            <div class="report-table mt-3" hidden>
+                
+<div class="table-responsive">
+<table class="table table-sm mb-0">
+    <thead>
+        <tr>
+            <th>Category</th>
+            
+                <th class="text-end">Spending</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+    
+        
+        
+        <tr data-cat-id="watched-74">
+            <td>
+                <button type="button" class="report-toggle-icon" data-toggle-target="watched-74" aria-expanded="true" aria-label="Subcategories of Food &amp; Dining"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                <span class="category-main">Food &amp; Dining</span>
+            </td>
+            <td class="text-end amount-negative">257.64 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="watched-74">
+            <td class="ps-4">
+                
+                <span class="category-sub">Groceries</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">150.29 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="watched-74">
+            <td class="ps-4">
+                
+                <span class="category-sub">Restaurants &amp; Canteens</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">87.04 €</td>
+            
+        </tr>
+        
+        <tr data-cat-parent="watched-74">
+            <td class="ps-4">
+                
+                <span class="category-sub">Treats</span>
+            </td>
+            <td class="text-end amount-negative report-value-sub">20.31 €</td>
+            
+        </tr>
+        
+    
+    </tbody>
+    
+    <tfoot>
+        <tr class="fw-semibold">
+            <td>Total</td>
+            <td class="text-end amount-negative">257.64 €</td>
+            
+        </tr>
+    </tfoot>
+    
+</table>
+</div>
+
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script id="spending-chart-data" type="application/json">[{"category_id": 31, "name": "Bills \u0026 Utilities", "total": 700.82}, {"category_id": 74, "name": "Food \u0026 Dining", "total": 264.93}, {"category_id": 81, "name": "Gifts", "total": 74.5}, {"category_id": 38, "name": "Clothing \u0026 Accessories", "total": 47.88}, {"category_id": 54, "name": "Entertainment", "total": 43.91}, {"category_id": 71, "name": "Fitness \u0026 Sports", "total": 35.0}, {"category_id": 144, "name": "Travel", "total": 26.0}]</script>
+<script id="spending-stacked-chart-data" type="application/json">[{"period": "Total", "categories": [{"name": "Bills \u0026 Utilities", "value": 700.82}, {"name": "Clothing \u0026 Accessories", "value": 47.88}, {"name": "Entertainment", "value": 43.91}, {"name": "Fitness \u0026 Sports", "value": 35.0}, {"name": "Food \u0026 Dining", "value": 264.93}, {"name": "Gifts", "value": 74.5}, {"name": "Travel", "value": 26.0}]}]</script>
+<script id="income-chart-data" type="application/json">[{"category_id": 9, "name": "Work Income", "total": 2250.0}, {"category_id": 1, "name": "Other Income", "total": 6.4}]</script>
+<script id="income-stacked-chart-data" type="application/json">[{"period": "Total", "categories": [{"name": "Other Income", "value": 6.4}, {"name": "Work Income", "value": 2250.0}]}]</script>
+<script id="spending-vs-average-chart-data" type="application/json">[{"name": "Bills \u0026 Utilities", "current": 700.82, "average": 666.0}, {"name": "Food \u0026 Dining", "current": 264.93, "average": 319.32}, {"name": "Gifts", "current": 74.5, "average": 0.0}, {"name": "Clothing \u0026 Accessories", "current": 47.88, "average": 20.8}, {"name": "Entertainment", "current": 43.91, "average": 36.08}, {"name": "Fitness \u0026 Sports", "current": 35.0, "average": 35.0}, {"name": "Travel", "current": 26.0, "average": 26.0}, {"name": "Misc.", "current": 0.0, "average": 19.78}]</script>
+<script id="income-vs-average-chart-data" type="application/json">[{"name": "Work Income", "current": 2250.0, "average": 1950.0}, {"name": "Other Income", "current": 6.4, "average": 2.13}]</script>
+<script id="income-expense-chart-data" type="application/json">{"periods": ["Total"], "income": [{"period": "Total", "categories": [{"name": "Other Income", "value": 6.4}, {"name": "Work Income", "value": 2250.0}]}], "expense": [{"period": "Total", "categories": [{"name": "Bills \u0026 Utilities", "value": 700.82}, {"name": "Clothing \u0026 Accessories", "value": 47.88}, {"name": "Entertainment", "value": 43.91}, {"name": "Fitness \u0026 Sports", "value": 35.0}, {"name": "Food \u0026 Dining", "value": 264.93}, {"name": "Gifts", "value": 74.5}, {"name": "Travel", "value": 26.0}]}]}</script>
+<script id="income-expense-vs-average-chart-data" type="application/json">{"income": [{"category_id": 9, "name": "Work Income", "total": 2250.0}, {"category_id": 1, "name": "Other Income", "total": 6.4}], "expense": [{"category_id": 31, "name": "Bills \u0026 Utilities", "total": 700.82}, {"category_id": 74, "name": "Food \u0026 Dining", "total": 264.93}, {"category_id": 81, "name": "Gifts", "total": 74.5}, {"category_id": 38, "name": "Clothing \u0026 Accessories", "total": 47.88}, {"category_id": 54, "name": "Entertainment", "total": 43.91}, {"category_id": 71, "name": "Fitness \u0026 Sports", "total": 35.0}, {"category_id": 144, "name": "Travel", "total": 26.0}], "current_income": 2256.4, "current_expense": 1193.04, "current_net": 1063.36, "average_income": 1952.13, "average_expense": 1122.99, "average_net": 829.14}</script>
+<script id="net-worth-chart-data" type="application/json">[{"label": "Dec 2026", "total": 10751.14}]</script>
+<script id="watched-chart-data" type="application/json">[{"category_id": 76, "name": "Groceries", "points": [{"period": "Dec 2026", "total": 150.29}]}, {"category_id": 77, "name": "Restaurants \u0026 Canteens", "points": [{"period": "Dec 2026", "total": 87.04}]}, {"category_id": 80, "name": "Treats", "points": [{"period": "Dec 2026", "total": 20.31}]}]</script>
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class=""><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class="active"><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+
+
+<script src="assets/vendor/chartjs/chart.umd.min.js"></script>
+<script src="assets/js/charts.js"></script>
+
+<script src="assets/js/reports.js"></script>
+
+</body>
+</html>

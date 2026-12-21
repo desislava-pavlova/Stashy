@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accounts · Stashy</title>
+    
+<meta name="theme-color" content="#1d3a2c" data-light="#1d3a2c" data-dark="#10201a">
+<script src="assets/js/theme-init.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/stashy-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/stashy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/stashy-icon-180.png">
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/vendor/flatpickr/flatpickr.min.css">
+<link rel="stylesheet" href="assets/css/stashy.css">
+
+<script src="demo.js"></script>
+</head>
+<body data-date-format="d/m/Y" data-first-day="1"
+      data-thousands-separator=" " data-decimal-separator=".">
+<div class="stashy-shell">
+    <aside class="stashy-sidebar d-none d-md-flex" aria-label="Main navigation">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </aside>
+
+    <div class="stashy-main">
+        <header class="stashy-topbar d-md-none">
+            <button type="button" class="icon-btn" data-bs-toggle="offcanvas" data-bs-target="#stashy-mobile-nav"
+                    aria-controls="stashy-mobile-nav" aria-label="Open menu"><i class="bi bi-list"></i></button>
+            <a href="dashboard.html" class="stashy-brand">
+                <img src="assets/img/mascot-face-96.png" alt="" width="34" height="34">Stashy
+            </a>
+            <button type="button" class="icon-btn ms-auto" data-theme-toggle aria-label="Switch to dark mode"><i class="bi bi-moon-stars"></i></button>
+        </header>
+
+        <main class="stashy-content">
+            
+            
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Accounts</h1>
+    <div class="d-flex gap-2">
+        
+
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#" data-demo-off>CSV</a></li>
+        <li><a class="dropdown-item" href="#" data-demo-off>Excel (XLSX)</a></li>
+    </ul>
+</div>
+
+        <a href="#" data-demo-off class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add account</a>
+    </div>
+</div>
+<div class="card stat-tile mb-3">
+    <div class="stat-icon stat-icon-forest"><i class="bi bi-safe2"></i></div>
+    <div class="min-w-0">
+        <div class="stat-label">Total net worth (EUR)</div>
+        <div class="stat-value">10 751.14 €</div>
+        
+
+
+
+    </div>
+</div>
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Physical Liquid</span>
+        <span class="account-group-explainer">Cash in hand</span>
+    </div>
+    <div class="card">
+        <table class="table mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Institution</th><th class="text-end">Balance</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td><a href="account-5.html" class="text-decoration-none">Food vouchers</a></td>
+                    <td class="text-muted">Coupons / Vouchers</td>
+                    <td class="text-muted">—</td>
+                    <td class="text-end amount-positive">
+                        452.69 €
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td><a href="account-3.html" class="text-decoration-none">Wallet</a></td>
+                    <td class="text-muted">Cash</td>
+                    <td class="text-muted">—</td>
+                    <td class="text-end amount-positive">
+                        251.28 €
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Digital Liquid</span>
+        <span class="account-group-explainer">Spendable, not physical</span>
+    </div>
+    <div class="card">
+        <table class="table mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Institution</th><th class="text-end">Balance</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td><a href="account-1.html" class="text-decoration-none">Everyday card</a></td>
+                    <td class="text-muted">Debit Card / Checking</td>
+                    <td class="text-muted">—</td>
+                    <td class="text-end amount-positive">
+                        4 904.18 €
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="account-group mb-3">
+    <div class="account-group-head">
+        <span class="account-group-name">Illiquid</span>
+        <span class="account-group-explainer">Not instantly spendable</span>
+    </div>
+    <div class="card">
+        <table class="table mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Institution</th><th class="text-end">Balance</th><th></th></tr></thead>
+            <tbody>
+            
+                <tr>
+                    <td><a href="account-4.html" class="text-decoration-none">Credit card</a></td>
+                    <td class="text-muted">Credit Card</td>
+                    <td class="text-muted">—</td>
+                    <td class="text-end amount-negative">
+                        -269.81 €
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            
+                <tr>
+                    <td><a href="account-2.html" class="text-decoration-none">Savings</a></td>
+                    <td class="text-muted">Savings</td>
+                    <td class="text-muted">—</td>
+                    <td class="text-end amount-positive">
+                        5 412.80 €
+                        
+                    </td>
+                    <td class="text-end">
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <a href="#" data-demo-off class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    </td>
+                </tr>
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+        </main>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-start stashy-offcanvas" tabindex="-1" id="stashy-mobile-nav" aria-label="Main navigation">
+    <div class="offcanvas-body d-flex flex-column">
+        
+
+<a href="dashboard.html" class="stashy-brand">
+    <img src="assets/img/mascot-face-96.png" alt="" width="42" height="42">
+    <span>Stashy</span>
+</a>
+<nav class="stashy-nav">
+    <a href="dashboard.html" class=""><i class="bi bi-house-heart"></i>Dashboard</a>
+    <a href="accounts.html" class="active"><i class="bi bi-wallet2"></i>Accounts</a>
+    <a href="transactions.html" class=""><i class="bi bi-arrow-left-right"></i>Transactions</a>
+    <a href="categories.html" class=""><i class="bi bi-tags"></i>Categories</a>
+    <a href="payees.html" class=""><i class="bi bi-shop"></i>Payees</a>
+    <a href="reminders.html" class=""><i class="bi bi-bell"></i>Reminders</a>
+    <a href="reports.html" class=""><i class="bi bi-bar-chart-line"></i>Reports</a>
+    <a href="#" data-demo-off class=""><i class="bi bi-cloud-arrow-up"></i>Import</a>
+</nav>
+<div class="stashy-sidebar-footer">
+    <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
+        <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
+    </button>
+    <a href="#" data-demo-off class="sidebar-action "><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="#" data-demo-off target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
+    
+    <form method="post" action="/accounts/logout/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="demo">
+        <button type="submit" class="sidebar-action">
+            <i class="bi bi-box-arrow-right"></i><span>Log out <span class="opacity-75">(Alex)</span></span>
+        </button>
+    </form>
+    
+</div>
+
+
+    </div>
+</div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/flatpickr/flatpickr.min.js"></script>
+<script src="assets/js/format.js"></script>
+<script src="assets/js/stashy.js"></script>
+
+</body>
+</html>
