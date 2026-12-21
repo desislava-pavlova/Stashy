@@ -12,7 +12,7 @@ from django.db.models import Q
 
 from ..models import Category, Reminder, categories_alphabetical
 from ._base import BootstrapFormMixin, DateInput
-from .categories import CategoryParentSelect
+from .categories import TypeTaggedCategorySelect
 
 
 class ReminderForm(BootstrapFormMixin, forms.ModelForm):
@@ -56,7 +56,7 @@ class ReminderForm(BootstrapFormMixin, forms.ModelForm):
         # Picking Income/Expense narrows the Category list to that type
         # only (same type-tagged-option pattern CategoryForm already
         # uses for its own Parent field).
-        category_field.widget = CategoryParentSelect(
+        category_field.widget = TypeTaggedCategorySelect(
             attrs=category_field.widget.attrs,
             follows="reminder_type",
             categories_by_id={c.pk: c for c in categories},

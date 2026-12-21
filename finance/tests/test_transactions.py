@@ -1349,6 +1349,18 @@ class TransactionListDeleteAndLabelsTests(LoggedInWithAccountTestCase):
         )
         self.assertRedirects(response, list_url)
 
+    def test_deleting_with_no_safe_next_returns_to_the_account_register(self):
+        register = reverse("finance:account_detail", args=[self.account.pk])
+        for data in ({}, {"next": "https://evil.example/"}):
+            with self.subTest(data=data):
+                txn = Transaction.objects.create(
+                    account=self.account, date=timezone.localdate(), amount=Decimal("-1.00")
+                )
+                response = self.client.post(
+                    reverse("finance:transaction_delete", args=[txn.pk]), data
+                )
+                self.assertRedirects(response, register)
+
     def test_status_filter_labels_renamed(self):
         response = self.client.get(reverse("finance:transaction_list"))
         self.assertContains(response, "All Transactions")

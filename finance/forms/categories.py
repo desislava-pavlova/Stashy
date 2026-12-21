@@ -13,7 +13,7 @@ from ..models import Category
 from ._base import BootstrapFormMixin
 
 
-class CategoryParentSelect(forms.Select):
+class TypeTaggedCategorySelect(forms.Select):
     """Tags each <option> with its category's own type, so forms.js can
     narrow the list to the categories matching the type chosen in the
     form field named by `follows`."""
@@ -55,7 +55,7 @@ class CategoryForm(BootstrapFormMixin, forms.ModelForm):
         # Build the type-aware widget before assigning the queryset, so
         # the queryset setter's own "widget.choices = ..." (Django's
         # ModelChoiceField internals) lands on this widget.
-        parent_field.widget = CategoryParentSelect(
+        parent_field.widget = TypeTaggedCategorySelect(
             attrs=parent_field.widget.attrs,
             follows="category_type",
             categories_by_id={c.pk: c for c in parents},

@@ -33,7 +33,7 @@ from stashy.settings import base
 
 from ..models import Profile
 from ..stashes import folder_names, registry
-from .base import StashTestCase, imported_modules
+from .base import LoggedInWithAccountTestCase, StashTestCase, imported_modules
 
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -341,6 +341,60 @@ class LoginCookieTests(StashTestCase):
         cookie = self.client.cookies[settings.SESSION_COOKIE_NAME]
         self.assertEqual(cookie["max-age"], "")
         self.assertEqual(cookie["expires"], "")
+
+
+class ContentSecurityPolicyTests(LoggedInWithAccountTestCase):
+    """Plan 03, S9: each page tells the browser to run only Stashy's own
+    scripts. For now it only reports, so nothing is blocked."""
+
+    REPORT_ONLY = "Content-Security-Policy-Report-Only"
+    # The picker is served before a stash is chosen, so it uses default.
+    databases = {"default", settings.TEST_STASH}
+
+    def policy_for(self, url, status=200):
+        """{directive: what it allows}, from the page's header."""
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status, url)
+        directives = response.headers[self.REPORT_ONLY].split("; ")
+        return dict(directive.split(" ", 1) for directive in directives)
+
+    def test_app_pages_and_error_pages_send_it(self):
+        for url, status in ((reverse("finance:dashboard"), 200), ("/no-such-page/", 404)):
+            with self.subTest(url=url):
+                self.assertEqual(self.policy_for(url, status)["default-src"], "'self'")
+
+    def test_the_pages_outside_the_app_send_it_too(self):
+        # The picker sends a logged-in visitor on, so log out first.
+        self.client.logout()
+
+        policy = self.policy_for(reverse("stash_picker"))
+
+        self.assertEqual(policy["default-src"], "'self'")
+
+    def test_only_pictures_and_styles_are_allowed_anything_more(self):
+        policy = self.policy_for(reverse("finance:dashboard"))
+
+        # The whole list, so that no rule can be dropped or widened
+        # unnoticed. Scripts have no line of their own: default-src
+        # rules them.
+        self.assertEqual(
+            policy,
+            {
+                "default-src": "'self'",
+                # Bootstrap's ticks and arrows are data: pictures.
+                "img-src": "'self' data:",
+                # The dashboard's savings bar has a style=.
+                "style-src": "'self' 'unsafe-inline'",
+                "object-src": "'none'",
+                "base-uri": "'self'",
+                "form-action": "'self'",
+            },
+        )
+
+    def test_nothing_is_blocked_yet(self):
+        response = self.client.get(reverse("finance:dashboard"))
+
+        self.assertNotIn("Content-Security-Policy", response.headers)
 
 
 class PendingMigrationsTests(StashTestCase):

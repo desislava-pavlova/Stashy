@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,568 tests on 21/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,575 tests on 21/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -112,6 +112,11 @@ check.bat                                                        # ruff check + 
   the vendored `.map` references), `key_range.py` (the one "can the database hold
   this number as a key?" check: `as_id()`, `SafeModelMultipleChoiceField` and the
   admin all call it) and `formats/en` (European formats).
+- `SECURE_CSP_REPORT_ONLY` (`base.py`) is the Content-Security-Policy:
+  a page loads only what Stashy serves, plus `data:` pictures (Bootstrap's
+  CSS) and `style=`. It only reports for now; under the name `SECURE_CSP`
+  it would block. Don't widen it for a new script or asset: serve the file
+  from Stashy.
 - `DEBUG` defaults to off. Errors go to the console and to `logs/stashy.log`
   (rotating). `finance/templates/404.html` and `500.html` are the friendly
   pages (layout: `error_base.html`, beside them); the 500 page gets no
@@ -332,7 +337,7 @@ check.bat                                                        # ruff check + 
     nothing.
   - **JavaScript lives only in files** (`static/finance/js/`): no inline
     `<script>`, no `on…=` attribute and no `javascript:` link in a template
-    (a test checks; a Content-Security-Policy would need it too). A page
+    (a test checks; the Content-Security-Policy relies on it). A page
     asks a script for something with a `data-` attribute:
     `data-auto-submit` (a filter that sends its form when it changes),
     `data-confirm="Question?"` and `data-select-all="name"` (`stashy.js`),
@@ -595,10 +600,12 @@ check.bat                                                        # ruff check + 
     last phase (10/10/2026).
   - **03, structure review** (the developer's side, making the code fit):
     S1–S148 in 6 phases: Phases 1 to 4 are done (27/11/2026), Phase 5 is
-    built in parts A to D (A and B done 19/12/2026), 6 is planned only.
+    built in parts A to D (A and B done 19/12/2026, C 21/12/2026; D's header
+    is sent report-only, and 5.10 stays open until it blocks), 6 is planned
+    only.
     Start a phase, or a part of one, when the user names it.
-    Q1 (S7) is answered yes; Q2 (S9, Content-Security-Policy) is open, and
-    the user asked for more detail first. "Add to 03: …" (something odd in
+    Q1 (S7) is answered yes; Q2 (S9, Content-Security-Policy) is answered:
+    report-only first (21/12/2026). "Add to 03: …" (something odd in
     the code) means file it as the next S number, check it against the code
     and propose a phase, but don't start it. While the user reads the code
     file by file (since 24/10/2026), everything they ask for during that

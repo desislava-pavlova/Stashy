@@ -3,6 +3,7 @@ safe "next" redirect, the Cancel link of a form or delete page, plurals,
 what the Watched-expenses picker needs on two pages, and the inputs a
 report is built from."""
 
+from django.core.exceptions import ImproperlyConfigured
 from django.core.paginator import Paginator
 from django.db.models import Case, DecimalField, F, When
 
@@ -122,6 +123,13 @@ class CancelLinkMixin:
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # Read from success_url and not get_success_url(): Django's one
+        # fills in the saved object's fields, and an Add page has no
+        # object yet.
+        if not self.success_url:
+            raise ImproperlyConfigured(
+                f"{type(self).__name__} needs a success_url for its Cancel link."
+            )
         context["cancel_url"] = str(self.success_url)
         return context
 

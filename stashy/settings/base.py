@@ -14,6 +14,7 @@ from pathlib import Path
 
 from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 from decouple import config
 
@@ -68,6 +69,27 @@ SILENCED_SYSTEM_CHECKS = [
 ]
 
 
+# What the browser may load into a Stashy page (a
+# Content-Security-Policy): only what Stashy serves itself. Then a
+# script that got into a page, by a mistake that let a payee name or a
+# memo through as HTML, would not run. For now it only reports: the
+# browser notes in its console what it would have blocked, and blocks
+# nothing. Under the name SECURE_CSP the same list blocks.
+SECURE_CSP_REPORT_ONLY = {
+    "default-src": [CSP.SELF],
+    # Bootstrap's ticks and dropdown arrows are pictures written into
+    # its CSS as data: addresses.
+    "img-src": [CSP.SELF, "data:"],
+    # The dashboard's savings bar sets its width with style=, and the
+    # admin's lists have a <style> block.
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "object-src": [CSP.NONE],
+    # default-src doesn't cover these two.
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+}
+
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -83,6 +105,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Sends SECURE_CSP_REPORT_ONLY (above) with every page.
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

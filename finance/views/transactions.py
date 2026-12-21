@@ -186,6 +186,13 @@ def initial_for_new_transaction(query):
     return initial
 
 
+def _after_change_url(account_id, next_url):
+    """Where editing or deleting a transaction goes when it is done, and
+    where its Cancel points: the page it was opened from, else the
+    register of the account it is in."""
+    return next_url or reverse("finance:account_detail", kwargs={"pk": account_id})
+
+
 def _form_cancel_url(stored_account_id, next_url, reminder):
     """Where Cancel goes: back to where the form was opened from if we
     know it, otherwise to where saving would have ended up.
@@ -194,12 +201,12 @@ def _form_cancel_url(stored_account_id, next_url, reminder):
     one), read before the form is built: a ModelForm copies the values
     it was given onto its instance, so after a refused save the
     instance already holds the account just picked in the box."""
+    if stored_account_id:
+        return _after_change_url(stored_account_id, next_url)
     if next_url:
         return next_url
     if reminder:
         return reverse("finance:reminder_list")
-    if stored_account_id:
-        return reverse("finance:account_detail", kwargs={"pk": stored_account_id})
     return reverse("finance:transaction_list")
 
 
@@ -287,12 +294,7 @@ def transaction_form_view(request, pk=None):
                     return redirect(f"{reverse('finance:transaction_add')}?{urlencode(query)}")
                 return redirect("finance:transaction_list")
 
-            # Editing: back to wherever you opened this from (the
-            # account register or the all-accounts list) if we know it;
-            # otherwise the transaction's own account.
-            return redirect(
-                next_url or reverse("finance:account_detail", kwargs={"pk": txn.account_id})
-            )
+            return redirect(_after_change_url(txn.account_id, next_url))
     else:
         form = TransactionForm(instance=instance, initial=initial)
 
@@ -361,15 +363,9 @@ class TransactionDeleteView(DeleteView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["next"] = safe_next(self.request, self.request.GET.get("next", ""))
-        ctx["cancel_url"] = ctx["next"] or self._own_account_url()
+        ctx["cancel_url"] = _after_change_url(self.object.account_id, ctx["next"])
         return ctx
 
     def get_success_url(self):
-        # Back to wherever the delete link was opened from (e.g. the
-        # all-accounts list), same as editing already does - otherwise
-        # falls back to the transaction's own account.
         next_url = safe_next(self.request, self.request.POST.get("next", ""))
-        return next_url or self._own_account_url()
-
-    def _own_account_url(self):
-        return reverse("finance:account_detail", kwargs={"pk": self.object.account_id})
+        return _after_change_url(self.object.account_id, next_url)

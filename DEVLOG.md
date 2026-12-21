@@ -7280,3 +7280,38 @@ No migration, no static file, no URL.
 **What to check:** Reconcile (both steps), the two error pages' tags, Reports (the labels, a click on a label, Tab to an arrow), Edit mode on Transactions, and the Categories label on Settings, which now opens its dropdown.
 
 **Files touched:** new `finance/templates/finance/includes/form_field.html`, `field_help.html`, `field_errors.html`. Changed: `filters.py`, `starter_categories.py`, `views/welcome.py`, `forms/accounts.py`, `forms/filters.py`, `forms/imports.py`, `forms/transactions.py`; `stashy.css`; the scripts `dashboard`, `payee-autofill`, `reports`, `stashy`, `theme-init`, `transaction-quick-edit`; the templates of the form, list, report, reconcile and error pages; `scripts/dev/js_checks/` (32 checks); the tests; `CLAUDE.md`, `plans/03_structure_review.md`, `plans/README.md`, this log.
+
+## 21/12/2026 — Plan 03, Phase 5: three small code notes on the Cancel link (S148)
+
+**What changed:** the three notes part B's code review left. A form or delete page with no `success_url` now raises a clear error instead of linking Cancel to the address "None". The rule "go back to the page you came from, else the account's register" is written once, as `_after_change_url()`, and Save, Delete and both Cancel links use it. The dropdown class `CategoryParentSelect` is now `TypeTaggedCategorySelect`. 1,571 tests (3 more), ruff clean; no model, template, script or stored value touched, and nothing on screen changes.
+
+**Why the code looks like this:**
+- **Raise, rather than guess.** `str(None)` is the text `"None"`: a perfectly good-looking link that goes to a page that doesn't exist, and nobody notices until they press Cancel. `ImproperlyConfigured` is the error Django itself raises for a view that is set up wrong, and its message names the view.
+- **Why not `get_success_url()`, Claude's call.** It sounds like the right thing to ask, but Django's version for forms fills the saved object's fields into the address, and an Add page has no object yet, so it would crash on the empty form.
+- **One rule, one place.** The address was built three times, and Cancel repeated by hand what Save does. Copies don't break on the day you write them; they break later, when one is changed and the other isn't. `_form_cancel_url()` now asks the helper for an existing transaction and only adds the cases a new one has.
+- **A name should say what a thing does.** The class was written for the Category form's Parent box, then the Reminder form used it for its Category box. What it does in both is tag each option with its category's type.
+
+**The tests.** The new error test was run against the old code first, where it failed. The test that deleting with no `next` (or an outside one) lands on the account's register passes on old and new: it was added to hold the behaviour still while the code moved.
+
+**Teaching note: fail loudly, and early.** A setting that is missing should stop the page with a message about what is missing. A default that happens to look valid moves the failure to somewhere far from its cause.
+
+**What to check:** nothing visible.
+
+**Files touched:** `finance/views/_helpers.py`, `views/transactions.py`, `forms/categories.py`, `forms/reminders.py`, `tests/test_view_helpers.py`, `tests/test_transactions.py`, `CLAUDE.md` (the test count), `plans/03_structure_review.md`, `plans/README.md`, this log.
+
+## 21/12/2026 — Plan 03, Phase 5, part D: the Content-Security-Policy, on trial (S9)
+
+**What changed:** every page Stashy sends now carries one more header, `Content-Security-Policy-Report-Only`. It says a page may load only what Stashy serves itself. You chose the trial first (Q2, answer b): the browser notes in its console what it *would* have blocked, and blocks nothing, so every page looks and works as before. 1,575 tests (4 more), ruff clean; no model, template, script or stored value touched.
+
+**Why the code looks like this:**
+- **Django's own middleware.** Django 6.1 has `ContentSecurityPolicyMiddleware` built in, so the whole feature is one setting and one line in `MIDDLEWARE`, not a header written by hand. The list is a Python dictionary, with Django's `CSP.SELF` and friends instead of typed `"'self'"`, where a lost quote would silently mean something else.
+- **`default-src 'self'` does most of the work.** It covers scripts, fonts and requests made by scripts. Only what differs has a line of its own.
+- **Two doors are left ajar, on purpose.** Bootstrap draws its ticks and dropdown arrows from pictures written inside its CSS (`data:` addresses), and the dashboard's savings bar sets its width with `style=`. Neither lets code run. Scripts get no exception at all.
+- **`object-src`, `base-uri` and `form-action`.** No plugins; a page can't be told to read its relative links from elsewhere; a form can only be sent to Stashy. The last two are not covered by `default-src`, which is easy to miss.
+- **Nothing had to be rewritten first,** because part B had already moved every script out of the HTML. That was the hard half of this item.
+
+**Teaching note: try a lock before you fit it.** A rule that blocks things can break a page without any error on the screen: a button just stops working. "Report-only" turns the same rule into a list of complaints, so you find out what it would have broken while nothing is broken. The tests here can prove the header is sent; only a real browser can prove that nothing trips over it, which is why the item stays open.
+
+**What to check:** nothing visible. To finish the item, run `/visual-check` and have it read the console for "Content-Security-Policy" lines.
+
+**Files touched:** `stashy/settings/base.py`, `finance/tests/test_project.py`, `CLAUDE.md`, `plans/03_structure_review.md`, `plans/README.md`, this log.

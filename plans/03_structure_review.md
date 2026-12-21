@@ -14,8 +14,8 @@ day (your call), so the plans read in the order the work happens. The old
 plan 03 (fixes and changes) is now 04, and the old plan 04 (.exe) is now 06
 (it was 05 until 23/10/2026, when the admin's look took that number).
 
-**Status:** Q1 answered (yes, 10/10/2026). Q2 is waiting: you asked for more
-detail, which is below. You're reading the code yourself and may add
+**Status:** Q1 answered (yes, 10/10/2026). Q2 answered on 21/12/2026: (b),
+report-only first (below). You're reading the code yourself and may add
 findings (see "Your additions"). A phase starts when you name it.
 *13/11/2026:* your read added S22–S49, and a whole-code review added
 S50–S67 (section G); every one is in its phase's checklist. S68 and S69 (section
@@ -95,9 +95,10 @@ Checked, so nobody has to check again:
   anyone at an unlocked Stashy can make a new recovery code without knowing
   the PIN, then use it to set a new PIN. That makes the Change PIN check
   pointless. Item 1.9 does it.
-- **Q2 (S9):** After Phase 5 moves every script out of the HTML, should
-  Stashy send a **Content-Security-Policy** header? *You asked for more
-  detail on 10/10/2026.*
+- ~~**Q2 (S9):** After Phase 5 moves every script out of the HTML, should
+  Stashy send a **Content-Security-Policy** header?~~ **Answered
+  21/12/2026 (you): (b), report-only first.** *You asked for more detail
+  on 10/10/2026:*
   - **What it is:** one extra line Stashy sends with every page, a list
     of where the browser may load things from. Stashy's would say: run
     only script files that come from Stashy itself. Never run a
@@ -132,7 +133,20 @@ Checked, so nobody has to check again:
       You click through each page once with F12 open and tell Claude about
       any red "Content-Security-Policy" line. Once nothing shows up, it's
       switched to blocking.
-    - **(c) No header.** Phase 5 still moves the scripts out, for
+    - *21/12/2026, measured after part C (searches of the code, not a
+    browser):*
+    - Nothing Stashy's pages do today needs rewriting. No inline script,
+      `on…=` attribute or `javascript:` link is left in Stashy's
+      templates (a test checks) or in the admin's, and no script we
+      serve uses `eval`.
+    - The header needs two allowances. Bootstrap's CSS draws its ticks
+      and dropdown arrows from pictures written inside the CSS (`data:`
+      addresses, 23 of them), so pictures must allow `data:`, or those go
+      blank. The dashboard's savings bar sets its width with a `style=`,
+      so styles stay relaxed, as above.
+    - If you start `/visual-check`, it can read the browser console for
+      you, so (b) needn't mean clicking through every page yourself.
+  - **(c) No header.** Phase 5 still moves the scripts out, for
       structure.
 - ~~**Q3 (S78):** Restoring a backup brings back the PIN, the recovery code
   and the lockout state saved in it. Should a restore keep **today's**
@@ -1959,6 +1973,13 @@ is left, none of it caused by part B unless it says so:
   one small helper would serve both. (c) `CategoryParentSelect` is now also
   the Reminder form's Category select, so "Parent" misleads; a name like
   `TypeTaggedCategorySelect` would read better.
+  *Done 21/12/2026, all three. (a) The mixin raises
+  `ImproperlyConfigured` for a missing `success_url`; it doesn't read
+  `get_success_url()` (Claude's call: Django's fills in the saved
+  object's fields, and an Add page has no object yet). (b)
+  `_after_change_url()` in `views/transactions.py` is the one place that
+  says "the page you came from, else the account's register", for Save,
+  Delete and both Cancel links. (c) Renamed. Nothing changes on screen.*
 - **Your call, not a bug:** Cancel is now always the list (or a safe
   `?next=`). Edit account, Edit payee and Add transaction with `?account=`
   are opened from a detail page, so Cancel no longer returns there, while
@@ -2902,7 +2923,7 @@ this order because each part builds on the one before:
   shown on your bank or card statement." S135: the date box gets the
   class, so `ReconcileStartForm` uses `BootstrapFormMixin` like every
   other form (no form styles itself by hand any more).*
-- [ ] **5.6** S29 and S35: labels linked to their boxes, names for the
+- [x] **5.6** S29 and S35: labels linked to their boxes, names for the
   controls a screen reader can't name, page headings, charts described,
   and `.usage-empty` readable (G's note). *Added 19/12/2026 from part A's
   front-end check (both older than part A): the PIN box on the Log in page
@@ -2963,7 +2984,11 @@ this order because each part builds on the one before:
 - [ ] **5.10** S9 (only if Q2 is yes), last: the Content-Security-Policy
   header, then you check each page once with the console open. (It was
   5.5 until 13/11/2026; it stays last because it needs every inline script
-  gone first.)
+  gone first.) *21/12/2026: every page sends it in report-only mode
+  (`SECURE_CSP_REPORT_ONLY` in `settings/base.py`), after your answer (b).
+  Left: the check (`/visual-check`, reading the console), then rename it
+  to `SECURE_CSP` so that it blocks, and turn
+  `test_nothing_is_blocked_yet` around.*
 
 **Done when:** the suite is green, `collectstatic` runs clean into a
 scratch folder, the rendered HTML of every changed page is read, and you've

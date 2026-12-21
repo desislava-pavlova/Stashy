@@ -1,9 +1,12 @@
 """Small pieces the view modules share (`views/_helpers.py`)."""
 
+from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory, SimpleTestCase
+from django.urls import reverse, reverse_lazy
+from django.views.generic.base import ContextMixin
 
 from ..models import Transaction
-from ..views._helpers import apply_sort, next_sort_keys, plural
+from ..views._helpers import CancelLinkMixin, apply_sort, next_sort_keys, plural
 
 
 class PluralTests(SimpleTestCase):
@@ -23,6 +26,28 @@ class PluralTests(SimpleTestCase):
     def test_a_big_count_is_written_plainly(self):
         # No thousands separator: a message is not an amount.
         self.assertEqual(plural(1000, "row"), "1000 rows")
+
+
+class CancelLinkMixinTests(SimpleTestCase):
+    """S148: a page that forgot its `success_url` used to link Cancel
+    to the address "None"."""
+
+    def context_for(self, success_url):
+        page = type("Page", (CancelLinkMixin, ContextMixin), {"success_url": success_url})
+        return page().get_context_data()
+
+    def test_cancel_goes_to_the_success_address(self):
+        context = self.context_for(reverse_lazy("finance:account_list"))
+
+        self.assertEqual(context["cancel_url"], reverse("finance:account_list"))
+
+    def test_a_page_with_no_success_address_says_so(self):
+        for success_url in (None, ""):
+            with (
+                self.subTest(success_url=success_url),
+                self.assertRaisesMessage(ImproperlyConfigured, "success_url"),
+            ):
+                self.context_for(success_url)
 
 
 class NextSortKeysTests(SimpleTestCase):
