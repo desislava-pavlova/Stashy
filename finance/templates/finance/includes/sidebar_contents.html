@@ -18,7 +18,7 @@
     <button type="button" class="sidebar-action" data-theme-toggle aria-label="Switch to dark mode">
         <i class="bi bi-moon-stars"></i><span data-theme-label>Dark mode</span>
     </button>
-    <a href="{% url 'finance:settings' %}" class="sidebar-action {% if current == 'settings' %}active{% endif %}"><i class="bi bi-gear"></i><span>Settings</span></a>
+    <a href="{% url 'finance:settings' %}" class="sidebar-action {% if current == 'settings' or current == 'change_pin' or current == 'recovery_code' or current == 'backup_restore' %}active{% endif %}"><i class="bi bi-gear"></i><span>Settings</span></a>
     <a href="{% url 'admin:index' %}" target="_blank" rel="noopener" class="sidebar-action"><i class="bi bi-shield-lock"></i><span>Admin &amp; Audit Log</span></a>
     {% if user.is_authenticated %}
     <form method="post" action="{% url 'logout' %}">

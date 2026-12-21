@@ -1,5 +1,5 @@
 {% extends "finance/base.html" %}
-{% load static stashy_format %}
+{% load l10n static stashy_format %}
 {% block title %}Reconcile {{ account.name }} · Stashy{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -11,10 +11,10 @@
     {% csrf_token %}
     <input type="hidden" name="stage" value="finish">
     <input type="hidden" name="statement_date" value="{{ statement_date|date:'Y-m-d' }}">
-    <input type="hidden" name="statement_balance" value="{{ statement_balance }}">
+    <input type="hidden" name="statement_balance" value="{{ statement_balance|unlocalize }}">
 
     <div id="reconcile-summary" class="card p-3 mb-3"
-         data-opening-balance="{{ opening_balance }}" data-statement-balance="{{ statement_balance }}"
+         data-opening-balance="{{ opening_balance|unlocalize }}" data-statement-balance="{{ statement_balance|unlocalize }}"
          data-currency-symbol="{{ account.currency|currency_symbol }}"
          data-currency-suffix="{% if currency_is_suffix %}1{% endif %}">
         <div class="d-flex flex-wrap gap-4">
@@ -32,8 +32,12 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-end mb-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <button type="button" class="btn btn-sm btn-outline-secondary" id="mark-all-btn">Mark all</button>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Finish reconciling</button>
+            <a href="{% url 'finance:account_detail' account.pk %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
     </div>
 
     <div class="row g-3">
@@ -44,7 +48,7 @@
                     <tbody>
                     {% for t in deposits %}
                         <tr>
-                            <td><input type="checkbox" name="transaction" value="{{ t.pk }}" data-amount="{{ t.amount }}" {% if t.was_checked %}checked{% endif %}></td>
+                            <td><input type="checkbox" name="transaction" value="{{ t.pk }}" data-amount="{{ t.amount|unlocalize }}" aria-label="Reconcile {{ t.display_payee }} {{ t.date|sdate }}" {% if t.was_checked %}checked{% endif %}></td>
                             <td class="text-muted small text-nowrap">{{ t.date|sdate }}</td>
                             <td>{{ t.display_payee }}</td>
                             <td class="text-end text-nowrap amount-positive">{{ t.amount|moneyc:account.currency }}</td>
@@ -71,7 +75,7 @@
                     <tbody>
                     {% for t in payments %}
                         <tr>
-                            <td><input type="checkbox" name="transaction" value="{{ t.pk }}" data-amount="{{ t.amount }}" {% if t.was_checked %}checked{% endif %}></td>
+                            <td><input type="checkbox" name="transaction" value="{{ t.pk }}" data-amount="{{ t.amount|unlocalize }}" aria-label="Reconcile {{ t.display_payee }} {{ t.date|sdate }}" {% if t.was_checked %}checked{% endif %}></td>
                             <td class="text-muted small text-nowrap">{{ t.date|sdate }}</td>
                             <td>{{ t.display_payee }}</td>
                             <td class="text-end text-nowrap amount-negative">{{ t.amount|moneyc:account.currency }}</td>
@@ -91,11 +95,6 @@
                 </table>
             </div>
         </div>
-    </div>
-
-    <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-primary px-4" data-finish-button>Finish reconciling</button>
-        <a href="{% url 'finance:account_detail' account.pk %}" class="btn btn-outline-secondary">Cancel</a>
     </div>
 </form>
 {% endblock %}

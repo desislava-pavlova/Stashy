@@ -332,6 +332,7 @@
             var showAll = anyRowHidden(card);
             card.querySelectorAll('.report-toggle-icon').forEach(function (icon) {
                 icon.classList.toggle('is-collapsed', !showAll);
+                icon.setAttribute('aria-expanded', String(showAll));
                 card.querySelectorAll('tr[data-cat-parent="' + icon.getAttribute('data-toggle-target') + '"]').forEach(function (row) {
                     row.hidden = !showAll;
                 });
@@ -344,6 +345,7 @@
     document.querySelectorAll('.report-toggle-icon').forEach(function (icon) {
         icon.addEventListener('click', function () {
             var collapsed = icon.classList.toggle('is-collapsed');
+            icon.setAttribute('aria-expanded', String(!collapsed));
             document.querySelectorAll('tr[data-cat-parent="' + icon.getAttribute('data-toggle-target') + '"]').forEach(function (row) {
                 row.hidden = collapsed;
             });

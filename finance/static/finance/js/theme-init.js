@@ -8,4 +8,12 @@
         theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     document.documentElement.setAttribute('data-bs-theme', theme);
+
+    // The colour the browser gives its own frame (the <meta> above this script carries both).
+    // Global, so stashy.js can call it when the theme is switched.
+    window.stashyThemeColor = function (name) {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', meta.dataset[name]);
+    };
+    window.stashyThemeColor(theme);
 })();

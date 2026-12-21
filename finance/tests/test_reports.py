@@ -124,6 +124,24 @@ class ReportsCustomRangeErrorTests(LoggedInWithAccountTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "Dates must fall between 1900 and 2100.")
 
+    def test_each_filter_keeps_its_own_label_linked_to_its_box(self):
+        response = self.client.get(reverse("finance:reports"))
+        for box, label in (
+            ("range", "Date range"),
+            ("subtotal", "Subtotal by"),
+            ("interval", "Average interval"),
+            ("account", "Account"),
+            ("start", "Start"),
+            ("end", "End"),
+        ):
+            with self.subTest(box=box):
+                self.assertRegex(response.content.decode(), f'for="id_{box}">{label}</label>')
+
+    def test_the_warning_names_each_box_as_the_page_does(self):
+        response = self.client.get(reverse("finance:reports"), {"interval": "99"})
+        self.assertContains(response, "Average interval: Select a valid choice.")
+        self.assertNotContains(response, "Interval: Select")
+
     def test_a_range_longer_than_100_years_shows_the_warning(self):
         response = self.client.get(
             reverse("finance:reports"),
@@ -331,6 +349,20 @@ class ReportsCollapseButtonLabelTests(SimpleTestCase):
         self.assertIn("'Collapse'", js)
 
 
+class SubcategoryArrowTests(LoggedInWithAccountTestCase):
+    def test_the_arrow_is_a_button_that_says_it_is_closed(self):
+        food = Category.objects.create(name="Food", category_type=Category.CategoryType.EXPENSE)
+        Transaction.objects.create(
+            account=self.account,
+            date=timezone.localdate(),
+            category=food.create_subcategory("Snacks"),
+            amount=Decimal("-3.00"),
+        )
+        response = self.client.get(reverse("finance:reports"), {"range": "this_month"})
+        self.assertContains(response, 'aria-expanded="false" aria-label="Subcategories of Food"')
+        self.assertContains(response, '<button type="button" class="report-toggle-icon')
+
+
 class UncategorizedNoticeTests(LoggedInWithAccountTestCase):
     def test_counts_uncategorized_transactions_in_range(self):
         Transaction.objects.create(
@@ -347,6 +379,14 @@ class UncategorizedNoticeTests(LoggedInWithAccountTestCase):
         )
         response = self.client.get(reverse("finance:reports"), {"range": "this_month"})
         self.assertContains(response, "uncategorized transaction")
+
+    def test_view_them_writes_its_dates_the_way_addresses_do(self):
+        Transaction.objects.create(
+            account=self.account, date=timezone.localdate(), amount=Decimal("-10.00")
+        )
+        response = self.client.get(reverse("finance:reports"), {"range": "this_month"})
+        first = timezone.localdate().replace(day=1)
+        self.assertContains(response, f"category=none&start={first.isoformat()}&end=")
 
     def test_no_notice_when_none_exist(self):
         response = self.client.get(reverse("finance:reports"), {"range": "this_month"})

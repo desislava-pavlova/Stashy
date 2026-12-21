@@ -13,7 +13,7 @@
             <input type="hidden" name="sheet" value="Basic">
             <button type="submit" class="btn btn-outline-secondary w-100 h-100 p-3 text-start" {% if "Basic" not in available %}disabled{% endif %}>
                 <span class="d-block fw-semibold mb-1">Basic</span>
-                <span class="d-block text-muted small">26 top-level categories - a simple, uncluttered list.</span>
+                <span class="d-block text-muted small">{% if basic_count %}{{ basic_count }} top-level categor{{ basic_count|pluralize:"y,ies" }} - a{% else %}A{% endif %} simple, uncluttered list.</span>
             </button>
             {% if "Basic" not in available %}<p class="text-muted small mt-1 mb-0">Not available - starter_categories.xlsx has no "Basic" sheet.</p>{% endif %}
         </form>

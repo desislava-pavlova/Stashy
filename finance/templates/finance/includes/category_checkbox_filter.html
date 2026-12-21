@@ -1,6 +1,6 @@
 {# Reusable "tick some categories" dropdown, shared by Transactions and Settings' Watched expenses. #}
 <div class="dropdown category-filter">
-    <button type="button" class="form-select form-select-sm text-start dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+    <button type="button" id="category-filter-{{ field_name }}"{% if label_id %} aria-labelledby="{{ label_id }} category-filter-{{ field_name }}"{% endif %}{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %} class="form-select form-select-sm text-start dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
         {{ button_label }}
     </button>
     <div class="dropdown-menu category-filter-menu p-2">

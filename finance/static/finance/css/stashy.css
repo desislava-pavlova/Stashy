@@ -411,7 +411,10 @@ h1, h2, h3, h4, h5, h6,
 
 /* A "0 transactions" usage count (categories, payees) reads paler than a real one, so an
    unused category/payee stands out at a glance instead of blending in with the rest. */
-.usage-empty { color: var(--stashy-line) !important; }
+.usage-empty { color: var(--stashy-muted) !important; }
+
+/* A card for one short question, centred or not. */
+.card-narrow { max-width: 560px; }
 
 /* Category list: make a main category obviously different from one of its subcategories. */
 .category-main { font-weight: 700; color: var(--stashy-ink); }
@@ -420,7 +423,7 @@ h1, h2, h3, h4, h5, h6,
 
 /* Report tables: a parent row's collapse chevron, and a lighter shade for its
    children's own values - on top of the usual positive/negative color, not instead of it. */
-.report-toggle-icon { cursor: pointer; font-size: .75rem; margin-right: .3rem; display: inline-block; transition: transform .15s ease; }
+.report-toggle-icon { cursor: pointer; font-size: .75rem; margin-right: .3rem; display: inline-block; transition: transform .15s ease; border: 0; background: none; padding: 0; color: inherit; }
 .report-toggle-icon.is-collapsed { transform: rotate(-90deg); }
 .report-value-sub { opacity: .72; }
 
@@ -500,8 +503,15 @@ h1, h2, h3, h4, h5, h6,
 }
 .icon-btn:hover { border-color: var(--stashy-acorn); color: var(--stashy-acorn); }
 
-.badge-overdue { background: var(--stashy-negative-soft); color: var(--stashy-negative); }
-.badge-today { background: var(--stashy-gold-soft); color: var(--stashy-gold-ink); }
+/* Reconcile's first step: labels on the left, the values lined up on the right. When a row
+   gets too narrow for both, its value wraps below the label. */
+.reconcile-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 1rem; }
+.reconcile-value { width: 11rem; text-align: right; }
+.reconcile-value .form-control { text-align: right; }
+
+/* A soft coloured tag: the dashboard's Overdue and Today, and the error pages' code. */
+.pill-danger { background: var(--stashy-negative-soft); color: var(--stashy-negative); }
+.pill-gold { background: var(--stashy-gold-soft); color: var(--stashy-gold-ink); }
 
 .empty-state {
     display: flex;

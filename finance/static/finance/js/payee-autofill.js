@@ -53,14 +53,6 @@ function stashyPayeeAutofill(config) {
         comboBox.hidden = combos.length === 0;
     }
 
-    // One GET that gives the parsed JSON, or null when the request failed, the server answered
-    // with an error page or the reply isn't JSON: there is then simply nothing to suggest.
-    function getJson(url) {
-        return fetch(url)
-            .then(function (response) { return response.ok ? response.json() : null; })
-            .catch(function () { return null; });
-    }
-
     // Each lookup gets a number, and typing takes one too. An answer that arrives after a newer
     // lookup began, or after the name changed again, is dropped: it would fill in the category,
     // memo and amount of a payee that is no longer in the box.
@@ -68,7 +60,7 @@ function stashyPayeeAutofill(config) {
 
     function lookupCombos(name) {
         var thisLookup = ++latestLookup;
-        getJson(config.autofillUrl + '?name=' + encodeURIComponent(name)).then(function (data) {
+        window.stashyGetJson(config.autofillUrl + '?name=' + encodeURIComponent(name)).then(function (data) {
             if (thisLookup !== latestLookup) return;
             var combos = (data && data.combos) || [];
             if (combos.length === 1) {
@@ -122,7 +114,7 @@ function stashyPayeeAutofill(config) {
     });
 
     if (config.payeeListUrl) {
-        getJson(config.payeeListUrl).then(function (data) {
+        window.stashyGetJson(config.payeeListUrl).then(function (data) {
             knownNames = (data && data.payees) || [];
         });
     }

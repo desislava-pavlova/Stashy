@@ -85,15 +85,17 @@
     function loadPayeeNames() {
         if (payeeNamesLoaded || !payeeNamesList || !table.dataset.payeeListUrl) return;
         payeeNamesLoaded = true;
-        fetch(table.dataset.payeeListUrl)
-            .then(function (response) { return response.json(); })
-            .then(function (data) {
-                (data.payees || []).forEach(function (name) {
-                    var option = document.createElement('option');
-                    option.value = name;
-                    payeeNamesList.appendChild(option);
-                });
+        window.stashyGetJson(table.dataset.payeeListUrl).then(function (data) {
+            if (!data) {
+                payeeNamesLoaded = false;   // ask again the next time Edit mode is switched on
+                return;
+            }
+            (data.payees || []).forEach(function (name) {
+                var option = document.createElement('option');
+                option.value = name;
+                payeeNamesList.appendChild(option);
             });
+        });
     }
 
     // While editing, the filters and every link that reloads the page are locked: a reload
@@ -190,7 +192,9 @@
         row.querySelector('[data-view="memo"]').textContent = data.memo;
         row.querySelector('[data-view="payment"]').textContent = data.payment;
         row.querySelector('[data-view="deposit"]').textContent = data.deposit;
-        row.querySelector('[data-view="reconciled"]').innerHTML = data.reconciled ? '<i class="bi bi-check-lg"></i>' : '—';
+        row.querySelector('[data-view="reconciled"]').innerHTML = data.reconciled
+            ? '<i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Reconciled</span>'
+            : '—';
         row.classList.toggle('row-reconciled', data.reconciled);
     }
 

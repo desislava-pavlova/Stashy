@@ -6,13 +6,14 @@ every form, and where the scripts live."""
 import re
 from datetime import date
 from decimal import Decimal
+from html.parser import HTMLParser
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
-from django.test import Client, override_settings
+from django.test import Client, SimpleTestCase, override_settings
 from django.urls import path as url_path
 from django.urls import reverse
 from django.utils import timezone
@@ -38,6 +39,90 @@ def _broken_view(request):
 urlpatterns = [url_path("broken/", _broken_view)]
 
 
+class _NamesOnAPage(HTMLParser):
+    """Collects what a screen reader needs from a page: the ids it has,
+    the ids it points at, and the controls and buttons with no name."""
+
+    CONTROLS = ("input", "select", "textarea")
+    NAMED_BY_THEIR_FACE = ("hidden", "submit", "button", "reset")
+
+    def __init__(self):
+        super().__init__()
+        self.ids, self.references, self.label_targets = set(), set(), set()
+        self.not_wrapped, self.nameless = [], []
+        self._open_labels = 0
+        self._open_clickables = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        named = attrs.get("aria-label") or attrs.get("aria-labelledby") or attrs.get("title")
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        for name in ("aria-describedby", "aria-labelledby"):
+            self.references.update((attrs.get(name) or "").split())
+        if tag == "label":
+            self._open_labels += 1
+            if attrs.get("for"):
+                self.references.add(attrs["for"])
+                self.label_targets.add(attrs["for"])
+        is_control = tag in self.CONTROLS and attrs.get("type") not in self.NAMED_BY_THEIR_FACE
+        if is_control and not named and not self._open_labels:
+            self.not_wrapped.append((tag, attrs))
+        if attrs.get("role") == "button" and not named:
+            self.nameless.append(f"<{tag} role=button> {attrs}")
+        if tag == "canvas" and not (named and attrs.get("role") == "img"):
+            self.nameless.append(f"<canvas> {attrs}")
+        if tag in ("a", "button"):
+            needs_a_name = tag == "button" or "btn" in (attrs.get("class") or "").split()
+            self._open_clickables.append([needs_a_name and not named, tag, attrs, ""])
+
+    def handle_data(self, data):
+        for clickable in self._open_clickables:
+            clickable[3] += data.strip()
+
+    def handle_endtag(self, tag):
+        if tag == "label":
+            self._open_labels -= 1
+        if tag in ("a", "button") and self._open_clickables:
+            nameless_without_text, tag, attrs, text = self._open_clickables.pop()
+            if nameless_without_text and not text:
+                self.nameless.append(f"<{tag}> {attrs}")
+
+
+def accessibility_gaps(html):
+    """What a screen reader would trip over in `html`."""
+    page = _NamesOnAPage()
+    page.feed(html)
+    gaps = [f"nothing has the id {target!r}" for target in page.references - page.ids]
+    gaps += page.nameless
+    gaps += [
+        f"<{tag}> has no label {attrs}"
+        for tag, attrs in page.not_wrapped
+        if attrs.get("id") not in page.label_targets
+    ]
+    return gaps
+
+
+class AccessibilityGapsTests(SimpleTestCase):
+    """The check the page tests lean on has to be able to fail."""
+
+    def test_it_reports_each_kind_of_gap(self):
+        gaps = accessibility_gaps(
+            '<input type="text"><p aria-describedby="gone"></p><button></button>'
+            '<canvas></canvas><i role="button"></i>'
+        )
+        self.assertEqual(len(gaps), 5, gaps)
+
+    def test_named_things_pass(self):
+        self.assertEqual(
+            accessibility_gaps(
+                '<label for="a">A</label><input id="a"><label>B <input></label>'
+                '<button aria-label="Edit"></button><a class="btn">Go</a>'
+            ),
+            [],
+        )
+
+
 class ErrorPageTests(StashTestCase):
     """Tests always run with DEBUG off, the way Stashy.bat runs."""
 
@@ -48,6 +133,8 @@ class ErrorPageTests(StashTestCase):
         self.assertTemplateUsed(response, "404.html")
         content = response.content.decode()
         self.assertIn("Nothing stashed here", content)
+        self.assertIn("pill-gold", content)
+        self.assertIn("Error 404", content)
         self.assertIn("stashy.css", content)
         for syntax in LEAKED_TEMPLATE_SYNTAX:
             self.assertNotIn(syntax, content)
@@ -62,6 +149,8 @@ class ErrorPageTests(StashTestCase):
         self.assertEqual(response.status_code, 500)
         content = response.content.decode()
         self.assertIn("Something went wrong", content)
+        self.assertIn("pill-danger", content)
+        self.assertIn("Error 500", content)
         self.assertIn(r"logs\stashy.log", content)
         for syntax in LEAKED_TEMPLATE_SYNTAX:
             self.assertNotIn(syntax, content)
@@ -206,6 +295,39 @@ class RenderCheckTests(LoggedInWithAccountTestCase):
         }
         return rows[url_name.split("_")[0]].pk
 
+    def every_page_html(self):
+        """(name, HTML) of each page you can open, and some sent back
+        with errors, whose error boxes need their ids."""
+        for name, url in every_finance_url(self.pk_of):
+            response = self.client.get(url)
+            if response.status_code == 200 and "text/html" in response["Content-Type"]:
+                yield name, response.content.decode()
+        account = self.account.pk
+        reconcile = reverse("finance:account_reconcile", args=[account])
+        refused = {
+            "reconcile's checklist": self.client.post(
+                reconcile, {"statement_date": "31/01/2026", "statement_balance": "-5.00"}
+            ),
+            "a refused reconcile": self.client.post(reconcile, {"statement_date": "x"}),
+            "a refused account": self.client.post(reverse("finance:account_add"), {}),
+            "a refused transaction": self.client.post(
+                reverse("finance:transaction_add"), {"date": "x", "amount": "x"}
+            ),
+            "a refused transfer": self.client.post(
+                reverse("finance:account_transfer", args=[account]), {"amount": "-1"}
+            ),
+            "a refused import": self.client.post(reverse("finance:import_transactions"), {}),
+            "a refused PIN change": self.client.post(reverse("finance:change_pin"), {}),
+        }
+        for name, response in refused.items():
+            self.assertEqual(response.status_code, 200, name)
+            yield name, response.content.decode()
+
+    def test_every_control_has_a_name_and_every_reference_an_element(self):
+        for name, html in self.every_page_html():
+            with self.subTest(page=name):
+                self.assertEqual(accessibility_gaps(html), [])
+
     def test_no_page_leaks_template_syntax(self):
         not_pages = set()
         for name, url in every_finance_url(self.pk_of):
@@ -244,6 +366,7 @@ class RenderCheckTests(LoggedInWithAccountTestCase):
                 response = self.client.get(reverse("finance:welcome_step", args=[step]))
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(leaked_syntax_in(response.content.decode()), [])
+                self.assertEqual(accessibility_gaps(response.content.decode()), [])
 
 
 class PublicPagesRenderCheckTests(StashTestCase):
@@ -275,6 +398,7 @@ class PublicPagesRenderCheckTests(StashTestCase):
             with self.subTest(page=name):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(leaked_syntax_in(response.content.decode()), [])
+                self.assertEqual(accessibility_gaps(response.content.decode()), [])
 
 
 class HelpCardTipsTests(LoggedInWithAccountTestCase):
@@ -559,6 +683,18 @@ class ScriptsLiveInFilesTests(LoggedInWithAccountTestCase):
                 html = self.html(reverse(f"finance:{name}"))
                 self.assertEqual(html.count("js/forms.js"), 1)
                 self.assertNotIn("<script>", html)
+
+
+class SidebarHighlightTests(LoggedInWithAccountTestCase):
+    def test_the_pages_under_settings_highlight_settings(self):
+        link = f'<a href="{reverse("finance:settings")}" class="sidebar-action active">'
+        for name in ("settings", "change_pin", "recovery_code"):
+            with self.subTest(page=name):
+                self.assertContains(self.client.get(reverse(f"finance:{name}")), link)
+
+    def test_other_pages_do_not(self):
+        response = self.client.get(reverse("finance:account_list"))
+        self.assertNotContains(response, 'class="sidebar-action active"')
 
 
 class SidebarAdminLinkTests(LoggedInWithAccountTestCase):

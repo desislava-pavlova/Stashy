@@ -1,6 +1,6 @@
 {% extends "finance/base.html" %}
 {% load static %}
-{% block title %}{% if instance %}Edit{% else %}New{% endif %} transaction · Stashy{% endblock %}
+{% block title %}{% if reminder %}Enter reminder{% elif instance %}Edit transaction{% else %}New transaction{% endif %} · Stashy{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="h3 mb-0">{% if reminder %}Enter reminder{% elif instance %}Edit transaction{% else %}New transaction{% endif %}</h1>
@@ -22,21 +22,9 @@
                 </div>
                 {% endif %}
                 <div class="row g-3">
-                    <div class="col-md-5">
-                        <label class="form-label" for="{{ form.account.id_for_label }}">Account</label>
-                        {{ form.account }}
-                        {% for error in form.account.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" for="{{ form.date.id_for_label }}">Date</label>
-                        {{ form.date }}
-                        {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" for="{{ form.transaction_number.id_for_label }}">{{ form.transaction_number.label }}</label>
-                        {{ form.transaction_number }}
-                        {% for error in form.transaction_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
+                    {% include "finance/includes/form_field.html" with field=form.account wrapper="col-md-5" %}
+                    {% include "finance/includes/form_field.html" with field=form.date wrapper="col-md-4" %}
+                    {% include "finance/includes/form_field.html" with field=form.transaction_number wrapper="col-md-3" %}
                     <div class="col-12">
                         <label class="form-label" for="{{ form.payee_name.id_for_label }}">{{ form.payee_name.label }}</label>
                         <div class="payee-field" data-payee-autofill
@@ -46,30 +34,14 @@
                             <div class="payee-suggestions" data-payee-names hidden></div>
                             <div class="payee-suggestions" data-payee-combos hidden></div>
                         </div>
-                        <div class="form-text">{{ form.payee_name.help_text }}</div>
-                        {% for error in form.payee_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        {% include "finance/includes/field_help.html" with field=form.payee_name %}
+                        {% include "finance/includes/field_errors.html" with field=form.payee_name %}
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
-                        {{ form.category }}
-                        {% for error in form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label" for="{{ form.amount.id_for_label }}">Amount</label>
-                        {{ form.amount }}
-                        <div class="form-text">Positive = money in, negative = money out.</div>
-                        {% for error in form.amount.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="{{ form.memo.id_for_label }}">Memo</label>
-                        {{ form.memo }}
-                        {% for error in form.memo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
+                    {% include "finance/includes/form_field.html" with field=form.category wrapper="col-md-6" %}
+                    {% include "finance/includes/form_field.html" with field=form.amount wrapper="col-md-6" %}
+                    {% include "finance/includes/form_field.html" with field=form.memo wrapper="col-12" %}
                     <div class="col-12 d-flex flex-wrap gap-4">
-                        <div class="form-check">
-                            {{ form.reconciled }}
-                            <label class="form-check-label" for="{{ form.reconciled.id_for_label }}">Reconciled</label>
-                        </div>
+                        {% include "finance/includes/form_field.html" with field=form.reconciled wrapper="form-check" %}
                     </div>
                 </div>
 

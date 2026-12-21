@@ -59,6 +59,12 @@ def _read_rows(sheet_name):
         workbook.close()
 
 
+def main_category_count(sheet_name):
+    """How many main categories a sheet names, for the welcome step's
+    description of it."""
+    return len({name_key(category) for _, category, _ in _read_rows(sheet_name)})
+
+
 def add_starter_categories(sheet_name):
     """Creates every category (and subcategory) from the given sheet
     that doesn't already exist (matched by name, case-insensitive, among

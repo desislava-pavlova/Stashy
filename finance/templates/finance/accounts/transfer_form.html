@@ -10,21 +10,9 @@
             <form method="post">
                 {% csrf_token %}
                 {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.to_account.id_for_label }}">Transfer to</label>
-                    {{ form.to_account }}
-                    {% for error in form.to_account.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.amount.id_for_label }}">Amount</label>
-                    {{ form.amount }}
-                    {% for error in form.amount.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.date.id_for_label }}">Date</label>
-                    {{ form.date }}
-                    {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
+                {% include "finance/includes/form_field.html" with field=form.to_account %}
+                {% include "finance/includes/form_field.html" with field=form.amount %}
+                {% include "finance/includes/form_field.html" with field=form.date %}
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary px-4">Transfer</button>
                     <a href="{% url 'finance:account_detail' account.pk %}" class="btn btn-outline-secondary">Cancel</a>

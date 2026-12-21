@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,554 tests on 19/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,568 tests on 21/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -85,7 +85,7 @@ check.bat                                                        # ruff check + 
   - `js_checks/` (needs Node.js): checks for the plain JavaScript, which
     has no test framework here. `node scripts/dev/js_checks/run.js` loads
     the real files from `finance/static/finance/js` into a small fake page
-    (`domstub.js`) and runs 30 checks; the two "exactly as before" ones
+    (`domstub.js`) and runs 32 checks; the two "exactly as before" ones
     need a copy of the older scripts as a second argument and are skipped
     without it. `.venv\Scripts\python.exe scripts\dev\js_checks\mutate.py`
     puts old bugs back into a temporary copy, one at a time, and fails if
@@ -250,9 +250,8 @@ check.bat                                                        # ruff check + 
     `use_regional_dates`). `forms/__init__.py` re-exports nothing: import the
     real module (`from ..forms.accounts import AccountForm`). A plain `Form`
     takes its Bootstrap classes from `BootstrapFormMixin` as a ModelForm does
-    (`control_size = "sm"` for a filter bar); only `ReconcileStartForm` styles
-    itself by hand, because its date box has no `form-control` class today
-    and the mixin would add one. In `forms/auth.py`: `PinField` and
+    (`control_size = "sm"` for a filter bar); no form styles itself by hand.
+    In `forms/auth.py`: `PinField` and
     `PinConfirmMixin`: every PIN box uses `stashes.security.pin_validator`.
     A page that asks for the PIN again while logged in uses `CurrentPinForm`,
     which checks it
@@ -322,6 +321,15 @@ check.bat                                                        # ruff check + 
     and `500.html` (Django finds those two by exact name).
     `registration/` stays, because Django's login looks there.
     `mascot_base.html` uses nothing from the context: the 500 page gets none.
+  - **A form field is drawn by `includes/form_field.html`** (label, box,
+    help and errors). A hand-laid field (the reconcile page, the payee box,
+    the category dropdown) uses `includes/field_help.html` and
+    `field_errors.html`: all three give the help and error elements the ids
+    Django's `aria-describedby` names, so never write `{{ field.errors }}`
+    loops of your own. A help or label text belongs to the form, not the
+    template. `test_pages.py` (`accessibility_gaps()`) fails a page with a
+    control or button that has no name, or a `for=`/`aria-*` that points at
+    nothing.
   - **JavaScript lives only in files** (`static/finance/js/`): no inline
     `<script>`, no `on…=` attribute and no `javascript:` link in a template
     (a test checks; a Content-Security-Policy would need it too). A page
@@ -333,7 +341,10 @@ check.bat                                                        # ruff check + 
     `data-unit-follows` (`forms.js`, which `form_page.html` loads; another
     field is named by its form field name). Data a script reads from the
     page goes in with `json_script`, never `|safe`. `theme-init.js` is the
-    one script in `<head>` (it sets the theme before the page paints).
+    one script in `<head>` (it sets the theme before the page paints, and
+    gives `stashyThemeColor()` for the browser's `theme-color`).
+    `stashy.js` gives `stashyGetJson()`, the one GET for a suggestion list:
+    null for any failure.
     `format.js` (`stashyNumber()`, `stashyMoney()`) loads on every app page;
     Chart.js and `charts.js` load only where there is a chart (the dashboard
     and Reports, through `includes/chart_scripts.html`). Cancel on a form

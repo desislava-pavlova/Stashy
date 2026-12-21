@@ -1,0 +1,6 @@
+{# A field's errors, in one box with the id Django names in the field's aria-describedby. #}
+{% if field.errors %}
+<div id="{{ field.auto_id }}_error">
+    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}

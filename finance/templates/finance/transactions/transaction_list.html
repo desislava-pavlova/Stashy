@@ -66,9 +66,9 @@
 
 <div class="d-flex justify-content-between align-items-baseline text-body-secondary small mb-2">
     <div>
-        {{ transaction_count }} transaction{{ transaction_count|pluralize }}
+        {{ transaction_count|money:0 }} transaction{{ transaction_count|pluralize }}
         {% if start or end %}· {{ start|sdate|default:"…" }} – {{ end|sdate|default:"…" }}{% endif %}
-        {% if page_obj.has_other_pages %}· showing {{ page_obj.start_index }}–{{ page_obj.end_index }}{% endif %}
+        {% if page_obj.has_other_pages %}· showing {{ page_obj.start_index|money:0 }}–{{ page_obj.end_index|money:0 }}{% endif %}
     </div>
     <div>Total: <span class="{{ total_amount|amount_class }}">{{ total_amount|moneyc:main_currency }}</span></div>
 </div>
@@ -103,7 +103,7 @@
                 <td class="text-body-secondary"><span class="quick-edit-view" data-view="memo">{{ t.memo }}</span></td>
                 <td class="text-end text-nowrap amount-negative"><span class="quick-edit-view" data-view="payment">{% if t.amount < 0 %}{{ t.amount|abs_value|moneyc:t.account.currency }}{% endif %}</span></td>
                 <td class="text-end text-nowrap amount-positive"><span class="quick-edit-view" data-view="deposit">{% if t.amount > 0 %}{{ t.amount|moneyc:t.account.currency }}{% endif %}</span></td>
-                <td class="text-center"><span class="quick-edit-view" data-view="reconciled">{% if t.reconciled %}<i class="bi bi-check-lg"></i>{% else %}—{% endif %}</span></td>
+                <td class="text-center"><span class="quick-edit-view" data-view="reconciled">{% if t.reconciled %}<i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Reconciled</span>{% else %}—{% endif %}</span></td>
                 <td class="text-end text-nowrap">
                     <a href="{% url 'finance:transaction_edit' t.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-secondary btn-icon" aria-label="Edit"><i class="bi bi-pencil"></i></a>
                     <a href="{% url 'finance:transaction_delete' t.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
@@ -119,20 +119,20 @@
 
 {# Edit mode's controls, once for the whole page. data-cell names the view span each control sits next to. #}
 <template id="quick-edit-controls">
-    <input type="text" data-cell="date" data-field="date" class="form-control form-control-sm quick-edit-cell">
-    <input type="text" data-cell="transaction_number" data-field="transaction_number" class="form-control form-control-sm quick-edit-cell">
-    <select data-cell="account_name" data-field="account" class="form-select form-select-sm quick-edit-cell">
+    <input type="text" data-cell="date" data-field="date" aria-label="Date" class="form-control form-control-sm quick-edit-cell">
+    <input type="text" data-cell="transaction_number" data-field="transaction_number" aria-label="Number" class="form-control form-control-sm quick-edit-cell">
+    <select data-cell="account_name" data-field="account" aria-label="Account" class="form-select form-select-sm quick-edit-cell">
         {% for a in accounts %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}
     </select>
-    <input type="text" data-cell="payee" data-field="payee_name" list="quick-edit-payee-names" autocomplete="off" class="form-control form-control-sm quick-edit-cell">
-    <select data-cell="category_name" data-field="category" class="form-select form-select-sm quick-edit-cell">
+    <input type="text" data-cell="payee" data-field="payee_name" list="quick-edit-payee-names" autocomplete="off" aria-label="Payee" class="form-control form-control-sm quick-edit-cell">
+    <select data-cell="category_name" data-field="category" aria-label="Category" class="form-select form-select-sm quick-edit-cell">
         <option value="">Uncategorized</option>
         {% for c in edit_categories %}<option value="{{ c.pk }}">{{ c.indented_name }}</option>{% endfor %}
     </select>
-    <input type="text" data-cell="memo" data-field="memo" class="form-control form-control-sm quick-edit-cell">
-    <input type="number" data-cell="payment" step="0.01" min="0" class="form-control form-control-sm text-end quick-edit-cell quick-edit-payment">
-    <input type="number" data-cell="deposit" step="0.01" min="0" class="form-control form-control-sm text-end quick-edit-cell quick-edit-deposit">
-    <input type="checkbox" data-cell="reconciled" data-field="reconciled" class="form-check-input quick-edit-cell">
+    <input type="text" data-cell="memo" data-field="memo" aria-label="Memo" class="form-control form-control-sm quick-edit-cell">
+    <input type="number" data-cell="payment" step="0.01" min="0" aria-label="Payment" class="form-control form-control-sm text-end quick-edit-cell quick-edit-payment">
+    <input type="number" data-cell="deposit" step="0.01" min="0" aria-label="Deposit" class="form-control form-control-sm text-end quick-edit-cell quick-edit-deposit">
+    <input type="checkbox" data-cell="reconciled" data-field="reconciled" aria-label="Reconciled" class="form-check-input quick-edit-cell">
 </template>
 {% endblock %}
 

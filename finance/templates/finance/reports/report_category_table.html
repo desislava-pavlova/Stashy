@@ -20,7 +20,7 @@
         {% for row in group.rows %}
         <tr{% if row.is_child %} data-cat-parent="{{ prefix }}-{{ row.parent_id }}"{% if not expanded %} hidden{% endif %}{% else %} data-cat-id="{{ prefix }}-{{ row.id }}"{% endif %}>
             <td{% if row.is_child %} class="ps-4"{% endif %}>
-                {% if row.has_children %}<i class="bi bi-chevron-down report-toggle-icon{% if not expanded %} is-collapsed{% endif %}" data-toggle-target="{{ prefix }}-{{ row.id }}"></i>{% endif %}
+                {% if row.has_children %}<button type="button" class="report-toggle-icon{% if not expanded %} is-collapsed{% endif %}" data-toggle-target="{{ prefix }}-{{ row.id }}" aria-expanded="{% if expanded %}true{% else %}false{% endif %}" aria-label="Subcategories of {{ row.name }}"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>{% endif %}
                 <span class="{% if row.is_child %}category-sub{% else %}category-main{% endif %}">{{ row.name }}</span>
             </td>
             {% for value in row.values %}<td class="text-end {{ value|amount_class:signed }}{% if row.is_child %} report-value-sub{% endif %}">{{ value|moneyc:main_currency }}</td>{% endfor %}

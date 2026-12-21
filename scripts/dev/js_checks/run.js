@@ -338,9 +338,12 @@ function payeePage() {
     const setTimeoutStub = (fn) => { timers.push(fn); return timers.length; };
     const clearTimeoutStub = (id) => { timers[id - 1] = null; };
     const runTimers = () => { const due = timers.filter(Boolean); timers = []; due.forEach((fn) => fn()); };
-    loadScript(path.join(NEW, 'payee-autofill.js'), {
-        document: page.document, fetch, setTimeout: setTimeoutStub, clearTimeout: clearTimeoutStub,
+    // stashy.js first, as base.html does: it has the stashyGetJson() payee-autofill.js calls.
+    const context = loadScript(path.join(NEW, 'stashy.js'), {
+        document: page.document, window: windowFor(page.document), localStorage, fetch,
+        setTimeout: setTimeoutStub, clearTimeout: clearTimeoutStub,
     });
+    require('vm').runInContext(fs.readFileSync(path.join(NEW, 'payee-autofill.js'), 'utf8'), context);
     const json = (data) => ({ ok: true, status: 200, json: () => Promise.resolve(data) });
     const flush = () => new Promise((resolve) => setImmediate(resolve));
     const type = (text) => { payee.value = text; payee.dispatch('input'); };
@@ -505,6 +508,30 @@ test('Edit mode: a script error while showing a good reply is not reported as a 
     assert.doesNotMatch(row.title, /connection/);
 });
 
+test('Edit mode: the payee list is asked for again after a failed load', async () => {
+    const source = read(NEW, 'transaction-quick-edit.js');
+    const added = [];
+    const answers = [null, { payees: ['Lidl'] }];
+    let requests = 0;
+    const context = require('vm').createContext({
+        Promise,
+        window: { stashyGetJson: () => { requests++; return Promise.resolve(answers.shift()); } },
+        table: { dataset: { payeeListUrl: '/api/payees/' } },
+        payeeNamesList: { appendChild: (option) => added.push(option.value) },
+        document: { createElement: () => ({}) },
+    });
+    require('vm').runInContext('var payeeNamesLoaded = false;\n' + extract(source, 'loadPayeeNames'), context);
+    const load = async () => {
+        context.loadPayeeNames();
+        await new Promise((resolve) => setImmediate(resolve));
+    };
+    await load();
+    await load();
+    await load();   // loaded now, so no third request
+    assert.strictEqual(requests, 2);
+    assert.deepStrictEqual(added, ['Lidl']);
+});
+
 // ------------------------------------------------------------- dashboard.js
 test('the dashboard link is built exactly as before for every real category', () => {
     if (!OLD) return SKIP;
@@ -549,6 +576,22 @@ test('theme-init.js sets the saved or the system theme on <html>', () => {
         window: { matchMedia: () => ({ matches: true }) },
     });
     assert.strictEqual(document.documentElement.getAttribute('data-bs-theme'), 'dark');
+});
+
+test('the theme-color <meta> follows the theme, at load and on the switch', () => {
+    const page = makePage();
+    const { document } = page;
+    const meta = page.add(document.body, 'meta', { name: 'theme-color', 'data-light': '#aaa', 'data-dark': '#bbb' });
+    const toggle = page.add(document.body, 'button', { 'data-theme-toggle': '' });
+    document.dispatchEvent = () => {};
+    const window = windowFor(document);
+    const context = loadScript(path.join(NEW, 'theme-init.js'), {
+        document, window, CustomEvent: class {}, localStorage: { getItem: () => 'dark', setItem() {} },
+    });
+    assert.strictEqual(meta.getAttribute('content'), '#bbb');
+    require('vm').runInContext(fs.readFileSync(path.join(NEW, 'stashy.js'), 'utf8'), context);
+    toggle.dispatch('click');
+    assert.strictEqual(meta.getAttribute('content'), '#aaa');
 });
 
 // ------------------------------------------------------------------------ run

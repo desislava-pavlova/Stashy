@@ -6,6 +6,7 @@ a downloaded file always matches the page it was made from. Nothing
 here builds a response or touches a template.
 """
 
+from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import Q
 
 from . import regional
@@ -28,6 +29,16 @@ TRANSACTIONS_DEFAULT_RANGE = "this_year"
 # Every range the Date range box offers. Any other `?range=` is a
 # hand-typed or old address.
 _RANGE_KEYS = {key for key, _ in DateRangeFilterForm.RANGE_CHOICES}
+
+
+def _error_lines(form):
+    """The form's errors as a banner shows them: each under its box's
+    label, or bare for one that is about the form as a whole."""
+    return [
+        error if name == NON_FIELD_ERRORS else f"{form[name].label}: {error}"
+        for name, errors in form.errors.items()
+        for error in errors
+    ]
 
 
 def report_filters(request):
@@ -56,7 +67,7 @@ def report_filters(request):
 
     return {
         "form": DateRangeFilterForm() if invalid else submitted,
-        "form_errors": submitted.errors if invalid else None,
+        "form_errors": _error_lines(submitted) if invalid else None,
         "start": start,
         "end": end,
         "lookback": lookback,

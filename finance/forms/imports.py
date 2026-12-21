@@ -26,10 +26,7 @@ class ImportUploadForm(BootstrapFormMixin, forms.Form):
         ),
     )
     file = forms.FileField(
-        help_text=(
-            "CSV or XLSX (Date, Payee, Memo, Amount, optionally "
-            "Num/Account/Category/Reconciled) or OFX/QFX"
-        ),
+        help_text="CSV, XLSX, OFX or QFX from your bank or another finance app.",
         validators=[
             FileExtensionValidator(SUPPORTED_EXTENSIONS, message=UNSUPPORTED_FILE_MESSAGE)
         ],

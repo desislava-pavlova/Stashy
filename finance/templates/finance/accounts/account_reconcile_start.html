@@ -8,25 +8,31 @@
 <div class="row g-4 align-items-start">
     <div class="col-lg-7 col-xxl-6">
         <div class="card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+            <div class="reconcile-row mb-3 pb-3 border-bottom">
                 <span class="text-muted">Opening balance</span>
                 <strong>{{ opening_balance|moneyc:account.currency }}</strong>
             </div>
             <form method="post">
                 {% csrf_token %}
                 {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.statement_date.id_for_label }}">Statement ending date</label>
-                    {{ form.statement_date }}
-                    {% for error in form.statement_date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                <div class="reconcile-row mb-3">
+                    <label class="form-label mb-0" for="{{ form.statement_date.id_for_label }}">Statement ending date</label>
+                    <div class="reconcile-value">
+                        {{ form.statement_date }}
+                        {% include "finance/includes/field_errors.html" with field=form.statement_date %}
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.statement_balance.id_for_label }}">Statement ending balance</label>
-                    {{ form.statement_balance }}
-                    <div class="form-text">{{ form.statement_balance.help_text }}</div>
-                    {% for error in form.statement_balance.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                <div class="reconcile-row mb-3">
+                    <div>
+                        <label class="form-label mb-0" for="{{ form.statement_balance.id_for_label }}">Statement ending balance</label>
+                        {% include "finance/includes/field_help.html" with field=form.statement_balance %}
+                    </div>
+                    <div class="reconcile-value">
+                        {{ form.statement_balance }}
+                        {% include "finance/includes/field_errors.html" with field=form.statement_balance %}
+                    </div>
                 </div>
-                <div class="d-flex gap-2 mt-4">
+                <div class="d-flex justify-content-end gap-2 mt-4">
                     <button type="submit" class="btn btn-primary px-4">Start reconciling</button>
                     <a href="{% url 'finance:account_detail' account.pk %}" class="btn btn-outline-secondary">Cancel</a>
                 </div>

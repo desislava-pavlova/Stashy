@@ -4,7 +4,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h3 class="mb-0">{{ category.full_name }}</h3>
+        <h1 class="h3 mb-0">{{ category.full_name }}</h1>
         <div class="text-muted small">{{ transactions|length }} transaction{{ transactions|length|pluralize }}</div>
     </div>
     <a href="{% url 'finance:category_list' %}" class="btn btn-outline-secondary btn-sm">Back to categories</a>

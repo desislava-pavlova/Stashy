@@ -56,7 +56,9 @@ class DateRangeFilterForm(BootstrapFormMixin, forms.Form):
 
     # Reports default to This month and Last 3 periods: a fresh, unbound
     # form shows these as selected even before any filter is submitted.
-    range = forms.ChoiceField(choices=RANGE_CHOICES, required=False, initial="this_month")
+    range = forms.ChoiceField(
+        choices=RANGE_CHOICES, required=False, initial="this_month", label="Date range"
+    )
     # data-range-date: typing a date switches Range to "Custom range"
     # (stashy.js).
     start = forms.DateField(required=False, widget=DateInput(attrs={"data-range-date": ""}))

@@ -162,6 +162,13 @@ class WelcomeStepTwoTests(StarterCategoriesFileMixin, WelcomeWizardTestCase):
         )
         self.assertEqual(self.messages_after_picking_basic(), ["Added 2 categories from Basic."])
 
+    def test_the_basic_button_says_how_many_main_categories_it_adds(self):
+        self.write_starter_categories(
+            {"Basic": [("Expense", "Groceries", None), ("Expense", "Groceries", "Fruit")]}
+        )
+        response = self.client.get(reverse("finance:welcome_step", args=[2]))
+        self.assertContains(response, "1 top-level category -")
+
     def test_an_unavailable_sheet_name_is_rejected(self):
         with mock.patch.object(starter_categories, "available_sheets", return_value=["Basic"]):
             response = self.client.post(

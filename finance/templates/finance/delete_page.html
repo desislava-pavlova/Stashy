@@ -5,11 +5,11 @@
 {% endcomment %}
 {% block title %}Delete · Stashy{% endblock %}
 {% block content %}
-<div class="card p-4 mx-auto mt-4" style="max-width: 560px;">
+<div class="card card-narrow p-4 mx-auto mt-4">
     <div class="d-flex align-items-start gap-3 mb-3">
         <div class="stat-icon stat-icon-danger"><i class="bi bi-trash3"></i></div>
         <div class="min-w-0">
-            <h3 class="mb-1">{% block delete_title %}Delete {{ object }}?{% endblock %}</h3>
+            <h1 class="h3 mb-1">{% block delete_title %}Delete {{ object }}?{% endblock %}</h1>
             <p class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>This can't be undone.</p>
         </div>
     </div>

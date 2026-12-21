@@ -81,7 +81,9 @@ def _step_categories(request, profile, step):
             _advance(profile, step)
             return _to_step(step + 1)
 
-    context = _step_context(step, available=available)
+    basic_count = starter_categories.main_category_count("Basic") if "Basic" in available else 0
+
+    context = _step_context(step, available=available, basic_count=basic_count)
     return render(request, "finance/welcome/welcome_categories.html", context)
 
 

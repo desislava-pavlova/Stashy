@@ -18,9 +18,8 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from .. import models
 from ..forms.transactions import TransactionForm
-from ..models import Account, Category, Payee, Profile, Transaction
+from ..models import Account, Category, Payee, Profile, Reminder, Transaction
 from ..views._helpers import safe_next
 from ..views.transactions import _longer_than_a_year, initial_for_new_transaction
 from .base import (
@@ -905,19 +904,31 @@ class HandEditedDateTests(LoggedInWithAccountTestCase):
                 self.assertEqual(response.context["form"]["date"].value(), expected)
 
 
+class TransactionFormTitleTests(LoggedInWithAccountTestCase):
+    def test_the_tab_title_matches_the_heading(self):
+        reminder = Reminder.objects.create(
+            account=self.account, next_due_date=timezone.localdate()
+        )
+        url = reverse("finance:transaction_add")
+        self.assertContains(
+            self.client.get(url, {"reminder": reminder.pk}),
+            "<title>Enter reminder · Stashy</title>",
+            html=True,
+        )
+        self.assertContains(
+            self.client.get(url), "<title>New transaction · Stashy</title>", html=True
+        )
+
+
 class TransactionNumberFormTests(StashTestCase):
     def test_form_includes_transaction_number(self):
         self.assertIn("transaction_number", TransactionForm().fields)
 
-    def test_the_number_box_has_no_help_text_with_an_internal_code(self):
-        # S5: the form's own text ended "...starting over each year,
-        # D9)" and no page showed it. What is left is the model's plain
-        # sentence.
-        help_text = TransactionForm().fields["transaction_number"].help_text
-        self.assertNotIn("D9", help_text)
-        self.assertEqual(
-            help_text, models.Transaction._meta.get_field("transaction_number").help_text
-        )
+    def test_the_number_box_has_no_help_text_on_this_form(self):
+        # S5: the form's text once ended in an internal code, unseen.
+        # The model's sentence is for the admin; the narrow column has
+        # no room for it.
+        self.assertEqual(TransactionForm().fields["transaction_number"].help_text, "")
 
     def test_clearing_the_number_on_edit_reassigns_the_next_one(self):
         account = Account.objects.create(name="Checking")
@@ -1109,9 +1120,9 @@ class TransactionPagingTests(LoggedInWithAccountTestCase):
         self.assertEqual(len(second.context["transactions"]), 1)
         for response in (first, second):
             self.assertEqual(response.context["total_amount"], self.total)
-            self.assertContains(response, "1001 transactions")
-        self.assertContains(first, "showing 1–1000")
-        self.assertContains(second, "showing 1001–1001")
+            self.assertContains(response, "1\xa0001 transactions")
+        self.assertContains(first, "showing 1–1\xa0000")
+        self.assertContains(second, "showing 1\xa0001–1\xa0001")
 
     def test_a_one_year_range_never_paginates(self):
         response = self.get(start="2026-01-01", end="2026-12-31")

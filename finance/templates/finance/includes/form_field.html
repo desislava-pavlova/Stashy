@@ -1,0 +1,20 @@
+{% comment %}
+  One form field: its label, box, help text and errors. `field` is a bound field. `wrapper`
+  replaces the outer div's classes (the default is the spacing of an ordinary form). The id on
+  the wrapper is what forms.js hides rows by.
+{% endcomment %}
+{% if field.widget_type == "checkbox" %}
+<div class="{{ wrapper|default:"form-check mb-3" }}" id="field-{{ field.name }}">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% include "finance/includes/field_help.html" %}
+    {% include "finance/includes/field_errors.html" %}
+</div>
+{% else %}
+<div class="{{ wrapper|default:"mb-3" }}" id="field-{{ field.name }}">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% include "finance/includes/field_help.html" %}
+    {% include "finance/includes/field_errors.html" %}
+</div>
+{% endif %}

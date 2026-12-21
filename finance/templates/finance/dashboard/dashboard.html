@@ -97,7 +97,7 @@
                 {% if spending_tree %}
                 <div class="donut-layout">
                     <div class="donut-canvas">
-                        <canvas id="spending-donut" aria-label="Spending by category"></canvas>
+                        <canvas id="spending-donut" role="img" aria-label="Donut chart of spending by category"></canvas>
                         <div class="donut-center"><strong data-center-value></strong><span data-center-label></span></div>
                     </div>
                     <div class="donut-legend" data-legend></div>
@@ -123,8 +123,8 @@
                     <div class="flex-grow-1 min-w-0">
                         <div class="fw-semibold text-truncate">{{ reminder.payee.name|default:reminder.category|default:"Reminder" }}</div>
                         <div class="small text-body-secondary due-meta">
-                            {% if reminder.days_until < 0 %}<span class="badge badge-overdue">Overdue</span>
-                            {% elif reminder.days_until == 0 %}<span class="badge badge-today">Today</span>
+                            {% if reminder.days_until < 0 %}<span class="badge pill-danger">Overdue</span>
+                            {% elif reminder.days_until == 0 %}<span class="badge pill-gold">Today</span>
                             {% else %}in {{ reminder.days_until }} day{{ reminder.days_until|pluralize }}{% endif %}
                             · {{ reminder.account.name }}
                         </div>

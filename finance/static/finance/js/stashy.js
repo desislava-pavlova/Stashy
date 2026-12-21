@@ -28,6 +28,7 @@
 
     function applyTheme(theme) {
         root.setAttribute('data-bs-theme', theme);
+        if (window.stashyThemeColor) window.stashyThemeColor(theme);
         syncToggles(theme);
         document.dispatchEvent(new CustomEvent('stashy:themechange', { detail: { theme: theme } }));
     }
@@ -49,6 +50,15 @@
     });
 
     syncToggles(root.getAttribute('data-bs-theme'));
+
+    // A GET that answers with the parsed JSON, or null when the request failed, the server
+    // answered with an error page or the reply isn't JSON. Global, for the scripts that only
+    // suggest things: they then simply suggest nothing.
+    window.stashyGetJson = function (url) {
+        return fetch(url)
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .catch(function () { return null; });
+    };
 
     var dateFormat = document.body.dataset.dateFormat || 'd/m/Y';
     var firstDayOfWeek = parseInt(document.body.dataset.firstDay, 10);

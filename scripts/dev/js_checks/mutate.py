@@ -28,6 +28,19 @@ _SAVE_FAILED = "function () { row.title = 'Could not save - check your connectio
 
 MUTATIONS = [
     (
+        "transaction-quick-edit.js",
+        "                payeeNamesLoaded = false;   "
+        "// ask again the next time Edit mode is switched on\n",
+        "",
+        "Edit mode: the payee list is asked for again",
+    ),
+    (
+        "stashy.js",
+        "        if (window.stashyThemeColor) window.stashyThemeColor(theme);\n",
+        "",
+        "the theme-color <meta> follows",
+    ),
+    (
         "payee-autofill.js",
         "        latestLookup++;\n        hideCombo();",
         "        hideCombo();",
@@ -40,7 +53,7 @@ MUTATIONS = [
         "payee-autofill: when two lookups overlap",
     ),
     (
-        "payee-autofill.js",
+        "stashy.js",
         "return response.ok ? response.json() : null; })\n"
         "            .catch(function () { return null; });",
         "return response.json(); });",

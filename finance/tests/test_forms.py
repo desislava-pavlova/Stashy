@@ -125,12 +125,10 @@ class PlainFormsUseTheMixinTests(StashTestCase):
             },
         )
 
-    def test_reconcile_start_is_styled_by_hand_so_its_date_box_is_not_a_form_control(self):
-        # The mixin would give the date box Bootstrap's form-control
-        # class too, which changes how that box looks (see the form).
+    def test_reconcile_start(self):
         self.assertEqual(
             classes(ReconcileStartForm()),
-            {"statement_date": None, "statement_balance": "form-control"},
+            {"statement_date": "form-control", "statement_balance": "form-control"},
         )
 
 

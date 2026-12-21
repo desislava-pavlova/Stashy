@@ -347,6 +347,14 @@ class TransferButtonTests(LoggedInTestCase):
         self.assertNotIn(self.checking, options)
 
 
+class TransferWithNowhereToGoTests(LoggedInWithAccountTestCase):
+    def test_the_page_says_why_there_is_no_account_to_pick(self):
+        response = self.client.get(reverse("finance:account_transfer", args=[self.account.pk]))
+        self.assertContains(
+            response, f"No other active {self.account.currency} account to transfer to yet."
+        )
+
+
 class TransferAmountLimitTests(StashTestCase):
     """The transfer form's amount: exactly one cent is the smallest
     amount (S1), and nothing under it, at it or below zero gets through.
@@ -463,7 +471,7 @@ class AccountRegisterPagingTests(LoggedInWithAccountTestCase):
         self.assertEqual(len(first.context["transactions"]), 1000)
         self.assertEqual(len(second.context["transactions"]), 1)
         for response in (first, second):
-            self.assertContains(response, "1001 transactions")
+            self.assertContains(response, "1\xa0001 transactions")
         self.assertContains(second, 'aria-current="page"><span class="page-link">2</span>')
 
     def test_a_short_register_has_no_page_links(self):

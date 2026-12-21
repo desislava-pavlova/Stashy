@@ -77,6 +77,28 @@ class ReconcileStartTests(LoggedInWithAccountTestCase):
         self.assertEqual(len(response.context["payments"]), 1)
         self.assertEqual(len(response.context["deposits"]), 0)
 
+    def checklist(self, balance):
+        Transaction.objects.create(
+            account=self.account, date=date(2026, 1, 5), amount=Decimal("-30.00")
+        )
+        return self.client.post(
+            reverse("finance:account_reconcile", args=[self.account.pk]),
+            {"statement_date": "31/01/2026", "statement_balance": balance},
+        ).content.decode()
+
+    def test_the_finish_button_is_on_the_mark_all_line_above_the_tables(self):
+        page = self.checklist("-30.00")
+        self.assertEqual(page.count("Finish reconciling"), 1)
+        self.assertLess(page.index('id="mark-all-btn"'), page.index("Finish reconciling"))
+        self.assertLess(page.index("Finish reconciling"), page.index(">Deposits</div>"))
+
+    def test_the_figures_are_carried_as_the_server_reads_them(self):
+        # No thousands separator: the second step posts them back.
+        page = self.checklist("12345.60")
+        self.assertIn('name="statement_balance" value="12345.60"', page)
+        self.assertIn('data-statement-balance="12345.60"', page)
+        self.assertIn('data-amount="-30.00"', page)
+
 
 class ReconcileChecklistSplitTests(LoggedInWithAccountTestCase):
     def test_deposits_and_payments_split_by_sign_and_exclude_already_reconciled_and_future(self):

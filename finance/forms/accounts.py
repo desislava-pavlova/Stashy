@@ -18,7 +18,6 @@ from ._base import (
     DateInput,
     PlausibleDateField,
     SafeModelMultipleChoiceField,
-    use_regional_dates,
 )
 
 
@@ -117,7 +116,6 @@ class TransferForm(BootstrapFormMixin, forms.Form):
         max_digits=AMOUNT_MAX_DIGITS,
         decimal_places=AMOUNT_DECIMAL_PLACES,
         min_value=CENT,
-        help_text="Enter a positive amount.",
     )
     date = PlausibleDateField(widget=DateInput(), initial=timezone.localdate)
 
@@ -143,7 +141,7 @@ class TransferForm(BootstrapFormMixin, forms.Form):
         )
 
 
-class ReconcileStartForm(forms.Form):
+class ReconcileStartForm(BootstrapFormMixin, forms.Form):
     """Step 1 of the account page's Reconcile button: what your
     statement says."""
 
@@ -151,16 +149,8 @@ class ReconcileStartForm(forms.Form):
     statement_balance = forms.DecimalField(
         max_digits=AMOUNT_MAX_DIGITS,
         decimal_places=AMOUNT_DECIMAL_PLACES,
-        help_text="The ending balance shown on your bank or card statement.",
+        help_text="As shown on your bank or card statement.",
     )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Styled by hand, not with BootstrapFormMixin: the mixin would
-        # give the date box Bootstrap's form-control class too, which
-        # changes how that box looks.
-        self.fields["statement_balance"].widget.attrs.setdefault("class", "form-control")
-        use_regional_dates(self)
 
 
 class ReconcileFinishForm(forms.Form):

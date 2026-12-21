@@ -10,15 +10,11 @@
 <form method="post">
     {% csrf_token %}
     {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
-    <div class="mb-3">
-        <label class="form-label" for="{{ form.watched_expenses_title.id_for_label }}">Title</label>
-        {{ form.watched_expenses_title }}
-        {% for error in form.watched_expenses_title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-    </div>
+    {% include "finance/includes/form_field.html" with field=form.watched_expenses_title %}
     <div class="mb-4">
-        <label class="form-label">Categories</label>
-        {% include "finance/includes/category_checkbox_filter.html" with field_name="watched_expenses_categories" category_groups=watched_category_groups selected_values=watched_selected_values button_label=watched_button_label include_uncategorized=False %}
-        {% for error in form.watched_expenses_categories.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <label class="form-label" id="category-filter-label" for="category-filter-watched_expenses_categories">Categories</label>
+        {% include "finance/includes/category_checkbox_filter.html" with field_name="watched_expenses_categories" field=form.watched_expenses_categories label_id="category-filter-label" category_groups=watched_category_groups selected_values=watched_selected_values button_label=watched_button_label include_uncategorized=False %}
+        {% include "finance/includes/field_errors.html" with field=form.watched_expenses_categories %}
     </div>
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary px-4">Next</button>

@@ -116,8 +116,13 @@
         chart.data.datasets[0].borderColor = stashyCssVar('--stashy-surface');
         chart.update();
 
-        centerValue.innerHTML = stashyNumber(total, 2) +
-            (mainCurrency ? ' <span class="donut-center-currency">' + mainCurrency + '</span>' : '');
+        centerValue.textContent = stashyNumber(total, 2);
+        if (mainCurrency) {
+            const currency = document.createElement('span');
+            currency.className = 'donut-center-currency';
+            currency.textContent = mainCurrency;
+            centerValue.append(' ', currency);
+        }
         centerLabel.textContent = openGroup ? openGroup.name : 'spent so far';
         subtitle.textContent = openGroup
             ? 'Click a slice to see its transactions'

@@ -20,21 +20,7 @@
                 {% block form_top %}{% endblock %}
                 {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
                 {% for field in form %}
-                {% if field.widget_type == "checkbox" %}
-                <div class="form-check mb-3" id="field-{{ field.name }}">
-                    {{ field }}
-                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-                {% else %}
-                <div class="mb-3" id="field-{{ field.name }}">
-                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-                {% endif %}
+                {% include "finance/includes/form_field.html" %}
                 {% endfor %}
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary px-4">Save</button>

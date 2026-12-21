@@ -1,0 +1,2 @@
+{# A field's help text. Django names this id in the box's aria-describedby, so a screen reader reads it with the box. #}
+{% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}

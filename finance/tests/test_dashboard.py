@@ -184,7 +184,7 @@ class DashboardTests(LoggedInWithAccountTestCase):
         self.assertEqual(
             [r.payee.name for r in response.context["due_soon"]], ["Overdue bill", "Due in a week"]
         )
-        self.assertContains(response, "badge-overdue")
+        self.assertContains(response, "pill-danger")
 
     def test_brand_new_user_gets_a_welcome_instead_of_empty_widgets(self, _):
         self.account.delete()

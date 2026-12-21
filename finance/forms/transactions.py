@@ -34,6 +34,12 @@ class TransactionForm(BootstrapFormMixin, forms.ModelForm):
             "date": DateInput(),
         }
         labels = {"transaction_number": "Number"}
+        help_texts = {
+            # The model's text is for the admin; this form keeps the box
+            # quiet.
+            "transaction_number": "",
+            "amount": "Positive = money in, negative = money out.",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

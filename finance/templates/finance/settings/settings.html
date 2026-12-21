@@ -14,12 +14,7 @@
                 {% csrf_token %}
                 {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
                 {% for field in form %}
-                <div class="mb-3">
-                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
+                {% include "finance/includes/form_field.html" %}
                 {% endfor %}
                 <button type="submit" class="btn btn-primary px-4">Save</button>
             </form>
@@ -76,15 +71,11 @@
                 {% csrf_token %}
                 {% for error in watched_form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
                 <div class="row g-2 align-items-end">
+                    {% include "finance/includes/form_field.html" with field=watched_form.watched_expenses_title wrapper="col-sm-5 col-lg-4" %}
                     <div class="col-sm-5 col-lg-4">
-                        <label class="form-label" for="{{ watched_form.watched_expenses_title.id_for_label }}">Title</label>
-                        {{ watched_form.watched_expenses_title }}
-                        {% for error in watched_form.watched_expenses_title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                    </div>
-                    <div class="col-sm-5 col-lg-4">
-                        <label class="form-label">Categories</label>
-                        {% include "finance/includes/category_checkbox_filter.html" with field_name="watched_expenses_categories" category_groups=watched_category_groups selected_values=watched_selected_values button_label=watched_button_label include_uncategorized=False %}
-                        {% for error in watched_form.watched_expenses_categories.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        <label class="form-label" id="category-filter-label" for="category-filter-watched_expenses_categories">Categories</label>
+                        {% include "finance/includes/category_checkbox_filter.html" with field_name="watched_expenses_categories" field=watched_form.watched_expenses_categories label_id="category-filter-label" category_groups=watched_category_groups selected_values=watched_selected_values button_label=watched_button_label include_uncategorized=False %}
+                        {% include "finance/includes/field_errors.html" with field=watched_form.watched_expenses_categories %}
                     </div>
                     <div class="col-sm-2 col-lg-4">
                         <button type="submit" class="btn btn-outline-secondary">Save</button>
@@ -112,7 +103,7 @@
                         <td class="text-muted small">{{ b.name }}</td>
                         <td class="text-end text-muted small text-nowrap">{{ b.size_kb }} KB</td>
                         <td class="text-end">
-                            <a href="{% url 'finance:backup_restore' %}?name={{ b.name }}" class="btn btn-sm btn-outline-secondary">Restore</a>
+                            <a href="{% url 'finance:backup_restore' %}?name={{ b.name|urlencode }}" class="btn btn-sm btn-outline-secondary">Restore</a>
                         </td>
                     </tr>
                 {% endfor %}
