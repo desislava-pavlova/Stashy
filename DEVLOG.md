@@ -7332,3 +7332,23 @@ No migration, no static file, no URL.
 **What to check:** open `docs/index.html` on your computer, or the web link once GitHub Pages is on, and click through each page.
 
 **Files touched:** new `docs/` (generated; don't edit by hand); `CLAUDE.md`, this log.
+
+## 24/12/2026 — Plan 03, Phase 5, part D: the Content-Security-Policy blocks (S9, 5.10)
+
+**What changed:** the trial is over. The setting `SECURE_CSP_REPORT_ONLY` is now called `SECURE_CSP`, with the same list inside, so every page carries `Content-Security-Policy` and the browser *blocks* anything outside it instead of only noting it in its console. That completes Phase 5. 1,575 tests (none added: one test was turned around), ruff clean; no model, template, script or stored value touched.
+
+**Why the code looks like this:**
+- **Two checks found nothing it would have blocked, so the plan's condition was met.** First, a throwaway script rendered 112 pages (every app page, the admin's lists, forms, popups, delete pages and bulk-delete page, the welcome steps, the 404 and 500 pages, the picker and the logins) and looked in their HTML for what the policy forbids: a `<script>` block with code in it, an `onclick=`-style attribute, a `javascript:` link, an `<object>`, a `<base>`, and anything loaded from another address. It found none. A scan that finds nothing can also just be broken, so it was first fed a snippet with four planted problems and had to report all four. Second, `/visual-check` opened every page in both themes, with the console open, and also used the parts that run scripts (Edit mode, date pickers, chart Expand, popovers, payee suggestions, the theme switch). No Content-Security-Policy message appeared.
+- **The change is a rename.** Django sends the header whose name matches the setting: `SECURE_CSP_REPORT_ONLY` makes the report-only header, `SECURE_CSP` the blocking one. Keeping both would send two policies, and a browser applies both, so the new test also checks that the trial header is gone.
+- **The test was turned around first.** The old `test_nothing_is_blocked_yet` became `test_the_policy_blocks_and_is_not_a_trial_any_more`, and the other three tests now read the blocking header. All four failed against the old setting, and pass after the rename. A test that was never seen failing might be testing nothing.
+- **No reviewers.** It is a rename of one setting, and the two checks above looked at what could break.
+
+**What the checks did not cover:** the welcome wizard, Reconcile's second step and the pages shown after a save were not opened in a browser (the first needs a new stash, the others need a form posted), the dashboard donut was not drawn (the test stash has no spending this month), and the download files are not pages. The first three were read as HTML in the scan and use the same templates and scripts as pages that were checked. They are listed under "What to check".
+
+**Teaching note: two blind spots, two checks.** Reading the HTML sees every page but can't see what a script does once it runs. A browser sees what scripts do but only on the pages somebody opens. Each one covers the other's blind spot, which is why neither alone was enough to switch a rule from "tell me" to "stop it". The trial header made the switch cheap: for three days the rule ran in the browser and could break nothing.
+
+**Also from the visual check:** it found nothing broken, but three small visible bugs (Save and add another is Bootstrap blue; the category dropdown has two arrows; Reports' Account filter says "- Select an option -") and a list of smaller things. They are filed as plan 04's R40 to R43 and not fixed.
+
+**What to check:** restart `Stashy.bat` (the running copy still has the trial header). Then use a few pages that run scripts: Transactions → Edit mode and a date box, Reports → a chart's Expand, the dashboard (its donut), the Add transaction page's payee box. Everything should work as before. If a button ever does nothing, press F12, open the Console and look for a line that starts "Refused to…" or names "Content Security Policy": it says which file the browser blocked.
+
+**Files touched:** `stashy/settings/base.py`, `finance/tests/test_project.py`, `CLAUDE.md`, `plans/03_structure_review.md`, `plans/04_fixes_and_changes_plan.md`, `plans/README.md`, this log.

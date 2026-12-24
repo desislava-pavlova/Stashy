@@ -72,10 +72,9 @@ SILENCED_SYSTEM_CHECKS = [
 # What the browser may load into a Stashy page (a
 # Content-Security-Policy): only what Stashy serves itself. Then a
 # script that got into a page, by a mistake that let a payee name or a
-# memo through as HTML, would not run. For now it only reports: the
-# browser notes in its console what it would have blocked, and blocks
-# nothing. Under the name SECURE_CSP the same list blocks.
-SECURE_CSP_REPORT_ONLY = {
+# memo through as HTML, does not run. A new script or asset is served
+# from Stashy, never added to this list.
+SECURE_CSP = {
     "default-src": [CSP.SELF],
     # Bootstrap's ticks and dropdown arrows are pictures written into
     # its CSS as data: addresses.
@@ -105,7 +104,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    # Sends SECURE_CSP_REPORT_ONLY (above) with every page.
+    # Sends SECURE_CSP (above) with every page.
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

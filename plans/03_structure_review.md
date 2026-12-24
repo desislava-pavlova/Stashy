@@ -15,7 +15,8 @@ plan 03 (fixes and changes) is now 04, and the old plan 04 (.exe) is now 06
 (it was 05 until 23/10/2026, when the admin's look took that number).
 
 **Status:** Q1 answered (yes, 10/10/2026). Q2 answered on 21/12/2026: (b),
-report-only first (below). You're reading the code yourself and may add
+report-only first (below), and it has blocked since 24/12/2026. You're
+reading the code yourself and may add
 findings (see "Your additions"). A phase starts when you name it.
 *13/11/2026:* your read added S22–S49, and a whole-code review added
 S50–S67 (section G); every one is in its phase's checklist. S68 and S69 (section
@@ -288,7 +289,7 @@ Checked, so nobody has to check again:
   `transaction_form`. S19's real Cancel link covers all four.*
   *Done 19/12/2026 (part B): no template has an inline script, an event
   attribute or a `javascript:` link, and a test fails for one. The header
-  itself is still item 5.10.*
+  itself is item 5.10: it has blocked since 24/12/2026.*
 - **S10 — Small hardening odds and ends.**
   - `manage.py check --deploy` shows four HTTPS warnings that can never
     apply to a localhost-only app. Silence those four by name, with a
@@ -2981,14 +2982,24 @@ this order because each part builds on the one before:
   account" message, which the form set and no template printed. The
   number box's help text and the transfer amount's, never shown, were
   cleared, so those pages look as before.*
-- [ ] **5.10** S9 (only if Q2 is yes), last: the Content-Security-Policy
+- [x] **5.10** S9 (only if Q2 is yes), last: the Content-Security-Policy
   header, then you check each page once with the console open. (It was
   5.5 until 13/11/2026; it stays last because it needs every inline script
-  gone first.) *21/12/2026: every page sends it in report-only mode
-  (`SECURE_CSP_REPORT_ONLY` in `settings/base.py`), after your answer (b).
-  Left: the check (`/visual-check`, reading the console), then rename it
-  to `SECURE_CSP` so that it blocks, and turn
-  `test_nothing_is_blocked_yet` around.*
+  gone first.) *Done 24/12/2026. On 21/12/2026 every page began to send
+  it in report-only mode (`SECURE_CSP_REPORT_ONLY` in
+  `settings/base.py`), after your answer (b). Two checks found nothing
+  it would have blocked: on 21/12/2026 a script read the rendered HTML of
+  112 pages (the app, the admin's lists, forms, popups and delete pages,
+  the welcome steps, the error pages, the picker and the logins), and on
+  24/12/2026 `/visual-check` opened every page in both themes with the
+  console open.
+  So the setting is now `SECURE_CSP`, which blocks, and
+  `test_the_policy_blocks_and_is_not_a_trial_any_more` replaced
+  `test_nothing_is_blocked_yet`. No browser has seen the welcome wizard,
+  Reconcile's second step, the pages shown after a save, the dashboard
+  donut or the download files; they use the same templates and scripts as
+  the pages that were checked. The same visual check's other finds are
+  plan 04's R40 to R43.*
 
 **Done when:** the suite is green, `collectstatic` runs clean into a
 scratch folder, the rendered HTML of every changed page is read, and you've

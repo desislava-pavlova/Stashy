@@ -345,9 +345,10 @@ class LoginCookieTests(StashTestCase):
 
 class ContentSecurityPolicyTests(LoggedInWithAccountTestCase):
     """Plan 03, S9: each page tells the browser to run only Stashy's own
-    scripts. For now it only reports, so nothing is blocked."""
+    scripts, and the browser blocks the rest."""
 
-    REPORT_ONLY = "Content-Security-Policy-Report-Only"
+    HEADER = "Content-Security-Policy"
+    TRIAL_HEADER = "Content-Security-Policy-Report-Only"
     # The picker is served before a stash is chosen, so it uses default.
     databases = {"default", settings.TEST_STASH}
 
@@ -355,7 +356,7 @@ class ContentSecurityPolicyTests(LoggedInWithAccountTestCase):
         """{directive: what it allows}, from the page's header."""
         response = self.client.get(url)
         self.assertEqual(response.status_code, status, url)
-        directives = response.headers[self.REPORT_ONLY].split("; ")
+        directives = response.headers[self.HEADER].split("; ")
         return dict(directive.split(" ", 1) for directive in directives)
 
     def test_app_pages_and_error_pages_send_it(self):
@@ -391,10 +392,13 @@ class ContentSecurityPolicyTests(LoggedInWithAccountTestCase):
             },
         )
 
-    def test_nothing_is_blocked_yet(self):
+    def test_the_policy_blocks_and_is_not_a_trial_any_more(self):
         response = self.client.get(reverse("finance:dashboard"))
 
-        self.assertNotIn("Content-Security-Policy", response.headers)
+        # The trial header would only report, and a page with both
+        # would have two policies to read.
+        self.assertIn(self.HEADER, response.headers)
+        self.assertNotIn(self.TRIAL_HEADER, response.headers)
 
 
 class PendingMigrationsTests(StashTestCase):

@@ -112,11 +112,12 @@ check.bat                                                        # ruff check + 
   the vendored `.map` references), `key_range.py` (the one "can the database hold
   this number as a key?" check: `as_id()`, `SafeModelMultipleChoiceField` and the
   admin all call it) and `formats/en` (European formats).
-- `SECURE_CSP_REPORT_ONLY` (`base.py`) is the Content-Security-Policy:
+- `SECURE_CSP` (`base.py`) is the Content-Security-Policy:
   a page loads only what Stashy serves, plus `data:` pictures (Bootstrap's
-  CSS) and `style=`. It only reports for now; under the name `SECURE_CSP`
-  it would block. Don't widen it for a new script or asset: serve the file
-  from Stashy.
+  CSS) and `style=`. The browser blocks the rest. Don't widen it for a new
+  script or asset: serve the file from Stashy. A button that stops
+  answering is worth a look at the browser console, for a "Content
+  Security Policy" line.
 - `DEBUG` defaults to off. Errors go to the console and to `logs/stashy.log`
   (rotating). `finance/templates/404.html` and `500.html` are the friendly
   pages (layout: `error_base.html`, beside them); the 500 page gets no
@@ -604,13 +605,14 @@ check.bat                                                        # ruff check + 
     (05/10/2026). Item 3.6 closed as saved for later and moved to plan 03's
     last phase (10/10/2026).
   - **03, structure review** (the developer's side, making the code fit):
-    S1–S148 in 6 phases: Phases 1 to 4 are done (27/11/2026), Phase 5 is
-    built in parts A to D (A and B done 19/12/2026, C 21/12/2026; D's header
-    is sent report-only, and 5.10 stays open until it blocks), 6 is planned
-    only.
+    S1–S148 in 6 phases: Phases 1 to 5 are done (Phase 4 on 27/11/2026;
+    Phase 5 in parts A and B on 19/12/2026, C on 21/12/2026 and D on
+    24/12/2026, when the Content-Security-Policy began to block), 6 is
+    planned only.
     Start a phase, or a part of one, when the user names it.
     Q1 (S7) is answered yes; Q2 (S9, Content-Security-Policy) is answered:
-    report-only first (21/12/2026). "Add to 03: …" (something odd in
+    report-only first (21/12/2026), then blocking (24/12/2026). "Add to
+    03: …" (something odd in
     the code) means file it as the next S number, check it against the code
     and propose a phase, but don't start it. While the user reads the code
     file by file (since 24/10/2026), everything they ask for during that
