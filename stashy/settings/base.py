@@ -89,6 +89,12 @@ SECURE_CSP = {
 }
 
 
+# How many fields one form may send. Django's default, 1,000, turned
+# away a long checklist before any view ran: Reconcile and a category's
+# "Move selected to" send one field for every ticked row. Kept under
+# SQLite's own limit of 32,766 values in one query.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20_000
+
 # Application definition
 
 INSTALLED_APPS = [

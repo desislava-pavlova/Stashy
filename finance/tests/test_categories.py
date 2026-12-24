@@ -226,6 +226,24 @@ class CategoryUsageAndRecategorizeTests(LoggedInTestCase):
         self.assertEqual(self.txns[1].category, self.household)
         self.assertEqual(self.txns[2].category, self.groceries)
 
+    def test_more_than_a_thousand_ticked_rows_can_be_moved(self):
+        """R33: Django refused the form with a bare 400 page."""
+        ticked = Transaction.objects.bulk_create(
+            Transaction(
+                account=self.account,
+                date=date(2026, 1, 5),
+                category=self.groceries,
+                amount=Decimal("-1.00"),
+            )
+            for _ in range(1100)
+        )
+        response = self.client.post(
+            reverse("finance:category_usage", args=[self.groceries.pk]),
+            {"transaction_id": [t.pk for t in ticked], "move_to": self.household.pk},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.household.transactions.count(), 1100)
+
     def test_cannot_move_transactions_into_a_transfer_category(self):
         self.client.post(
             reverse("finance:category_usage", args=[self.groceries.pk]),
@@ -875,3 +893,17 @@ class TheRealStarterCategoriesFileTests(SimpleTestCase):
                 self.assertEqual(
                     [key for key, types in types_of_each_category.items() if len(types) > 1], []
                 )
+
+
+class CategorySearchInEveryAlphabetTests(LoggedInTestCase):
+    """R36: SQL's LIKE ignores case for A-Z only."""
+
+    def found(self, text):
+        response = self.client.get(reverse("finance:category_list"), {"q": text})
+        return {c.name for group in response.context["groups"] for c in group["categories"]}
+
+    def test_a_name_or_its_main_category_is_found_in_either_case(self):
+        food = Category.objects.create(name="Храна", category_type=Type.EXPENSE)
+        food.create_subcategory("Плодове")
+        self.assertEqual(self.found("плодове"), {"Плодове"})
+        self.assertEqual(self.found("Храна".upper()), {"Храна", "Плодове"})

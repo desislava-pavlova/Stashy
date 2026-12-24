@@ -7352,3 +7352,37 @@ No migration, no static file, no URL.
 **What to check:** restart `Stashy.bat` (the running copy still has the trial header). Then use a few pages that run scripts: Transactions → Edit mode and a date box, Reports → a chart's Expand, the dashboard (its donut), the Add transaction page's payee box. Everything should work as before. If a button ever does nothing, press F12, open the Console and look for a line that starts "Refused to…" or names "Content Security Policy": it says which file the browser blocked.
 
 **Files touched:** `stashy/settings/base.py`, `finance/tests/test_project.py`, `CLAUDE.md`, `plans/03_structure_review.md`, `plans/04_fixes_and_changes_plan.md`, `plans/README.md`, this log.
+
+## 24/12/2026 — Plan 04: eight fixes done from the phone (R1, R14, R31, R33–R37)
+
+**What changed:**
+- **R33:** Reconcile and a category's "Move selected to" accept more than about a thousand ticked rows.
+- **R35:** an import reads `2026.01.25`, `01.25.2026`, and dates followed by a full stop, "г." or a time.
+- **R36 (and R1):** every search box on the site ignores upper/lower case in every alphabet, memos included.
+- **R37:** Reports' "View them" keeps the chosen account.
+- **R14:** a payee's "View all" and "All transactions" show exactly that payee, on every date.
+- **R31:** after adding, entering, skipping, editing or deleting a reminder you come back to the same filter.
+- **R34:** "1 duplicate skipped".
+
+No model, migration or stored value changed, so no stash needed a backup.
+
+**Why the code looks like this:**
+- **R33, one setting.** Django refuses a form with more than 1,000 fields before any view runs, and a ticked row is a field. `DATA_UPLOAD_MAX_NUMBER_FIELDS = 20_000` is far above real use and below the 32,766 values SQLite takes in one query (Claude's call). The page was not rewritten to send one long field: that is more JavaScript for the same result.
+- **R35, clean the cell, then parse.** One pattern takes the date out of the cell and both the format guess and the row use it, so the two can't disagree. The date formats themselves are untouched, because forms and addresses read dates through them too. Two-digit years stay unread (R45): a guess that is wrong files money in the wrong year without a word.
+- **R36, two tools for two columns.** Payees and categories have the `name_key` column, so they are searched through it. A memo has none, and adding one means a migration on the real stash. Django's `iregex` runs through Python, which knows every alphabet; `re.escape` makes what you type plain text, so `.` or `(` mean themselves. The function is called `memo_contains()` so the trick is explained once.
+- **R14, filter by the row, not by its name.** A name search also finds "Lidl Express" and memos that mention Lidl. The filter is read where every other Transactions filter is read, so the export follows it without a line of its own. A hidden box keeps it when another filter changes.
+- **R31, the address carries the answer.** Each link from the list adds `?next=` with its filter, as Transactions already does. The forms post to their own address, so no hidden boxes were needed. Add and Delete share `BackToListMixin` instead of repeating two methods.
+- **A small hole found by the security review.** `?next=abc` passed the safety check, and `redirect()` reads a bare word as the name of a view: an error page. `safe_next()` now accepts only a path starting with "/".
+
+**What checking first was worth:** before any change, a throwaway test reproduced all seven and turned up what the plan had not listed: the second page hit by R33 (one of them was already over the limit in real use), memos in R36, more date shapes in R35, and Enter and Cancel in R31.
+
+**Teaching note: see the test fail.** Each new test was run once with the old code put back. A test that passes both ways proves nothing about the fix.
+
+**What to check:** restart `Stashy.bat`, then:
+- Categories → a category used more than 1,000 times → Select all → Move: it moves (try it on the `test` stash, or move them back).
+- Payees, Categories and Transactions: search a Cyrillic name in small letters.
+- Payees → a payee → **View all**: every year, "Payee: …" above the list, **Show all payees** clears it.
+- Reminders → pick **All** → skip or edit something: you are still on All.
+- Reports → pick an account → **View them** (when the notice shows): the count matches.
+
+**Files touched:** `stashy/settings/base.py`; `finance/filters.py`, `services/importing.py`, `views/_helpers.py`, `views/categories.py`, `views/imports.py`, `views/payees.py`, `views/reminders.py`, `views/reports.py`, `views/transactions.py`; templates `payees/payee_detail.html`, `reminders/reminder_edit_scope.html`, `reminders/reminder_list.html`, `transactions/transaction_list.html`; tests; `README.md`, `CLAUDE.md`, plans 04, 05 and README, this log.

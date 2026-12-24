@@ -406,6 +406,38 @@ class DateFormatDetectionTests(ImportTestCase):
         dates = {t.payee.name: t.date for t in Transaction.objects.all()}
         self.assertEqual(dates, {"Dot": date(2026, 1, 25), "Dash": date(2026, 1, 26)})
 
+    def test_dots_and_extras_after_a_date_are_read(self):
+        """R35: each of these skipped every row as unreadable."""
+        for cell in (
+            "2026.01.25",
+            "01.25.2026",
+            "25.01.2026.",
+            "25.01.2026 г.",
+            "25.01.2026г.",
+            "25.01.2026 10:15",
+            "25/01/2026 10:15:30 PM",
+            "2026-01-25 10:15:00",
+            "2026-01-25T10:15:00.000+02:00",
+            "2026.01.25 г.",
+        ):
+            with self.subTest(cell=cell):
+                Transaction.objects.all().delete()
+                self._import(f"Date,Payee,Memo,Amount\n{cell},Shop,,-1.00\n")
+                self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))
+
+    def test_a_chosen_format_reads_dots_too(self):
+        for cell, chosen in (("2026.01.25", "ymd"), ("01.25.2026", "mdy")):
+            with self.subTest(cell=cell):
+                Transaction.objects.all().delete()
+                self._import(f"Date,Payee,Memo,Amount\n{cell},Shop,,-1.00\n", date_format=chosen)
+                self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))
+
+    def test_what_is_not_a_date_stays_unreadable(self):
+        cells = ("25.01/2026", "25.01.2026 abc", "25.01.26", "25.01.2026..")
+        rows = "".join(f"{cell},Shop,-1.00\n" for cell in cells)
+        result = importing.import_file(csv_upload("Date,Payee,Amount\n" + rows), self.account)
+        self.assertEqual((result.created, result.unreadable), (0, len(cells)))
+
     def test_year_first_dates_may_use_slashes(self):
         self._import("Date,Payee,Memo,Amount\n2026/01/25,Shop,,-1.00\n")
         self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))
@@ -729,6 +761,14 @@ class ImportSummaryTests(StashTestCase):
                 self.assertEqual(
                     _import_summary(ImportResult(created=created)),
                     f"Imported {words} (0 duplicates skipped).",
+                )
+
+    def test_the_count_of_duplicates_is_singular_for_one(self):
+        for count, words in ((0, "0 duplicates"), (1, "1 duplicate"), (2, "2 duplicates")):
+            with self.subTest(duplicates=count):
+                self.assertEqual(
+                    _import_summary(ImportResult(duplicates=count)),
+                    f"Imported 0 transactions ({words} skipped).",
                 )
 
     def test_unreadable_rows_have_their_own_sentence_with_the_limits(self):

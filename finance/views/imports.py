@@ -41,7 +41,8 @@ def import_transactions(request):
 
 def _import_summary(result):
     transactions = plural(result.created, "transaction")
-    summary = f"Imported {transactions} ({result.duplicates} duplicates skipped)."
+    duplicates = plural(result.duplicates, "duplicate")
+    summary = f"Imported {transactions} ({duplicates} skipped)."
     if result.unknown_account:
         unknown_rows = plural(result.unknown_account, "row")
         summary += f" {unknown_rows} skipped - named an account that doesn't exist yet."

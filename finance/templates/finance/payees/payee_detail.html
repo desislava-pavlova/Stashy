@@ -8,7 +8,7 @@
         <div class="text-muted small">{{ history|length }} categor{{ history|length|pluralize:"y,ies" }} on record</div>
     </div>
     <div class="d-flex gap-2">
-        <a href="{% url 'finance:transaction_list' %}?q={{ payee.name|urlencode }}" class="btn btn-outline-secondary btn-sm">All transactions</a>
+        <a href="{% url 'finance:transaction_list' %}?payee={{ payee.pk }}&range=" class="btn btn-outline-secondary btn-sm">All transactions</a>
         <a href="{% url 'finance:payee_edit' payee.pk %}" class="btn btn-outline-secondary btn-sm">Edit payee</a>
     </div>
 </div>
@@ -24,7 +24,7 @@
                 <td class="text-end text-nowrap {% if t.amount < 0 %}amount-negative{% else %}amount-positive{% endif %}">{{ t.amount|moneyc:t.account.currency }}</td>
                 <td class="text-muted text-nowrap">{{ t.date|sdate }}</td>
                 <td class="text-end">
-                    <a href="{% url 'finance:transaction_list' %}?q={{ payee.name|urlencode }}{% if t.category_id %}&category={{ t.category_id }}{% else %}&category=none{% endif %}" class="btn btn-sm btn-outline-secondary">View all</a>
+                    <a href="{% url 'finance:transaction_list' %}?payee={{ payee.pk }}&range={% if t.category_id %}&category={{ t.category_id }}{% else %}&category=none{% endif %}" class="btn btn-sm btn-outline-secondary">View all</a>
                 </td>
             </tr>
         {% empty %}

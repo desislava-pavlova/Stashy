@@ -11,7 +11,7 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from ..forms.categories import CategoryForm
 from ..ids import as_id, as_ids
-from ..models import Category, Transaction, category_name_order, grouped_categories
+from ..models import Category, Transaction, category_name_order, grouped_categories, name_key
 from ..tips import CATEGORY_TIPS
 from ._helpers import CancelLinkMixin, plural
 
@@ -27,7 +27,8 @@ class CategoryListView(ListView):
         )
         search = self.request.GET.get("q", "").strip()
         if search:
-            qs = qs.filter(Q(name__icontains=search) | Q(parent__name__icontains=search))
+            key = name_key(search)
+            qs = qs.filter(Q(name_key__contains=key) | Q(parent__name_key__contains=key))
         return qs
 
     def get_context_data(self, **kwargs):

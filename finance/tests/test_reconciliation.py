@@ -157,6 +157,16 @@ class ReconcileFinishTests(LoggedInWithAccountTestCase):
             data["accept_difference"] = "1"
         return self.client.post(reverse("finance:account_reconcile", args=[self.account.pk]), data)
 
+    def test_more_than_a_thousand_ticks_are_accepted(self):
+        """R33: Django refused the form with a bare 400 page."""
+        ticked = Transaction.objects.bulk_create(
+            Transaction(account=self.account, date=date(2026, 1, 1), amount=Decimal("1.00"))
+            for _ in range(1100)
+        )
+        response = self._finish("2026-01-31", "1100.00", ticked)
+        self.assertRedirects(response, reverse("finance:account_detail", args=[self.account.pk]))
+        self.assertFalse(Transaction.objects.filter(reconciled=False).exists())
+
     def test_exact_match_marks_checked_transactions_reconciled(self):
         t1 = Transaction.objects.create(
             account=self.account, date=date(2026, 1, 1), amount=Decimal("100.00")

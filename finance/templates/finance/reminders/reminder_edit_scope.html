@@ -7,11 +7,11 @@
 <div class="card card-narrow p-4">
     <p>{{ reminder }} is connected to a recurring series. What would you like to edit?</p>
     <div class="d-flex flex-column gap-2">
-        <a href="?scope=this" class="btn btn-outline-secondary text-start py-2">
+        <a href="{% querystring scope='this' %}" class="btn btn-outline-secondary text-start py-2">
             <strong class="d-block">Just this occurrence</strong>
             <span class="small text-muted">Changes apply only to this one reminder.</span>
         </a>
-        <a href="?scope=series" class="btn btn-outline-secondary text-start py-2">
+        <a href="{% querystring scope='series' %}" class="btn btn-outline-secondary text-start py-2">
             <strong class="d-block">The whole series</strong>
             <span class="small text-muted">
                 Also updates the recurring reminder itself and every other upcoming, not-yet-resolved

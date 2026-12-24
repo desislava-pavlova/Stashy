@@ -112,6 +112,7 @@ def transaction_list(request):
             if category.account_id is None
         ],
         "selected_account": filters["account_id"],
+        "payee_filter": filters["payee"],
         "selected_category_values": set(filters["category_values"]),
         "include_uncategorized": include_uncategorized,
         # The "+ subcategories" chip only means something when it's
@@ -223,9 +224,9 @@ def _transaction_form_context(form, instance, next_url, reminder, cancel_url):
     }
 
 
-def _enter_reminder(request, reminder, txn):
+def _enter_reminder(request, reminder, txn, next_url):
     """Link the reminder to the transaction just saved from it, say so,
-    and go back to the Reminders list."""
+    and go back to the Reminders list, filtered as it was."""
     # Named before mark_entered(): it moves a recurring reminder's due
     # date on, and the message must say which date was paid (the same
     # order reminder_skip uses).
@@ -236,7 +237,7 @@ def _enter_reminder(request, reminder, txn):
     else:
         moved_to = regional.format_date(reminder.next_due_date)
         messages.success(request, f"Entered {label} and moved it to {moved_to}.")
-    return redirect("finance:reminder_list")
+    return redirect(next_url or "finance:reminder_list")
 
 
 def transaction_form_view(request, pk=None):
@@ -281,7 +282,7 @@ def transaction_form_view(request, pk=None):
 
             txn = form.save()
             if reminder:
-                return _enter_reminder(request, reminder, txn)
+                return _enter_reminder(request, reminder, txn, next_url)
 
             messages.success(request, "Transaction saved.")
             if not instance:

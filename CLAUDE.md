@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,575 tests on 21/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,598 tests on 24/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -178,6 +178,9 @@ check.bat                                                        # ruff check + 
     range keys are constants beside `resolve_range()` (`DEFAULT_RANGE_KEY`,
     `EARLIEST_RANGE_KEY`, `CUSTOM_RANGE_KEY`): never type `"custom"`
     anywhere else (a test checks).
+  - A memo is searched with `filters.memo_contains()` and a name through
+    `name_key__contains`, never `icontains`: SQL's LIKE ignores case for
+    A-Z only.
   - Ids read from a URL or a form go through `as_id()` / `as_ids()`
     (`ids.py`: plain ASCII digits that fit SQLite, else None), never
     `str.isdigit()` and never straight into a lookup: a bad id then answers
@@ -245,6 +248,9 @@ check.bat                                                        # ruff check + 
     (floats for Chart.js, the stat row's arrows) and returns the context
     keys its card in `reports/reports.html` reads. No two cards may add the
     same key (a test checks). A card does no report maths.
+  - Reminders: every link from the list carries `?next=` with its filter,
+    and the views go back there (`_list_url()`, `BackToListMixin`).
+    `safe_next()` accepts only a path that starts with "/".
   - Settings: the page saves preferences; `check_rates`, `create_backup`
     and `save_watched_expenses` are their own POST URLs.
   - `tips.py`: the help-card tips (`*_TIPS`).

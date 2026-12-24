@@ -4,7 +4,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Bill &amp; income reminders</h1>
-    <a href="{% url 'finance:reminder_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add reminder</a>
+    <a href="{% url 'finance:reminder_add' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add reminder</a>
 </div>
 
 <form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -45,13 +45,13 @@
                 <td class="text-end text-nowrap {% if r.reminder_type == 'income' %}amount-positive{% else %}amount-negative{% endif %}">{{ r.signed_amount|moneyc:r.account.currency }}</td>
                 <td class="text-end text-nowrap">
                     {% if r.frequency != "one_time" or s != "paid" and s != "skipped" %}
-                    <a href="{% url 'finance:transaction_add' %}?reminder={{ r.pk }}" class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
-                    <form method="post" action="{% url 'finance:reminder_skip' r.pk %}" class="d-inline">{% csrf_token %}
+                    <a href="{% url 'finance:transaction_add' %}?reminder={{ r.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary" title="Enter this transaction"><i class="bi bi-check-lg"></i> Enter</a>
+                    <form method="post" action="{% url 'finance:reminder_skip' r.pk %}?next={{ request.get_full_path|urlencode }}" class="d-inline">{% csrf_token %}
                         <button class="btn btn-sm btn-outline-secondary" title="{% if r.frequency == 'one_time' %}Mark as skipped{% else %}Move to the next due date without entering a transaction{% endif %}">Skip</button>
                     </form>
                     {% endif %}
-                    <a href="{% url 'finance:reminder_edit' r.pk %}" class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                    <a href="{% url 'finance:reminder_delete' r.pk %}" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
+                    <a href="{% url 'finance:reminder_edit' r.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a href="{% url 'finance:reminder_delete' r.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
                 </td>
             </tr>
             {% endwith %}

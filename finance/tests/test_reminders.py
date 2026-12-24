@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, quote, urlsplit
 
 from django.contrib.staticfiles import finders
 from django.urls import reverse
@@ -101,9 +102,9 @@ class ReminderSkipTests(LoggedInWithAccountTestCase):
             reverse("finance:reminder_list"), {"window": "all"}
         ).content.decode()
         action = reverse("finance:reminder_skip", args=[reminder.pk])
-        form = page.split(f'<form method="post" action="{action}"', 1)[1].split("</form>", 1)[0]
-        self.assertIn("csrfmiddlewaretoken", form)
-        self.assertEqual(page.count(f'"{action}"'), 1)  # no second, plain link to it
+        form = page.split(f'<form method="post" action="{action}?next=', 1)[1]
+        self.assertIn("csrfmiddlewaretoken", form.split("</form>", 1)[0])
+        self.assertEqual(page.count(f'"{action}'), 1)  # no second, plain link to it
 
 
 class EnterOpensAPrefilledFormTests(LoggedInWithAccountTestCase):
@@ -920,3 +921,93 @@ class InitialFromReminderTests(LoggedInWithAccountTestCase):
             transaction_number=900,
         )
         self.assertEqual(initial_from_reminder(self.make_reminder())["transaction_number"], 42)
+
+
+class ReminderFilterIsKeptTests(LoggedInWithAccountTestCase):
+    """R31: every action dropped back to This month."""
+
+    def setUp(self):
+        super().setUp()
+        self.reminder = Reminder.objects.create(
+            account=self.account,
+            category=Category.objects.create(name="Rent", category_type="expense"),
+            amount=Decimal("5.00"),
+            next_due_date=date(2026, 12, 30),
+        )
+        self.list_url = reverse("finance:reminder_list") + "?window=all&show_done=1"
+        self.back = "?next=" + quote(self.list_url, safe="")
+
+    def url(self, name, *args):
+        return reverse(f"finance:{name}", args=args) + self.back
+
+    def fields(self):
+        return {
+            "reminder_type": self.reminder.reminder_type,
+            "account": self.account.pk,
+            "category": self.reminder.category_id,
+            "amount": "6.00",
+            "next_due_date": "30/12/2026",
+            "frequency": self.reminder.frequency,
+            "interval": "1",
+        }
+
+    def assert_back_to_list(self, response):
+        self.assertRedirects(response, self.list_url)
+
+    def test_the_list_hands_its_address_to_every_action(self):
+        page = self.client.get(self.list_url).content.decode()
+        back = "next=" + quote(self.list_url)
+        for name in ("reminder_skip", "reminder_edit", "reminder_delete"):
+            with self.subTest(action=name):
+                self.assertIn(
+                    f"{reverse(f'finance:{name}', args=[self.reminder.pk])}?{back}", page
+                )
+        self.assertIn(f"{reverse('finance:reminder_add')}?{back}", page)
+        self.assertIn(f"?reminder={self.reminder.pk}&next={quote(self.list_url)}", page)
+
+    def test_skip(self):
+        self.assert_back_to_list(self.client.post(self.url("reminder_skip", self.reminder.pk)))
+
+    def test_delete_and_its_cancel(self):
+        url = self.url("reminder_delete", self.reminder.pk)
+        self.assertEqual(self.client.get(url).context["cancel_url"], self.list_url)
+        self.assert_back_to_list(self.client.post(url))
+
+    def test_add_and_its_cancel(self):
+        url = self.url("reminder_add")
+        self.assertEqual(self.client.get(url).context["cancel_url"], self.list_url)
+        self.assert_back_to_list(self.client.post(url, self.fields()))
+
+    def test_edit_and_its_cancel(self):
+        url = self.url("reminder_edit", self.reminder.pk)
+        self.assertEqual(self.client.get(url).context["cancel_url"], self.list_url)
+        self.assert_back_to_list(self.client.post(url, self.fields()))
+
+    def test_the_series_question_passes_it_on(self):
+        self.reminder.frequency = Reminder.Frequency.MONTHLY
+        self.reminder.save()
+        page = self.client.get(self.url("reminder_edit", self.reminder.pk)).content.decode()
+        links = re.findall(r'href="(\?[^"]*scope=[^"]*)"', page)
+        self.assertEqual(len(links), 2)
+        for link in links:
+            query = parse_qs(urlsplit(link.replace("&amp;", "&")).query)
+            self.assertEqual(query["next"], [self.list_url])
+
+    def test_enter(self):
+        response = self.client.post(
+            reverse("finance:transaction_add"),
+            {
+                "reminder": self.reminder.pk,
+                "next": self.list_url,
+                "account": self.account.pk,
+                "date": "30/12/2026",
+                "amount": "-5.00",
+                "category": self.reminder.category_id,
+            },
+        )
+        self.assert_back_to_list(response)
+
+    def test_another_site_is_never_followed(self):
+        url = reverse("finance:reminder_skip", args=[self.reminder.pk])
+        response = self.client.post(url + "?next=https://example.com/")
+        self.assertRedirects(response, reverse("finance:reminder_list"))

@@ -6,13 +6,15 @@ a downloaded file always matches the page it was made from. Nothing
 here builds a response or touches a template.
 """
 
+import re
+
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import Q
 
 from . import regional
 from .forms.filters import DateRangeFilterForm
 from .ids import as_id, as_ids
-from .models import Category, Transaction
+from .models import Category, Payee, Transaction, name_key
 from .reporting import (
     CUSTOM_RANGE_KEY,
     DEFAULT_LOOKBACK_PERIODS,
@@ -137,6 +139,14 @@ def _category_filter(selected_categories, include_uncategorized, with_subcategor
     return category_filter
 
 
+def memo_contains(text, field="memo"):
+    """The Q for memos holding `text` in either case, in every
+    alphabet. A memo has no `name_key` column, and `icontains` is SQL's
+    LIKE, which ignores case for A-Z only; Django runs `iregex` through
+    Python, which knows them all."""
+    return Q(**{f"{field}__iregex": re.escape(text)})
+
+
 def filtered_transactions(request):
     """Every filter the transaction list applies, shared with its
     CSV/XLSX export so what you export always matches what you're
@@ -157,6 +167,12 @@ def filtered_transactions(request):
     )
 
     range_key, start, end = _transaction_date_range(request)
+
+    # A payee's page links here for exactly its own transactions, which
+    # a search by name can't promise. An id nobody has is ignored.
+    payee = Payee.objects.filter(pk=as_id(request.GET.get("payee"))).first()
+    if payee is not None:
+        transactions = transactions.filter(payee=payee)
 
     if (account_pk := as_id(account_id)) is not None:
         transactions = transactions.filter(account_id=account_pk)
@@ -179,11 +195,12 @@ def filtered_transactions(request):
 
     if search:
         transactions = transactions.filter(
-            Q(payee__name__icontains=search) | Q(memo__icontains=search)
+            Q(payee__name_key__contains=name_key(search)) | memo_contains(search)
         )
 
     return transactions, {
         "account_id": account_id,
+        "payee": payee,
         "category_values": category_values,
         "selected_categories": selected_categories,
         "include_uncategorized": include_uncategorized,

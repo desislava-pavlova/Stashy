@@ -245,7 +245,7 @@ def _import_rows(fieldnames, rows, account, batch, date_format="auto"):
         raw_category = get(row, "category")
         raw_reconciled = get(row, "reconciled", "cleared", "status")
 
-        txn_date = regional.parse_date(raw_date, preferences)
+        txn_date = regional.parse_date(_date_text(raw_date), preferences)
         amount = parse_amount(raw_amount) if raw_amount else None
         if txn_date is None or amount is None or not is_plausible_date(txn_date):
             result.unreadable += 1
@@ -394,15 +394,33 @@ def _resolve_category(raw, amount):
 # nothing and is passed over while guessing only: it is still imported,
 # in the format the rest of the file settled. When no row in the file
 # settles it, the caller uses the profile's own format.
-_DATE_SNIFF_RE = re.compile(r"^(\d{1,4})[./-](\d{1,2})[./-](\d{1,4})$")
+_DATE_CELL_RE = re.compile(
+    r"^(\d{1,4})([./-])(\d{1,2})\2(\d{1,4})"
+    # What a bank may add after the date: a full stop, the Bulgarian
+    # "г." (year) and a time of day, with or without a time zone.
+    r"(?:\s*г\.?|\.)?"
+    r"(?:[ T]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:[AaPp][Mm]|Z|[+-]\d{2}:?\d{2})?)?$"
+)
+
+
+def _date_text(raw):
+    """A Date cell as the text `regional.parse_date()` reads: the date
+    alone, with the one separator every date format accepts. The
+    separator depends on what comes first, since only YYYY-MM-DD is
+    accepted by all of them. Anything else comes back as it is."""
+    match = _DATE_CELL_RE.match(raw)
+    if not match:
+        return raw
+    first, _separator, second, third = match.groups()
+    return ("-" if len(first) == 4 else "/").join((first, second, third))
 
 
 def _detect_date_format(raw_dates):
     for raw in raw_dates:
-        match = _DATE_SNIFF_RE.match((raw or "").strip())
+        match = _DATE_CELL_RE.match((raw or "").strip())
         if not match:
             continue
-        a, b, _c = match.groups()
+        a, _separator, b, _c = match.groups()
         if len(a) == 4:
             return "ymd"
         if int(a) > 12:

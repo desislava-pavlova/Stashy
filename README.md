@@ -172,7 +172,9 @@ every stash automatically).
   short pick list. Payee names are matched regardless of upper/lower case
   (in any alphabet, Cyrillic included), so typing or importing "lidl" reuses
   the "Lidl" you already have, and two payees can never differ only in case. The list can be filtered
-  by date, status, account, several categories at once and text, exported
+  by date, status, account, several categories at once and text (every
+  search box ignores upper/lower case in any alphabet; a payee's **View
+  all** on its own page shows exactly that payee, on every date), exported
   to CSV/Excel, and switched into **Edit mode**, where every row's fields
   can be changed in place and save themselves. While Edit mode is on, the
   filters, sort headers and page links are locked ("Finish editing to
@@ -204,7 +206,9 @@ every stash automatically).
   pre-filled transaction; **Skip** moves on without creating one; either way
   that date stays listed as Paid or Skipped. If you later delete the
   transaction that paid a date, that date stays on the list as overdue
-  rather than quietly disappearing. The list opens on this month.
+  rather than quietly disappearing. The list opens on this month, and
+  after you add, enter, skip, edit or delete a reminder you come back to
+  the filter you had.
 - **Reports** — Spending by category, Income by category, two vs.-average
   reports (current vs. earlier full periods of the same kind — e.g. this
   month vs. earlier months), Income & expense and its own vs.-average
@@ -272,7 +276,8 @@ the bank has it, not that you've checked it against a statement), so
 those rows still turn up in your next Reconcile.
 Stashy detects each file's date format from its own dates (day-first formats
 like `DD/MM/YYYY`, `DD.MM.YYYY`, `DD-MM-YYYY`, or ISO `YYYY-MM-DD`), and you can
-override it on the import page. Amounts are read exactly (never as floating
+override it on the import page. A time of day, a closing full stop or a
+"г." after the date is ignored; a two-digit year isn't read. Amounts are read exactly (never as floating
 point) in either style — `1 234.56`, `1,234.56`, `1.234,56`, `12,50`, or
 `(12.00)` for a negative. Duplicate rows (same account, date, amount, and
 payee) are automatically skipped on re-import. CSV files can be UTF-8 or

@@ -20,7 +20,7 @@ from .. import regional
 from ..forms.reminders import ReminderForm
 from ..models import Reminder
 from ..tips import REMINDER_TIPS
-from ._helpers import CancelLinkMixin
+from ._helpers import CancelLinkMixin, safe_next
 
 
 def _reminder_window_cutoff(window, today):
@@ -73,11 +73,32 @@ def reminder_list(request):
     return render(request, "finance/reminders/reminder_list.html", context)
 
 
-class ReminderCreateView(CancelLinkMixin, CreateView):
+def _list_url(request):
+    """The Reminders list the page was opened from, with the filter it
+    had (`?next=`), else the plain list."""
+    opened_from = safe_next(request, request.GET.get("next", ""))
+    return opened_from or reverse("finance:reminder_list")
+
+
+class BackToListMixin(CancelLinkMixin):
+    """Saving, deleting and Cancel return to the list as it was. The
+    page's form posts to its own address, so `?next=` comes along."""
+
+    success_url = reverse_lazy("finance:reminder_list")
+
+    def get_success_url(self):
+        return _list_url(self.request)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = self.get_success_url()
+        return context
+
+
+class ReminderCreateView(BackToListMixin, CreateView):
     model = Reminder
     form_class = ReminderForm
     template_name = "finance/reminders/reminder_form.html"
-    success_url = reverse_lazy("finance:reminder_list")
     extra_context = {"title": "Add reminder", "tips": REMINDER_TIPS}
 
 
@@ -87,7 +108,7 @@ def reminder_edit(request, pk):
     the edit applies to just this one or the whole series before showing
     the form."""
     reminder = get_object_or_404(Reminder, pk=pk)
-    cancel_url = reverse("finance:reminder_list")
+    cancel_url = _list_url(request)
     root = reminder.series if reminder.series_id else reminder
     has_connection = bool(reminder.series_id) or root.occurrences.exists()
     scope = request.POST.get("scope") or request.GET.get("scope")
@@ -102,7 +123,7 @@ def reminder_edit(request, pk):
             if has_connection and scope == "series":
                 saved.apply_to_series()
             messages.success(request, "Reminder updated.")
-            return redirect("finance:reminder_list")
+            return redirect(cancel_url)
     else:
         form = ReminderForm(instance=reminder)
 
@@ -116,10 +137,9 @@ def reminder_edit(request, pk):
     return render(request, "finance/reminders/reminder_form.html", context)
 
 
-class ReminderDeleteView(CancelLinkMixin, DeleteView):
+class ReminderDeleteView(BackToListMixin, DeleteView):
     model = Reminder
     template_name = "finance/reminders/reminder_confirm_delete.html"
-    success_url = reverse_lazy("finance:reminder_list")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -144,4 +164,4 @@ def reminder_skip(request, pk):
             request,
             f"Skipped {label}; moved it to {regional.format_date(reminder.next_due_date)}.",
         )
-    return redirect("finance:reminder_list")
+    return redirect(_list_url(request))

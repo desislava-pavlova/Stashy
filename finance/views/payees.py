@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, UpdateView
 
+from ..filters import memo_contains
 from ..forms.payees import PayeeForm
 from ..ids import as_id
 from ..models import Category, Payee, categories_alphabetical, name_key, payee_summaries
@@ -33,13 +34,13 @@ def payee_list(request):
 
     payees = Payee.objects.all()
     if search:
-        payees = payees.filter(name__icontains=search)
+        payees = payees.filter(name_key__contains=name_key(search))
     if category_id == "none":
         payees = payees.filter(transactions__category__isnull=True).distinct()
     elif (category_pk := as_id(category_id)) is not None:
         payees = payees.filter(transactions__category_id=category_pk).distinct()
     if memo_filter:
-        payees = payees.filter(transactions__memo__icontains=memo_filter).distinct()
+        payees = payees.filter(memo_contains(memo_filter, "transactions__memo")).distinct()
     rows = payee_summaries(payees)
 
     sort = request.GET.get("sort", "name")

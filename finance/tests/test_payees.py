@@ -1,6 +1,7 @@
 """Payees: one payee per name whatever the case, what was used with each
 category before, and the payee list and detail pages."""
 
+import re
 from datetime import date
 from decimal import Decimal
 
@@ -19,6 +20,7 @@ from .base import (
     LoggedInTestCase,
     LoggedInWithAccountTestCase,
     StashTestCase,
+    csv_rows,
     csv_upload,
     post_import,
 )
@@ -747,3 +749,95 @@ class RememberedMemoTests(StashTestCase):
             memo="",
         )
         self.assertEqual(self.payee.remembered_memo(self.food.pk), "")
+
+
+class PayeeSearchInEveryAlphabetTests(LoggedInWithAccountTestCase):
+    """R36: SQL's LIKE ignores case for A-Z only."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        Transaction.objects.create(
+            account=cls.account,
+            date=date(2026, 1, 5),
+            amount=Decimal("-1.00"),
+            payee=Payee.objects.create(name="Лидл"),
+            memo="Седмично пазаруване",
+        )
+
+    def names(self, **query):
+        response = self.client.get(reverse("finance:payee_list"), query)
+        return [row["payee"].name for row in response.context["rows"]]
+
+    def test_a_name_is_found_in_either_case(self):
+        for text in ("лидл", "ЛИДЛ", "идл"):
+            with self.subTest(text=text):
+                self.assertEqual(self.names(q=text), ["Лидл"])
+        self.assertEqual(self.names(q="ашан"), [])
+
+    def test_a_memo_is_found_in_either_case(self):
+        for text in ("седмично", "ПАЗАРУВАНЕ"):
+            with self.subTest(text=text):
+                self.assertEqual(self.names(memo=text), ["Лидл"])
+        self.assertEqual(self.names(memo="месечно"), [])
+
+
+class PayeeViewAllTests(LoggedInWithAccountTestCase):
+    """R14: the links searched by name within this year."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.food = Category.objects.create(name="Food", category_type="expense")
+        cls.payee = Payee.objects.create(name="Lidl")
+        other = Payee.objects.create(name="Lidl Express")
+        rows = [
+            (cls.payee, date(2020, 1, 5), cls.food, ""),
+            (cls.payee, date(2026, 1, 5), cls.food, ""),
+            (cls.payee, date(2026, 1, 6), None, ""),
+            (other, date(2026, 1, 5), cls.food, ""),
+            (None, date(2026, 1, 5), cls.food, "bought at Lidl"),
+        ]
+        for payee, day, category, memo in rows:
+            Transaction.objects.create(
+                account=cls.account,
+                date=day,
+                amount=Decimal("-1.00"),
+                payee=payee,
+                category=category,
+                memo=memo,
+            )
+
+    def links(self):
+        """The page's links to Transactions, in page order."""
+        page = self.client.get(reverse("finance:payee_detail", args=[self.payee.pk]))
+        address = reverse("finance:transaction_list")
+        found = re.findall(rf'href="({address}\?[^"]*)"', page.content.decode())
+        return [link.replace("&amp;", "&") for link in found]
+
+    def listed(self, link):
+        return self.client.get(link).context["transaction_count"]
+
+    def test_the_links_list_every_date_of_this_payee_only(self):
+        counts = {link: self.listed(link) for link in self.links()}
+        self.assertEqual(sorted(counts.values()), [1, 2, 3])
+
+    def test_the_list_shows_the_payee_and_keeps_it(self):
+        response = self.client.get(self.links()[0])
+        self.assertContains(response, "Payee: Lidl")
+        self.assertContains(response, f'name="payee" value="{self.payee.pk}"')
+        self.assertContains(response, "Show all payees")
+
+    def test_the_export_holds_the_same_rows(self):
+        query = {"payee": self.payee.pk, "range": ""}
+        rows = csv_rows(self.client.get(reverse("finance:export_transactions"), query))
+        self.assertEqual(len(rows), 4)  # the header and this payee's three
+
+    def test_an_id_nobody_has_is_ignored(self):
+        for value in ("999999", "x", ""):
+            with self.subTest(value=value):
+                response = self.client.get(
+                    reverse("finance:transaction_list"), {"payee": value, "range": ""}
+                )
+                self.assertEqual(response.context["transaction_count"], 5)
+                self.assertNotContains(response, "Show all payees")

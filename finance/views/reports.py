@@ -374,6 +374,7 @@ def _page_keys(inputs):
         "main_currency": inputs.main_currency,
         "missing_currencies": missing_currencies,
         "uncategorized_count": uncategorized,
+        "account": inputs.account,
         "average_periods": filters["average_periods"],
         "has_average": filters["has_average"],
     }

@@ -15,6 +15,7 @@
 
 <form method="get" class="card p-3 mb-3" id="transaction-filters">
     {% if with_subcategories %}<input type="hidden" name="with_subcategories" value="1">{% endif %}
+    {% if payee_filter %}<input type="hidden" name="payee" value="{{ payee_filter.pk }}">{% endif %}
     <p class="small text-body-secondary mb-2" id="edit-mode-filter-hint" hidden><i class="bi bi-lock me-1" aria-hidden="true"></i>Finish editing to change filters.</p>
     {# Edit mode disables everything in here at once (transaction-quick-edit.js). #}
     <fieldset id="transaction-filter-fields">
@@ -60,6 +61,12 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-2 small">
         <span class="filter-chip"><i class="bi bi-diagram-3"></i>{{ selected_category_obj.name }} + subcategories</span>
         <a href="{% url 'finance:transaction_list' %}">Clear all filters</a>
+    </div>
+    {% endif %}
+    {% if payee_filter %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 small">
+        <span class="filter-chip"><i class="bi bi-person" aria-hidden="true"></i>Payee: {{ payee_filter.name }}</span>
+        <a href="{% querystring payee=None page=None %}">Show all payees</a>
     </div>
     {% endif %}
 </form>

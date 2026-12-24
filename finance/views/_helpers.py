@@ -109,9 +109,11 @@ def paged(request, transactions, split):
 
 
 def safe_next(request, url):
-    """`url` if it stays on this site, else "" - never redirect
-    off-site (see `same_site.stays_on_this_site()`)."""
-    return url if stays_on_this_site(request, url) else ""
+    """`url` if it is a path on this site, else "" - never redirect
+    off-site (see `same_site.stays_on_this_site()`). It must start with
+    "/": `redirect()` takes a bare word for the name of a view, and
+    fails on one that isn't."""
+    return url if url.startswith("/") and stays_on_this_site(request, url) else ""
 
 
 class CancelLinkMixin:

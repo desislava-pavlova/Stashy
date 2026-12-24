@@ -1682,6 +1682,8 @@ class SafeNextTests(SimpleTestCase):
             "http://evil.com/",
             "https://evil.com",
             "javascript:alert(1)",
+            "abc",
+            "",
         ):
             with self.subTest(url=url):
                 self.assertEqual(safe_next(request, url), "")
@@ -1763,3 +1765,28 @@ class InitialForNewTransactionTests(StashTestCase):
         self.assertEqual(
             initial_for_new_transaction({"date": "2027-01-05"})["transaction_number"], 1
         )
+
+
+class SearchInEveryAlphabetTests(LoggedInWithAccountTestCase):
+    """R36: SQL's LIKE ignores case for A-Z only."""
+
+    def count(self, text):
+        query = {"q": text, "range": ""}
+        response = self.client.get(reverse("finance:transaction_list"), query)
+        return response.context["transaction_count"]
+
+    def test_a_payee_or_a_memo_is_found_in_either_case(self):
+        Transaction.objects.create(
+            account=self.account,
+            date=date(2026, 1, 5),
+            amount=Decimal("-1.00"),
+            payee=Payee.objects.create(name="Лидл"),
+            memo="Седмично (пазаруване)",
+        )
+        for text in ("лидл", "седмично", "(ПАЗАРУВАНЕ)"):
+            with self.subTest(text=text):
+                self.assertEqual(self.count(text), 1)
+        # Typed text is plain text, never a pattern.
+        for text in (".*", "[", "месечно"):
+            with self.subTest(text=text):
+                self.assertEqual(self.count(text), 0)

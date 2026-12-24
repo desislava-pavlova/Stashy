@@ -388,6 +388,20 @@ class UncategorizedNoticeTests(LoggedInWithAccountTestCase):
         first = timezone.localdate().replace(day=1)
         self.assertContains(response, f"category=none&start={first.isoformat()}&end=")
 
+    def test_view_them_keeps_the_chosen_account(self):
+        """R37: the link listed every account's uncategorized ones."""
+        for account in (self.account, Account.objects.create(name="Wallet")):
+            Transaction.objects.create(
+                account=account, date=timezone.localdate(), amount=Decimal("-10.00")
+            )
+        response = self.client.get(
+            reverse("finance:reports"), {"range": "this_month", "account": self.account.pk}
+        )
+        link = re.search(r'href="([^"]*category=none[^"]*)"', response.content.decode())
+        listed = self.client.get(link.group(1).replace("&amp;", "&"))
+        self.assertEqual(response.context["uncategorized_count"], 1)
+        self.assertEqual(listed.context["transaction_count"], 1)
+
     def test_no_notice_when_none_exist(self):
         response = self.client.get(reverse("finance:reports"), {"range": "this_month"})
         self.assertNotContains(response, "uncategorized transaction")
