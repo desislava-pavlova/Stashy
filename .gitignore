@@ -53,3 +53,6 @@ CLAUDE.local.md
 
 # Source artwork for the mascot and the icon; the app uses the copies under finance/static/.
 /images/
+
+# The trial .exe build (plan 06): programs and test data, never code to share.
+/exe_trial/

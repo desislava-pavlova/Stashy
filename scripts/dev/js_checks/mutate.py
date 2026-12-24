@@ -46,6 +46,12 @@ MUTATIONS = [
         "the average dots are drawn on top",
     ),
     (
+        "reports.js",
+        "        if (incomeExpense.net) {\n",
+        "        if (false) {\n",
+        "the income and expense chart draws the net line",
+    ),
+    (
         "transaction-quick-edit.js",
         "                payeeNamesLoaded = false;   "
         "// ask again the next time Edit mode is switched on\n",

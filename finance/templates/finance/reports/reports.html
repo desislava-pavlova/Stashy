@@ -77,7 +77,7 @@
 <div class="row g-3 mb-3 report-row">
     <div class="col-md-6 report-col">
         <div class="card p-3 h-100 report-card">
-            {% include "finance/reports/report_card_header.html" with title="Spending by Category" export_report="spending" show_hide_all=True %}
+            {% include "finance/reports/report_card_header.html" with title="Spending by Category" export_report="spending" overflow=spending_table.overflow show_hide_all=True %}
             {% if spending_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ spending_table.overflow }}</div>
             {% elif not spending_table.groups %}
@@ -110,7 +110,7 @@
 <div class="row g-3 mb-3 report-row">
     <div class="col-md-6 report-col">
         <div class="card p-3 h-100 report-card">
-            {% include "finance/reports/report_card_header.html" with title="Income by Category" export_report="income" show_hide_all=True %}
+            {% include "finance/reports/report_card_header.html" with title="Income by Category" export_report="income" overflow=income_table.overflow show_hide_all=True %}
             {% if income_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ income_table.overflow }}</div>
             {% elif not income_table.groups %}
@@ -143,7 +143,7 @@
 <div class="row g-3 mb-3 report-row">
     <div class="col-md-6 report-col">
         <div class="card p-3 h-100 report-card">
-            {% include "finance/reports/report_card_header.html" with title="Income/Expense by Category" export_report="income-expense" show_hide_all=True %}
+            {% include "finance/reports/report_card_header.html" with title="Income/Expense by Category" export_report="income-expense" overflow=income_expense_table.overflow show_hide_all=True %}
             {% if income_expense_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ income_expense_table.overflow }}</div>
             {% elif not income_expense_table.groups %}
@@ -206,7 +206,7 @@
 <div class="row g-3 mb-3 report-row">
     <div class="col-md-6 report-col">
         <div class="card p-3 h-100 report-card">
-            {% include "finance/reports/report_card_header.html" with title="Net Worth" export_report="net-worth" show_hide_all=True %}
+            {% include "finance/reports/report_card_header.html" with title="Net Worth" export_report="net-worth" overflow=net_worth_table.overflow show_hide_all=True %}
             {% if net_worth_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ net_worth_table.overflow }}</div>
             {% else %}
@@ -253,7 +253,7 @@
     </div>
     <div class="col-md-6 report-col">
         <div class="card p-3 h-100 report-card">
-            {% include "finance/reports/report_card_header.html" with title=watched_expenses_title export_report="watched-expenses" show_hide_all=True %}
+            {% include "finance/reports/report_card_header.html" with title=watched_expenses_title export_report="watched-expenses" overflow=watched_table.overflow show_hide_all=True %}
             {% if not watched_has_categories %}
             <div class="empty-state py-4">
                 <h3 class="h6">No categories chosen</h3>

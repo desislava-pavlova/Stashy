@@ -8,7 +8,7 @@
             <button type="button" class="btn btn-outline-secondary btn-sm report-showhide-btn">Show all</button>
         </div>
         {% endif %}
-        {% if export_report %}
+        {% if export_report and not overflow %}
         {% url "finance:export_report" export_report as export_url %}
         <div class="report-export" hidden>{% include "finance/includes/export_dropdown.html" with export_url=export_url extra_query=request.GET.urlencode small=True %}</div>
         {% endif %}

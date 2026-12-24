@@ -116,6 +116,11 @@
         });
     }
 
+    function savingsRateLine(items) {
+        var rate = incomeExpense.savings_rate[items[0].dataIndex];
+        return 'Savings rate: ' + (rate === null ? '—' : stashyNumber(rate, 1) + '%');
+    }
+
     function buildIncomeExpenseChart(canvas) {
         var c = colors();
         var datasets = income.map(function (r) {
@@ -123,10 +128,20 @@
         }).concat(spending.map(function (r) {
             return stackDataset(r.name, 'expense', incomeExpense.expense.map(function (p) { return valueIn(p, r.name); }), c.expense, c);
         }));
+        var plugins = noLegend;
+        // Sent only for two or more periods: the net as a line on the bars' own scale, and
+        // each period's savings rate under the tooltip.
+        if (incomeExpense.net) {
+            datasets.push({
+                type: 'line', label: 'Net', stack: 'net', data: incomeExpense.net,
+                order: -1, borderColor: c.net, backgroundColor: c.net, borderWidth: 2.5, pointRadius: 4,
+            });
+            plugins = { legend: noLegend.legend, tooltip: { callbacks: { footer: savingsRateLine } } };
+        }
         return new Chart(canvas, {
             type: 'bar',
             data: { labels: incomeExpense.periods, datasets: datasets },
-            options: { scales: stackedScales, plugins: noLegend },
+            options: { scales: stackedScales, plugins: plugins },
         });
     }
 

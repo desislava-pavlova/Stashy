@@ -54,6 +54,10 @@ way `Stashy.bat` does it today (back up, then migrate).
 
 ## Things to watch
 
+- **Documents and OneDrive.** On many computers OneDrive syncs Documents.
+  Syncing a database while Stashy writes it can damage it, and it copies
+  money records to the cloud. The program should ask Windows where
+  Documents really is, and warn or choose elsewhere when it is synced.
 - **Antivirus and Windows SmartScreen.** Unsigned PyInstaller programs often
   trigger a "Windows protected your PC" warning, and sometimes an antivirus
   false alarm. Code-signing certificates cost money, so they're out (a hard
@@ -70,6 +74,31 @@ way `Stashy.bat` does it today (back up, then migrate).
 - **Tests.** The suite keeps running from source as today. The program
   itself gets a short smoke test after each build: it starts, the picker
   loads, and a test stash opens.
+
+## Decided 24/12/2026 (you)
+
+- The point is that nobody has to install Python.
+- A folder holding the program, not one single file (Q2: b), shared as a
+  zip (Q3: a plain zip).
+- A friendly window instead of the console, if it can be done (Q4). Which
+  kind of window is still open.
+
+- The window: a small control window with Open and Quit, Stashy staying
+  in the browser. A window of Stashy's own could come later.
+- Data: you suggested a folder in Documents, as other programs do. Not
+  built yet; see the OneDrive point under "Things to watch".
+
+## Trial build, 24/12/2026
+
+A throwaway build in `exe_trial/` (gitignored), with its own made-up test
+stash. It packs and starts: the folder is 76 MB, the pages and both
+transaction exports answered, the window opened and closing it stopped the
+program. Not tried: a computer without Python, SmartScreen, antivirus, an
+update over existing data, and how it looks.
+
+For the real build: PyInstaller would be a developer requirement; the
+launcher must share `scripts/bootstrap.py`'s steps, not repeat them as
+the trial does; the port and the data folder need a proper place.
 
 ## Open questions (answer when the plan starts, not before)
 

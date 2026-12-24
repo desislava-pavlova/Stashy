@@ -7576,3 +7576,55 @@ text, and the highlight on Import and Settings.
 **Files touched:** `finance/templates/finance/includes/sidebar_contents.html`,
 `finance/static/finance/css/stashy.css`, `finance/static/finance/js/stashy.js`,
 `finance/tests/test_pages.py`, `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: A trial .exe (plan 06)
+
+**What changed.** Nothing in the app. A throwaway program was built with
+PyInstaller, to see whether Stashy can run without Python installed. It can.
+The build and its test data sit in `exe_trial/`, which git ignores.
+
+**Why it is like this**
+
+- A trial before the real thing: the unknown was whether Django packs at all,
+  and that is cheaper to learn than to guess.
+- A folder, not one file: a single file unpacks itself on every start.
+- The data folder is outside the program folder, so replacing the program
+  keeps the data.
+- A windowed program has no console, so anything printed needs a file to go
+  to, or the first message would crash it.
+
+**A teaching note.** A packaged program carries its own Python. The code that
+finds files by their place beside the source has to be told where they are.
+
+**What to check:** run `exe_trial/Stashy/Stashy.exe` (PIN 1234).
+
+**Files touched:** `.gitignore`, plan 06, this log.
+
+## 24/12/2026: A net line, and no empty-looking report files (plan 04: R8, R38)
+
+**What changed.** The Income & expense chart, subtotaled into two or more
+periods, has a blue Net line, and its tooltip gives the savings rate. A report
+with too many columns has no Export button, and its export address gives a
+file with one row: the page's notice.
+
+**Why the code is like this**
+
+- The server sends the net and the rates it already worked out for the table,
+  so the chart does no report maths and can't disagree with the rows under it.
+- The line has its own stack name. On a stacked chart it would otherwise be a
+  candidate for adding onto a column.
+- The export check is in the one view every report export goes through, not in
+  each layout.
+- Hiding the button is not enough by itself: the address can still be typed.
+
+**A teaching note.** An empty file and "nothing happened" look the same. A file
+that can't hold the answer should say why.
+
+**What to check:** Reports, Subtotal by month: the Income & expense chart and
+its tooltip. Subtotal by week over a year: no Export on the cards with the
+notice.
+
+**Files touched:** `finance/views/reports.py`, `finance/views/exports.py`,
+`finance/templates/finance/reports/reports.html` and `report_card_header.html`,
+`finance/static/finance/js/reports.js`, `scripts/dev/js_checks/`, tests,
+`README.md`, `CLAUDE.md`, plan 04.

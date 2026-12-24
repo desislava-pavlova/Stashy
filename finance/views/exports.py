@@ -390,5 +390,10 @@ def export_report(request, report):
     table = export.build(report_inputs(request))
     if table is None:
         return HttpResponse(export.empty_message, status=404)
-    headers, rows = export.layout(table, export.amount_label, export.total_label)
+    if table.get("overflow"):
+        # One row saying why, so the file can't pass for a range with
+        # nothing in it.
+        headers, rows = ["Note"], [[table["overflow"]]]
+    else:
+        headers, rows = export.layout(table, export.amount_label, export.total_label)
     return _export_response(_requested_format(request), _filename(export.filename), headers, rows)

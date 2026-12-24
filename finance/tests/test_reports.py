@@ -1524,3 +1524,36 @@ class IncomeExpenseSummaryRowsTests(LoggedInWithAccountTestCase):
         self.assertEqual([row[0] for row in rows[-4:]], [*labels[:3], "Savings rate (%)"])
         self.assertEqual(rows[-3][1:], ["300.00", "40.00", "340.00"])
         self.assertEqual(rows[-1][1:], ["70.00", "", "66.00"])
+
+
+class IncomeExpenseNetLineTests(LoggedInWithAccountTestCase):
+    """R8: the chart's net line and savings rates, per period."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        salary = Category.objects.create(name="Salary", category_type=Category.CategoryType.INCOME)
+        food = Category.objects.create(name="Food", category_type=Category.CategoryType.EXPENSE)
+        for day, category, amount in (
+            (date(2026, 1, 10), salary, "100.00"),
+            (date(2026, 1, 11), food, "-40.00"),
+            (date(2026, 2, 11), food, "-25.00"),
+        ):
+            Transaction.objects.create(
+                account=cls.account, date=day, category=category, amount=Decimal(amount)
+            )
+
+    def chart(self, **query):
+        query = {"range": "custom", "start": "01/01/2026", "end": "28/02/2026", **query}
+        return self.client.get(reverse("finance:reports"), query).context["income_expense_chart"]
+
+    def test_a_subtotaled_report_sends_each_period_s_net_and_rate(self):
+        chart = self.chart(subtotal="month")
+
+        self.assertEqual(chart["net"], [60.0, -25.0])
+        self.assertEqual(chart["savings_rate"], [60.0, None])
+
+    def test_one_period_or_none_sends_no_line(self):
+        for query in ({}, {"subtotal": "quarter"}):
+            with self.subTest(query=query):
+                self.assertNotIn("net", self.chart(**query))

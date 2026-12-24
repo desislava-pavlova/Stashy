@@ -139,6 +139,31 @@ test('the average dots are drawn on top of the bars', () => {
     assert.ok(sandbox.averageMarkers([1], { line: '#000', surface: '#fff' }).order < 0);
 });
 
+function incomeExpenseChart(incomeExpense) {
+    const source = read(NEW, 'reports.js');
+    const sandbox = {
+        incomeExpense, income: [], spending: [], stackedScales: {}, noLegend: { legend: {} },
+        colors: () => ({ net: 'blue' }), stashyNumber: (value, decimals) => value.toFixed(decimals),
+        Chart: function (canvas, config) { this.config = config; },
+    };
+    vm.runInNewContext(extract(source, 'savingsRateLine') + extract(source, 'buildIncomeExpenseChart'), sandbox);
+    return sandbox.buildIncomeExpenseChart({}).config;
+}
+
+test('the income and expense chart draws the net line and gives each period\'s savings rate', () => {
+    const config = incomeExpenseChart({ periods: ['Jan', 'Feb'], net: [60, -10], savings_rate: [60, null] });
+    const line = config.data.datasets[0];
+    assert.deepStrictEqual([line.type, line.borderColor, line.data.join()], ['line', 'blue', '60,-10']);
+    const footer = config.options.plugins.tooltip.callbacks.footer;
+    assert.strictEqual(footer([{ dataIndex: 0 }]), 'Savings rate: 60.0%');
+    assert.strictEqual(footer([{ dataIndex: 1 }]), 'Savings rate: —');
+});
+
+test('the income and expense chart has no net line without two periods', () => {
+    const config = incomeExpenseChart({ periods: ['Total'] });
+    assert.strictEqual(config.data.datasets.length, 0);
+});
+
 // ---------------------------------------------------------------- stashy.js
 function stashyPage() {
     const page = makePage();

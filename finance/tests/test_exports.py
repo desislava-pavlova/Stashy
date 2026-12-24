@@ -6,7 +6,7 @@ import io
 import re
 from datetime import date, datetime, timedelta
 from decimal import Decimal
-from unittest import expectedFailure, mock
+from unittest import mock
 
 from django.test import SimpleTestCase
 from django.urls import reverse
@@ -1095,8 +1095,9 @@ class EmptyRangeReportExportTests(LoggedInWithAccountTestCase):
 
 
 class OverflowingSubtotalReportExportTests(LoggedInWithAccountTestCase):
-    """The page answers a Subtotal with more than 36 columns by a notice
-    on each card; what its export should say is not decided."""
+    """R38: the page answers a Subtotal with more than 36 columns by a
+    notice on each card. The card offers no Export; an address typed
+    by hand gives a file holding the notice."""
 
     TWO_MONTHS = {"range": "custom", "start": "01/01/2026", "end": "28/02/2026"}
     WEEKS_OF_2026 = {  # 53 columns
@@ -1138,12 +1139,24 @@ class OverflowingSubtotalReportExportTests(LoggedInWithAccountTestCase):
         """The control for the test below: the rows are in the range."""
         self.assertEqual(self.files_that_look_empty(**self.TWO_MONTHS, subtotal="month"), [])
 
-    @expectedFailure
-    def test_too_many_subtotal_columns_do_not_export_as_an_empty_report(self):
-        # Bug (plan 04, R38): the page says "Too many weeks to show
-        # here" on each card, but the export of the same range is only
-        # its header row, as if nothing was spent, earned or watched,
-        # and the Export button shows on a card that has this notice.
-        # Whatever the fix is (an error, a note in the file, coarser
-        # columns), the file must not look empty.
-        self.assertEqual(self.files_that_look_empty(**self.WEEKS_OF_2026), [])
+    def test_too_many_subtotal_columns_export_the_notice(self):
+        notice = "Too many weeks to show here. Try subtotaling by month instead."
+        for slug in (*self.CATEGORY_REPORTS, "net-worth"):
+            with self.subTest(report=slug):
+                response = self.client.get(
+                    reverse("finance:export_report", args=[slug]),
+                    {"format": "csv", **self.WEEKS_OF_2026},
+                )
+                self.assertEqual(csv_rows(response), [["Note"], [notice]])
+
+    def test_a_card_with_the_notice_has_no_export(self):
+        def offered(query):
+            page = self.client.get(reverse("finance:reports"), query)
+            return [
+                slug
+                for slug in (*self.CATEGORY_REPORTS, "net-worth", "spending-vs-average")
+                if reverse("finance:export_report", args=[slug]) in page.content.decode()
+            ]
+
+        self.assertEqual(offered(self.WEEKS_OF_2026), ["spending-vs-average"])
+        self.assertEqual(len(offered(self.TWO_MONTHS)), 6)

@@ -266,6 +266,19 @@ def _income_vs_average_card(inputs):
     }
 
 
+def _net_line(table):
+    """The net and the savings rate of each period, for the Income &
+    expense chart's line and tooltip. Nothing without two periods: a
+    single point makes no line."""
+    if len(table["periods"]) < 2 or "summary" not in table:
+        return {}
+    rates = table["summary"]["rate"]["values"]
+    return {
+        "net": [float(value) for value in table["totals"]["values"]],
+        "savings_rate": [None if rate is None else float(rate) for rate in rates],
+    }
+
+
 def _income_expense_card(inputs):
     # One combined signed table; the chart is a stacked column per
     # Subtotal period, split by category.
@@ -281,6 +294,7 @@ def _income_expense_card(inputs):
             "periods": table["periods"] or ["Total"],
             "income": income_series,
             "expense": expense_series,
+            **_net_line(table),
         },
         "income_total": totals["income"],
         "expense_total": totals["spending"],
