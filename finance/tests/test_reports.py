@@ -1442,3 +1442,11 @@ class CustomRangeKeyInTheBrowserTests(LoggedInWithAccountTestCase):
             (date(2026, 1, 1), date(2026, 1, 31)),
         )
         self.assertEqual(len(listing.context["transactions"]), 1)
+
+
+class ReportAccountFilterLabelTests(LoggedInWithAccountTestCase):
+    """R42: the empty choice read "- Select an option -"."""
+
+    def test_the_empty_choice_says_all_accounts(self):
+        page = self.client.get(reverse("finance:reports"))
+        self.assertContains(page, '<option value="" selected>All accounts</option>', html=True)

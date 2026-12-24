@@ -7386,3 +7386,20 @@ No model, migration or stored value changed, so no stash needed a backup.
 - Reports → pick an account → **View them** (when the notice shows): the count matches.
 
 **Files touched:** `stashy/settings/base.py`; `finance/filters.py`, `services/importing.py`, `views/_helpers.py`, `views/categories.py`, `views/imports.py`, `views/payees.py`, `views/reminders.py`, `views/reports.py`, `views/transactions.py`; templates `payees/payee_detail.html`, `reminders/reminder_edit_scope.html`, `reminders/reminder_list.html`, `transactions/transaction_list.html`; tests; `README.md`, `CLAUDE.md`, plans 04, 05 and README, this log.
+
+## 24/12/2026 — Plan 04: four small fixes (R13, R40, R41, R42)
+
+**What changed:** on a category's usage page the **Move selected to** bar is above the list (R13). **Save and add another** looks like the other second buttons, not Bootstrap blue (R40). The category dropdown has one arrow, and a long label ends in "…" instead of running into it (R41, and point 1 of R26). Reports' Account filter says "All accounts" (R42). 1,601 tests (3 more), ruff clean; no model or stored value touched.
+
+**Why the code looks like this:**
+- **R40, use a style that exists.** `stashy.css` already dresses `btn-outline-secondary` in Stashy's colours, so the button takes that class. A new rule for the blue class would be a second look to keep in step.
+- **R41, two classes drew two arrows.** The button borrows `form-select` to look like a dropdown box and needs `dropdown-toggle` to open, and each draws an arrow. The CSS hides the second one rather than dropping the class Bootstrap's script looks for.
+- **R42, one argument.** A `ModelChoiceField` without `empty_label` shows Django's dashes. Only the words changed; the report's default stays all accounts.
+- **R13, the bar moved, the form didn't.** It is still inside the same `<form>` as the ticked rows, which is what makes them one submission.
+- **No reviewers.** Each is a change of a few lines, and the tests look at the rendered pages. R41 has no test: how an arrow looks is something only a browser shows.
+
+**Teaching note: what a test can't see.** A test reads the HTML and can tell you which class a button has and what comes first on a page. It can't tell you the result looks right. That part is for your eyes or `/visual-check`.
+
+**What to check:** restart `Stashy.bat`, then: Add transaction → **Save and add another** (not blue, in light and dark); Transactions and Settings → the category dropdown (one arrow); Reports → the Account filter; Categories → click a usage count → the Move bar is on top.
+
+**Files touched:** `finance/static/finance/css/stashy.css`, `finance/forms/filters.py`, templates `categories/category_usage.html` and `transactions/transaction_form.html`, three test modules, `CLAUDE.md`, plans 04 and README, this log.

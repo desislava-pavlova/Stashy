@@ -907,3 +907,19 @@ class CategorySearchInEveryAlphabetTests(LoggedInTestCase):
         food.create_subcategory("Плодове")
         self.assertEqual(self.found("плодове"), {"Плодове"})
         self.assertEqual(self.found("Храна".upper()), {"Храна", "Плодове"})
+
+
+class MoveBarPlaceTests(LoggedInWithAccountTestCase):
+    """R13: the bar was under the list."""
+
+    def test_the_move_bar_comes_before_the_transactions(self):
+        food = Category.objects.create(name="Food", category_type=Type.EXPENSE)
+        Category.objects.create(name="Home", category_type=Type.EXPENSE)
+        Transaction.objects.create(
+            account=self.account, date=date(2026, 1, 5), category=food, amount=Decimal("-1.00")
+        )
+        url = reverse("finance:category_usage", args=[food.pk])
+        page = self.client.get(url).content.decode()
+        self.assertEqual(page.count('name="move_to"'), 1)
+        self.assertLess(page.index('name="move_to"'), page.index("<table"))
+        self.assertLess(page.index("<form method"), page.index('name="move_to"'))

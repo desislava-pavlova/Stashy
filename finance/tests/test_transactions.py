@@ -1790,3 +1790,11 @@ class SearchInEveryAlphabetTests(LoggedInWithAccountTestCase):
         for text in (".*", "[", "месечно"):
             with self.subTest(text=text):
                 self.assertEqual(self.count(text), 0)
+
+
+class SaveAndAddButtonTests(LoggedInWithAccountTestCase):
+    """R40: it was Bootstrap's own blue."""
+
+    def test_the_button_is_styled_like_the_other_second_buttons(self):
+        page = self.client.get(reverse("finance:transaction_add"))
+        self.assertContains(page, 'class="btn btn-outline-secondary">Save and add another')

@@ -256,7 +256,14 @@ h1, h2, h3, h4, h5, h6,
    (form-select gives it the same border/height/chevron) that opens a checkbox list instead of
    a native <select multiple> - looks like a single-select until you open it. */
 .category-filter { width: 100%; }
-.category-filter .dropdown-toggle { width: 100%; }
+.category-filter .dropdown-toggle {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+/* form-select already draws the arrow; Bootstrap's dropdown caret would be a second one. */
+.category-filter .dropdown-toggle::after { display: none; }
 .category-filter-menu {
     max-height: 320px;
     overflow-y: auto;

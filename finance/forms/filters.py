@@ -67,7 +67,9 @@ class DateRangeFilterForm(BootstrapFormMixin, forms.Form):
         choices=INTERVAL_CHOICES, required=False, initial="3", label="Average interval"
     )
     subtotal = forms.ChoiceField(choices=SUBTOTAL_CHOICES, required=False, label="Subtotal by")
-    account = forms.ModelChoiceField(queryset=Account.objects.all(), required=False)
+    account = forms.ModelChoiceField(
+        queryset=Account.objects.all(), required=False, empty_label="All accounts"
+    )
 
     def clean(self):
         cleaned = super().clean()
