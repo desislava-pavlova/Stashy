@@ -498,17 +498,15 @@ def uncategorized_count(start, end, account=None):
     )
 
 
-def currencies_without_a_rate(rates):
+def currencies_without_a_rate(rates, account=None):
     """The currencies of accounts that have no known rate into the
     currency of `rates`, sorted. A page warns about them once, not on
-    every report that happens to touch one."""
-    return sorted(
-        {
-            a.currency
-            for a in Account.objects.exclude(currency=rates.target)
-            if rates.known(a.currency) is None
-        }
-    )
+    every report that happens to touch one. With an `account`, only its
+    currency counts: the others aren't on screen."""
+    accounts = Account.objects.exclude(currency=rates.target)
+    if account:
+        accounts = accounts.filter(pk=account.pk)
+    return sorted({a.currency for a in accounts if rates.known(a.currency) is None})
 
 
 def category_report_rows(

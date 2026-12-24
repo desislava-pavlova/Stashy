@@ -18,7 +18,7 @@
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.subtotal.id_for_label }}">{{ form.subtotal.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.subtotal.label }}"
-                   data-bs-content="Splits tables into one column per period plus a Total, and switches the Spending, Income and Income &amp; expense charts to one column per period. Doesn't affect the vs-average reports."></i>
+                   data-bs-content="Splits tables into one column per period plus a Total, and switches the Spending, Income and Income &amp; expense charts to one column per period. Net worth and the Watched expenses chart use it for their periods too. Doesn't affect the vs-average reports."></i>
             </div>
             {{ form.subtotal }}
         </div>
@@ -34,7 +34,7 @@
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.account.label }}"
-                   data-bs-content="Limits reports to one account. Affects every report except Net worth, which always includes all accounts."></i>
+                   data-bs-content="Limits reports to one account. Affects every report."></i>
             </div>
             {{ form.account }}
         </div>

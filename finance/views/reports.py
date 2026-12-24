@@ -377,7 +377,7 @@ def _page_keys(inputs):
     filter form and its range, and the two notices that appear once
     above the cards (a missing rate, transactions with no category)."""
     filters = inputs.filters
-    missing_currencies = currencies_without_a_rate(inputs.rates)
+    missing_currencies = currencies_without_a_rate(inputs.rates, account=inputs.account)
     uncategorized = uncategorized_count(inputs.start, inputs.end, account=inputs.account)
     return {
         "form": filters["form"],

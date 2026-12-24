@@ -7652,3 +7652,35 @@ or more with no Subtotal.
 
 **Files touched:** `finance/reporting.py`, `finance/report_tables.py`, tests,
 `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: Two help tips catch up (plan 04: R39)
+
+**What changed.** The Account tip on Reports still said Net worth always
+includes all accounts. The Subtotal tip now names Net worth and the Watched
+expenses chart too.
+
+**Why.** R39 changed the behaviour and missed the words that described it. A
+check of every report against every filter found the first one.
+
+**A teaching note.** When behaviour changes, search for the sentences about it,
+not only the code.
+
+**What to check:** hover the question marks by Account and Subtotal by.
+
+**Files touched:** `finance/templates/finance/reports/reports.html`, this log.
+
+## 24/12/2026: The missing-rate warning follows the account (plan 04: R39)
+
+**What changed.** With one account chosen on Reports, the "No exchange rate
+known for" warning names only that account's currency, if it has no rate.
+
+**Why.** A warning about money that isn't on screen sends you looking for a
+problem that isn't there. Found by the same check of reports against filters.
+
+**A teaching note.** A filter applies to what a page says about its figures,
+not only to the figures.
+
+**What to check:** nothing, unless you have an account in a currency with no
+known rate.
+
+**Files touched:** `finance/reporting.py`, `finance/views/reports.py`, tests.

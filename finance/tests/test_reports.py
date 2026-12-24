@@ -1549,3 +1549,16 @@ class IncomeExpenseNetLineTests(LoggedInWithAccountTestCase):
         for query in ({}, {"subtotal": "quarter"}):
             with self.subTest(query=query):
                 self.assertNotIn("net", self.chart(**query))
+
+
+class MissingRateWarningTests(LoggedInWithAccountTestCase):
+    def test_the_warning_is_about_the_accounts_on_screen(self):
+        yen = Account.objects.create(name="Yen", currency="JPY")
+
+        def warned(**query):
+            response = self.client.get(reverse("finance:reports"), query)
+            return response.context["missing_currencies"]
+
+        self.assertEqual(warned(), ["JPY"])
+        self.assertEqual(warned(account=yen.pk), ["JPY"])
+        self.assertEqual(warned(account=self.account.pk), [])
