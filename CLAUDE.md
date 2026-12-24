@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,625 tests on 24/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,627 tests on 24/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -85,7 +85,7 @@ check.bat                                                        # ruff check + 
   - `js_checks/` (needs Node.js): checks for the plain JavaScript, which
     has no test framework here. `node scripts/dev/js_checks/run.js` loads
     the real files from `finance/static/finance/js` into a small fake page
-    (`domstub.js`) and runs 33 checks; the two "exactly as before" ones
+    (`domstub.js`) and runs 36 checks; the two "exactly as before" ones
     need a copy of the older scripts as a second argument and are skipped
     without it. `.venv\Scripts\python.exe scripts\dev\js_checks\mutate.py`
     puts old bugs back into a temporary copy, one at a time, and fails if
@@ -206,6 +206,12 @@ check.bat                                                        # ruff check + 
     an expression that is NULL on the other side, written so ascending
     puts the biggest first, which `_order_by()` sorts with NULLs last in
     both directions. There is no shared `amount` key any more.
+  - The Transactions table has fixed column widths (`stashy.css`, the
+    `<colgroup>`): one line per row, long text cut off with "…" and shown on
+    hover (a cell that changes must change its `title` too). Rows past
+    `_FIRST_ROWS` wait in `<template data-later-rows>` and
+    `transaction-rows.js` adds them; anything that needs every row calls
+    `window.stashyShowAllRows()` first.
   - The Transactions page's Edit mode: rows carry raw values as `data-`
     attributes, and `transaction-quick-edit.js` builds a row's controls
     from the one `<template id="quick-edit-controls">` as the row comes near

@@ -1798,3 +1798,26 @@ class SaveAndAddButtonTests(LoggedInWithAccountTestCase):
     def test_the_button_is_styled_like_the_other_second_buttons(self):
         page = self.client.get(reverse("finance:transaction_add"))
         self.assertContains(page, 'class="btn btn-outline-secondary">Save and add another')
+
+
+class TransactionRowsInTwoStepsTests(LoggedInWithAccountTestCase):
+    """R12: the first rows are drawn at once, the rest wait in a
+    template for transaction-rows.js."""
+
+    def page(self, count):
+        for number in range(count):
+            Transaction.objects.create(
+                account=self.account, date=timezone.localdate(), amount=Decimal(-number - 1)
+            )
+        return self.client.get(reverse("finance:transaction_list")).content.decode()
+
+    def test_rows_past_the_first_hundred_wait_in_the_template(self):
+        content = self.page(103)
+
+        first, later = content.split("<template data-later-rows>")
+        later = later.split("</template>")[0]
+        self.assertEqual(first.count("<tr data-pk="), 100)
+        self.assertEqual(later.count("<tr data-pk="), 3)
+
+    def test_a_short_list_has_no_waiting_rows(self):
+        self.assertNotIn("data-later-rows", self.page(100))

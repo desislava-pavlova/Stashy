@@ -164,7 +164,8 @@ every stash automatically).
   page. Two main categories, or two subcategories of the same one, can't
   share a name, even in a different case. Every category dropdown lists Income first, then Expense, then
   Transfer, each main category followed by its own subcategories.
-- **Transactions** — add them by hand (**Save and add another** keeps the
+- **Transactions** — one line per row (hover over a cut-off name or memo to
+  read all of it); add them by hand (**Save and add another** keeps the
   account and date for the next one), or use **Import** for CSV, Excel
   (.xlsx), OFX or QFX files. When you type a payee, Stashy fills in the
   category, memo and amount you used with it before, worked out from your

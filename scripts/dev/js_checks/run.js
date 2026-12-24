@@ -539,6 +539,48 @@ test('Edit mode: the payee list is asked for again after a failed load', async (
     assert.deepStrictEqual(added, ['Lidl']);
 });
 
+// ------------------------------------------------------ transaction-rows.js
+function rowsPage(count, visit) {
+    const shown = [];
+    const waiting = Array.from({ length: count }, (_, i) => i + 1);
+    const content = { get firstElementChild() { return waiting.length ? waiting[0] : null; } };
+    const body = { appendChild: (row) => { shown.push(row); waiting.shift(); } };
+    const later = { content, parentNode: body };
+    const timers = [];
+    const window = {
+        setTimeout: (fn) => timers.push(fn),
+        requestAnimationFrame: (fn) => timers.push(fn),
+        performance: { getEntriesByType: () => [{ type: visit }] },
+    };
+    loadScript(path.join(NEW, 'transaction-rows.js'), {
+        window, Boolean, document: { getElementById: () => ({ querySelector: () => later }) },
+    });
+    return { window, shown, timers };
+}
+
+test('transaction rows: the rest arrive in batches, after the first paint', () => {
+    const { shown, timers } = rowsPage(450, 'navigate');
+    assert.strictEqual(shown.length, 0);
+    const counts = [];
+    while (timers.length) {
+        timers.shift()();
+        counts.push(shown.length);
+    }
+    assert.deepStrictEqual(counts, [0, 200, 400, 450]);
+});
+
+test('transaction rows: Edit mode can ask for every row at once', () => {
+    const { window, shown } = rowsPage(450, 'navigate');
+    window.stashyShowAllRows();
+    assert.strictEqual(shown.length, 450);
+});
+
+test('transaction rows: Back and Reload get the whole list at once', () => {
+    for (const visit of ['back_forward', 'reload']) {
+        assert.strictEqual(rowsPage(450, visit).shown.length, 450);
+    }
+});
+
 // ------------------------------------------------------------- dashboard.js
 test('the dashboard link is built exactly as before for every real category', () => {
     if (!OLD) return SKIP;

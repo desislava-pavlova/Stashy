@@ -59,6 +59,10 @@ def _longer_than_a_year(start, end):
         return False
 
 
+# The rows the Transactions page draws before the rest are added.
+_FIRST_ROWS = 100
+
+
 def transaction_list(request):
     transactions, filters = filtered_transactions(request)
     transactions, sort, sort_next = apply_sort(request, transactions, TRANSACTION_LIST_SORT_FIELDS)
@@ -89,6 +93,7 @@ def transaction_list(request):
 
     context = {
         "transactions": rows,
+        "first_rows": _FIRST_ROWS,
         "page_obj": page_obj,
         "transaction_count": page_obj.paginator.count if page_obj else len(rows),
         "total_amount": total_amount,

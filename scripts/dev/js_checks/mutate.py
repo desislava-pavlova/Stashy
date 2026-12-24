@@ -28,6 +28,12 @@ _SAVE_FAILED = "function () { row.title = 'Could not save - check your connectio
 
 MUTATIONS = [
     (
+        "transaction-rows.js",
+        "    if (visit && visit.type !== 'navigate') {",
+        "    if (false) {",
+        "transaction rows: Back and Reload",
+    ),
+    (
         "reports.js",
         "            order: -1,   // Chart.js draws the lowest order last, on top of the bars\n",
         "",

@@ -7487,3 +7487,38 @@ raising, so one message names them all, and there is nothing to roll back.
 `finance/templatetags/stashy_format.py`, templates under
 `finance/templates/finance/` (reports, delete and reminder pages, imports,
 restore, category usage), tests, `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: A faster Transactions list, one line per row (plan 04: R12, R27)
+
+**What changed.** The first 100 rows are drawn at once and the rest follow by
+themselves. Columns have fixed widths, each row is one line, and long account,
+payee, category and memo text ends in "…" with the full text on hover.
+
+**Why the code is like this**
+
+- The browser's time goes into drawing rows, so the later ones wait inside a
+  `<template>`, which the browser reads but doesn't draw. The server still sends
+  one page: no second request, and no way for two halves to disagree.
+- A batch at a time, so the page answers clicks while the rest arrive.
+- Back, Forward and Reload add everything at once, or the browser couldn't put
+  you back where you were on a page that is still short. Edit mode does the same
+  before it starts.
+- With fixed widths the browser doesn't measure every cell to size the columns,
+  and "…" only works when a column's width doesn't depend on its contents.
+- Edit mode's own width rules went: each box now fills its column.
+- Reconciled rows still fade as before. How they should look is R44, waiting
+  for the front-end design.
+
+**A teaching note.** A `<template>` is HTML the browser parses but doesn't show
+or lay out, so it is a cheap place to keep things for later.
+
+**What to check:** Transactions on This year and All dates: opening speed, one
+line per row, hover text, Edit mode at your screen width, and coming back with
+the browser's Back button. None of this has been timed or seen in a browser.
+
+**Files touched:** `finance/views/transactions.py`,
+`finance/templates/finance/transactions/transaction_list.html`,
+`finance/static/finance/js/transaction-rows.js` (new),
+`finance/static/finance/js/transaction-quick-edit.js`,
+`finance/static/finance/css/stashy.css`, `scripts/dev/js_checks/`,
+`finance/tests/test_transactions.py`, `README.md`, `CLAUDE.md`, plan 04.

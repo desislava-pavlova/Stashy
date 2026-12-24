@@ -84,6 +84,11 @@
     <table class="table table-hover mb-0 align-middle register" id="transactions-table"
            data-quick-edit-url-base="{% url 'finance:transaction_quick_edit' 0 %}"
            data-payee-list-url="{% url 'finance:api_payee_list' %}">
+        {# Fixed widths (stashy.css); the columns without one share what's left. #}
+        <colgroup>
+            <col class="col-date"><col class="col-num"><col><col><col><col>
+            <col class="col-amount"><col class="col-amount"><col class="col-rec"><col class="col-actions">
+        </colgroup>
         <thead>
             <tr>
                 <th><a href="{% querystring sort=sort_next.date page=None %}" class="sort-link">Date{% include "finance/includes/sort_arrow.html" with column="date" %}</a></th>
@@ -100,14 +105,16 @@
         </thead>
         <tbody>
         {# Each row carries its raw values as data- attributes; Edit mode builds its controls from them and #quick-edit-controls. #}
+        {# Rows past the first ones wait in a <template>, so the browser needn't draw a whole year before showing the page; transaction-rows.js adds them. #}
         {% for t in transactions %}
+            {% if forloop.counter0 == first_rows %}<template data-later-rows>{% endif %}
             <tr{% if t.reconciled %} class="row-reconciled"{% endif %} data-pk="{{ t.pk }}" data-date="{{ t.date|sdate }}" data-number="{{ t.transaction_number|default_if_none:'' }}" data-account="{{ t.account_id }}" data-payee="{{ t.display_payee }}" data-category="{{ t.category_id|default_if_none:'' }}"{% if t.category_id and t.category.account_id %} data-category-label="{{ t.category.full_name }}"{% endif %} data-memo="{{ t.memo }}" data-amount="{{ t.amount|unlocalize }}" data-reconciled="{{ t.reconciled|yesno:'1,0' }}">
                 <td class="text-body-secondary text-nowrap"><span class="quick-edit-view" data-view="date">{{ t.date|sdate }}</span></td>
                 <td class="text-body-secondary"><span class="quick-edit-view" data-view="transaction_number">{{ t.transaction_number|default:"—" }}</span></td>
-                <td class="text-body-secondary"><span class="quick-edit-view" data-view="account_name">{{ t.account.name }}</span></td>
-                <td><span class="quick-edit-view" data-view="payee">{{ t.display_payee }}</span></td>
-                <td class="text-body-secondary"><span class="quick-edit-view" data-view="category_name">{{ t.category|default:"—" }}</span></td>
-                <td class="text-body-secondary"><span class="quick-edit-view" data-view="memo">{{ t.memo }}</span></td>
+                <td class="text-body-secondary cut"><span class="quick-edit-view" data-view="account_name" title="{{ t.account.name }}">{{ t.account.name }}</span></td>
+                <td class="cut"><span class="quick-edit-view" data-view="payee" title="{{ t.display_payee }}">{{ t.display_payee }}</span></td>
+                <td class="text-body-secondary cut"><span class="quick-edit-view" data-view="category_name" title="{{ t.category|default:'' }}">{{ t.category|default:"—" }}</span></td>
+                <td class="text-body-secondary cut"><span class="quick-edit-view" data-view="memo" title="{{ t.memo }}">{{ t.memo }}</span></td>
                 <td class="text-end text-nowrap amount-negative"><span class="quick-edit-view" data-view="payment">{% if t.amount < 0 %}{{ t.amount|abs_value|moneyc:t.account.currency }}{% endif %}</span></td>
                 <td class="text-end text-nowrap amount-positive"><span class="quick-edit-view" data-view="deposit">{% if t.amount > 0 %}{{ t.amount|moneyc:t.account.currency }}{% endif %}</span></td>
                 <td class="text-center"><span class="quick-edit-view" data-view="reconciled">{% if t.reconciled %}<i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Reconciled</span>{% else %}—{% endif %}</span></td>
@@ -116,6 +123,7 @@
                     <a href="{% url 'finance:transaction_delete' t.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete"><i class="bi bi-trash"></i></a>
                 </td>
             </tr>
+            {% if forloop.last and forloop.counter > first_rows %}</template>{% endif %}
         {% empty %}
             <tr><td colspan="10">{% include "finance/includes/empty_state.html" with title="Nothing here" text="No transactions match these filters." %}</td></tr>
         {% endfor %}
@@ -145,5 +153,6 @@
 
 {% block extra_js %}
 <script src="{% static 'finance/js/category-filter.js' %}"></script>
+<script src="{% static 'finance/js/transaction-rows.js' %}"></script>
 <script src="{% static 'finance/js/transaction-quick-edit.js' %}"></script>
 {% endblock %}

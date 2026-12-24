@@ -129,6 +129,7 @@
         var on = !isEditing();
         if (on) {
             loadPayeeNames();
+            if (window.stashyShowAllRows) window.stashyShowAllRows();
             watchRows();
         } else {
             stopWatchingRows();
@@ -186,10 +187,12 @@
     function applyRow(row, data) {
         row.querySelector('[data-view="date"]').textContent = data.date;
         row.querySelector('[data-view="transaction_number"]').textContent = data.transaction_number;
-        row.querySelector('[data-view="account_name"]').textContent = data.account_name;
-        row.querySelector('[data-view="payee"]').textContent = data.payee;
-        row.querySelector('[data-view="category_name"]').textContent = data.category_name;
-        row.querySelector('[data-view="memo"]').textContent = data.memo;
+        // These four can be cut off with "…", so their hover text changes with them.
+        ['account_name', 'payee', 'category_name', 'memo'].forEach(function (view) {
+            var cell = row.querySelector('[data-view="' + view + '"]');
+            cell.textContent = data[view];
+            cell.title = data[view];
+        });
         row.querySelector('[data-view="payment"]').textContent = data.payment;
         row.querySelector('[data-view="deposit"]').textContent = data.deposit;
         row.querySelector('[data-view="reconciled"]').innerHTML = data.reconciled

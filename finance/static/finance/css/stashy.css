@@ -469,30 +469,28 @@ h1, h2, h3, h4, h5, h6,
    forces font-weight: normal on it, so a thin outline in its own color thickens the strokes. */
 #transactions-table [data-view="reconciled"] .bi { -webkit-text-stroke: .6px currentColor; }
 
+/* The Transactions table: fixed column widths, so the browser needn't measure every cell, one
+   line per row, and the text columns cut off with "…" (the full text shows on hover). Columns
+   without a width (account, payee, category, memo) share what's left. */
+#transactions-table { table-layout: fixed; min-width: 56rem; }
+#transactions-table .col-date { width: 6.75rem; }
+#transactions-table .col-num { width: 4.5rem; }
+#transactions-table .col-amount { width: 7.5rem; }
+#transactions-table .col-rec { width: 3.5rem; }
+#transactions-table .col-actions { width: 6.25rem; }
+#transactions-table td.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* The Transactions page's Edit mode (transaction-quick-edit.js). A row's controls sit next to
    its text once they're built (.quick-edit-ready), and one class on the table decides which
    of the two shows, so switching modes changes one class instead of thousands. */
 #transactions-table:not(.editing) .quick-edit-cell { display: none; }
 #transactions-table.editing tr.quick-edit-ready .quick-edit-view { display: none; }
-/* Edit mode's box widths. The boxes whose contents have a known length (date, number,
-   amounts) get a fixed width, so a wide screen doesn't stretch them. The four text boxes
-   (account, payee, category, memo) keep a minimum and share the room that's left; the
-   browser gives more of it to a column whose content is wider, and Category's long names
-   usually win it the most. Category's minimum is the biggest too, since a subcategory's
-   indent takes some of the box. The cells' side padding shrinks while editing (the table's
-   outer edges to .5rem, from 1rem), so the whole table still fits a 1280 px screen. */
+/* While editing, each box fills its column. The cells' side padding shrinks (the table's outer
+   edges to .5rem, from 1rem) to leave the boxes more room. */
 #transactions-table.editing td,
 #transactions-table.editing th { padding-left: .25rem; padding-right: .25rem; }
 #transactions-table.editing tr > :first-child { padding-left: .5rem; }
 #transactions-table.editing tr > :last-child { padding-right: .5rem; }
-#transactions-table .quick-edit-cell[data-cell="date"] { width: 6rem; }
-#transactions-table .quick-edit-cell[data-cell="transaction_number"] { width: 4.5rem; }
-#transactions-table .quick-edit-cell[data-cell="payment"],
-#transactions-table .quick-edit-cell[data-cell="deposit"] { width: 5.5rem; }
-#transactions-table .quick-edit-cell[data-cell="account_name"],
-#transactions-table .quick-edit-cell[data-cell="payee"],
-#transactions-table .quick-edit-cell[data-cell="memo"] { min-width: 6rem; }
-#transactions-table .quick-edit-cell[data-cell="category_name"] { min-width: 10rem; }
 /* A refused box keeps its red border and its message on hover, but not Bootstrap's warning
    icon, whose padding would hide most of a short box's value. Text boxes only: on a select
    or the checkbox, "background-image: none" would also remove the arrow or the tick. */
