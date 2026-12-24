@@ -1333,23 +1333,15 @@ class SubtotalOverflowOnTheReportsPageTests(LoggedInWithAccountTestCase):
             with self.subTest(chart=chart):
                 self.assertNotContains(response, f'id="{chart}"')
 
-    def test_the_watched_chart_overflows_alone_when_months_are_counted_without_a_subtotal(self):
-        """Net worth and the Watched chart draw months when no Subtotal
-        is chosen; the Watched table has no columns then, so it
-        stays."""
+    def test_a_long_range_without_a_subtotal_draws_years(self):
+        """R39: Net worth and the Watched chart count years when months
+        are too many."""
         response = self.client.get(reverse("finance:reports"), self.FOUR_YEARS)
 
-        notice = "Too many months to show here. Try subtotaling by quarter instead."
+        self.assertNotContains(response, "Too many")
         context = response.context
-        self.assertEqual(context["watched_chart_overflow"], notice)
-        self.assertEqual(context["watched_chart"], [])
-        self.assertIsNone(context["watched_table"]["overflow"])
-        self.assertEqual(
-            [row["name"] for group in context["watched_table"]["groups"] for row in group["rows"]],
-            ["Bills"],
-        )
-        self.assertContains(response, notice, count=2)  # Net worth's and the chart's
-        self.assertNotContains(response, 'id="watchedExpensesChart"')
+        self.assertEqual(len(context["net_worth_table"]["periods"]), 4)
+        self.assertEqual(len(context["watched_chart"][0]["points"]), 4)
 
 
 class WatchedCardWithNothingSpentTests(LoggedInWithAccountTestCase):

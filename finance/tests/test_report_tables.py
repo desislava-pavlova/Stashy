@@ -295,14 +295,12 @@ class AccountFilterThroughTheBuildersTests(ReportTablesTestCase):
         self.assertEqual(savings.vs_average_totals["current_income"], Decimal("2000.00"))
         self.assertEqual(savings.vs_average_totals["current_spending"], Decimal("300.00"))
 
-    def test_net_worth_lists_every_account_whatever_the_filter_says(self):
-        """Today's behaviour, not a ruling: a balance is not a flow, and
-        net_worth_by_account() takes no account."""
+    def test_net_worth_follows_the_account_filter(self):
         table = report_tables.net_worth_table(self.in_account(self.savings))
 
         self.assertEqual(
             [row["name"] for group in table["groups"] for row in group["rows"]],
-            ["Checking", "Savings"],
+            ["Savings"],
         )
 
 
@@ -336,15 +334,21 @@ class SubtotalOverflowThroughTheBuildersTests(ReportTablesTestCase):
         self.assertEqual(table["overflow"], self.NOTICE)
         self.assertEqual((table["groups"], table["totals"]), ([], []))
 
-    def test_net_worth_counts_months_when_no_subtotal_is_chosen(self):
-        """Nobody asked for columns, and four years is 48 months."""
+    def test_net_worth_counts_years_when_months_are_too_many(self):
+        """R39: nobody asked for columns, and four years is 48."""
         four_years = {"range": "custom", "start": "01/01/2023", "end": "31/12/2026"}
 
         table = report_tables.net_worth_table(self.inputs(four_years))
 
-        self.assertEqual(
-            table["overflow"], "Too many months to show here. Try subtotaling by quarter instead."
-        )
+        self.assertIsNone(table["overflow"])
+        self.assertEqual(table["periods"], ["2023", "2024", "2025", "2026"])
+
+    def test_net_worth_still_counts_months_up_to_three_years(self):
+        three_years = {"range": "custom", "start": "01/01/2024", "end": "31/12/2026"}
+
+        table = report_tables.net_worth_table(self.inputs(three_years))
+
+        self.assertEqual(len(table["periods"]), 36)
 
     def test_a_range_that_fits_has_no_notice(self):
         for build in (report_tables.spending_table, report_tables.net_worth_table):

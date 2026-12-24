@@ -245,7 +245,8 @@ every stash automatically).
   Subtotaled into two or more periods, the Income & expense chart also draws a
   blue **Net** line, and pointing at it or at a column shows that period's
   savings rate. A Subtotal with more than 36 columns shows a notice instead of
-  the table, with no Export button.
+  the table, with no Export button. Net worth follows the account filter, and
+  with no Subtotal it shows years for a range of more than 36 months.
 - **Backups** — **Settings** has **Back up now**, the list of recent backups
   and **Restore**, which asks for your PIN and takes a safety backup of the
   current state first. A restore brings back your data only: your PIN and

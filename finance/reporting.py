@@ -835,7 +835,7 @@ def _rollup_to_parents(totals, categories, width):
     return rolled
 
 
-def net_worth_by_account(start, end, granularity, rates=None):
+def net_worth_by_account(start, end, granularity, account=None, rates=None):
     """Every account's running balance (D1: opening balance is itself a
     transaction, so a sum to a date already includes it) at the end of
     every period bucket in the range, grouped like the accounts page
@@ -846,7 +846,8 @@ def net_worth_by_account(start, end, granularity, rates=None):
     Every account converts to `rates`'s target currency using the latest
     known rate (D2's simplification, the same the accounts page and
     dashboard already use) - an account with no known rate contributes
-    zero and is named in "missing_accounts"."""
+    zero and is named in "missing_accounts". `account` lists that one
+    alone."""
     overflow = subtotal_overflow_message(start, end, granularity)
     if overflow:
         return {
@@ -859,7 +860,7 @@ def net_worth_by_account(start, end, granularity, rates=None):
 
     periods = _period_columns(start, end, granularity)
     width = len(periods)
-    accounts = list(Account.objects.all())
+    accounts = [account] if account else list(Account.objects.all())
     native_by_account = _running_balances(accounts, [p["end"] for p in periods])
 
     missing_accounts = []
@@ -911,7 +912,7 @@ def _running_balances(accounts, as_of_dates):
         return columns
 
     daily = iter(
-        Transaction.objects.filter(date__lte=as_of_dates[-1])
+        Transaction.objects.filter(account__in=accounts, date__lte=as_of_dates[-1])
         .values("account_id", "date")
         .annotate(total=Sum("amount"))
         .order_by("date")

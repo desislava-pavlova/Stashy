@@ -7628,3 +7628,27 @@ notice.
 `finance/templates/finance/reports/reports.html` and `report_card_header.html`,
 `finance/static/finance/js/reports.js`, `scripts/dev/js_checks/`, tests,
 `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: Net worth follows the account, and counts years (plan 04: R39)
+
+**What changed.** Net worth lists only the account chosen in the filter. With
+no Subtotal and a range over 36 months, it and the Watched expenses chart show
+years instead of "Too many months".
+
+**Why the code is like this**
+
+- The filter is passed down to the one function that builds the table, so the
+  page and its export follow it together.
+- The choice of month or year lives in `ReportInputs.granularity`, which both
+  charts already asked. It reuses the overflow check, so "too long" means the
+  same thing in both places.
+- A Subtotal you choose is never swapped for another: it shows its notice.
+
+**A teaching note.** A default may adapt to the data. An explicit choice
+should not be changed behind the user's back.
+
+**What to check:** Reports with one account chosen, and a range of four years
+or more with no Subtotal.
+
+**Files touched:** `finance/reporting.py`, `finance/report_tables.py`, tests,
+`README.md`, `CLAUDE.md`, plan 04.

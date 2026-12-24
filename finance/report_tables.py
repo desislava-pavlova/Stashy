@@ -20,6 +20,7 @@ from .reporting import (
     income_expense_report_rows,
     income_expense_vs_average_report_rows,
     net_worth_by_account,
+    subtotal_overflow_message,
     watched_expenses_category_ids,
 )
 
@@ -49,9 +50,11 @@ class ReportInputs:
     @property
     def granularity(self):
         """The columns of a report that always has some (Net worth, the
-        Watched expenses chart): the Subtotal filter, or month when none
-        is chosen."""
-        return self.subtotal or "month"
+        Watched expenses chart): the Subtotal filter. When none is
+        chosen it is month, or year for a range too long for months."""
+        if self.subtotal:
+            return self.subtotal
+        return "year" if subtotal_overflow_message(self.start, self.end, "month") else "month"
 
     @cached_property
     def spending_by_category(self):
@@ -159,7 +162,13 @@ def income_expense_vs_average_table(inputs):
 
 
 def net_worth_table(inputs):
-    return net_worth_by_account(inputs.start, inputs.end, inputs.granularity, rates=inputs.rates)
+    return net_worth_by_account(
+        inputs.start,
+        inputs.end,
+        inputs.granularity,
+        account=inputs.account,
+        rates=inputs.rates,
+    )
 
 
 def watched_expenses_table(inputs):
