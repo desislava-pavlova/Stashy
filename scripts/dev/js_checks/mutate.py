@@ -28,6 +28,12 @@ _SAVE_FAILED = "function () { row.title = 'Could not save - check your connectio
 
 MUTATIONS = [
     (
+        "reports.js",
+        "            order: -1,   // Chart.js draws the lowest order last, on top of the bars\n",
+        "",
+        "the average dots are drawn on top",
+    ),
+    (
         "transaction-quick-edit.js",
         "                payeeNamesLoaded = false;   "
         "// ask again the next time Edit mode is switched on\n",

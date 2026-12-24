@@ -65,7 +65,7 @@
                         {{ row.usage_count|money:0 }} transaction{{ row.usage_count|pluralize }}
                     </a>
                 </td>
-                <td class="text-end">
+                <td class="text-end text-nowrap">
                     <a href="{% url 'finance:payee_edit' row.payee.pk %}" class="btn btn-sm btn-outline-secondary" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                     <a href="{% url 'finance:payee_delete' row.payee.pk %}" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></a>
                 </td>

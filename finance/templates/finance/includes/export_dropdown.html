@@ -1,7 +1,7 @@
 {# Give it export_url_name (a URL name), or a ready-made export_url. #}
 {% if not export_url %}{% url export_url_name as export_url %}{% endif %}
 <div class="dropdown">
-    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <button class="btn btn-outline-secondary{% if small %} btn-sm{% endif %} dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
         <i class="bi bi-download me-1"></i>Export
     </button>
     <ul class="dropdown-menu dropdown-menu-end">

@@ -51,6 +51,7 @@
     function averageMarkers(data, c) {
         return {
             type: 'line', label: 'Average', data: data, showLine: false, clip: false,
+            order: -1,   // Chart.js draws the lowest order last, on top of the bars
             pointStyle: 'circle', pointRadius: 6, pointHoverRadius: 8,
             pointBackgroundColor: c.line, pointBorderColor: c.surface, pointBorderWidth: 2,
         };

@@ -52,7 +52,7 @@
                         <td>{{ known.date|sdate }}</td>
                         <td class="text-muted small">{{ known.source|rate_source }}</td>
                         {% else %}
-                        <td class="text-end text-muted" colspan="3">No rate known yet — edit one in the admin, or check rates.</td>
+                        <td class="text-muted small" colspan="3">No rate known yet — edit one in the admin, or check rates.</td>
                         {% endif %}
                     </tr>
                 {% endfor %}
@@ -100,7 +100,7 @@
                 <tbody>
                 {% for b in recent_backups %}
                     <tr>
-                        <td class="text-muted small">{{ b.name }}</td>
+                        <td class="text-muted small">{{ b.name|break_after_underscores }}</td>
                         <td class="text-end text-muted small text-nowrap">{{ b.size_kb }} KB</td>
                         <td class="text-end">
                             <a href="{% url 'finance:backup_restore' %}?name={{ b.name|urlencode }}" class="btn btn-sm btn-outline-secondary">Restore</a>

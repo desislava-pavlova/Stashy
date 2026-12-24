@@ -13,7 +13,7 @@ from django.utils import formats
 from .. import regional
 from ..models import Profile
 from ..money import parse_amount, to_cent
-from ..templatetags.stashy_format import money
+from ..templatetags.stashy_format import amount_class, break_after_underscores, money
 from .base import StashTestCase
 
 
@@ -240,3 +240,19 @@ class ProfileTests(StashTestCase):
         ):
             profile = Profile.for_user(user)
         self.assertEqual(profile.time_zone, "Europe/Kyiv")
+
+
+class SmallLookTests(SimpleTestCase):
+    """R26 and R43: a zero total has no colour, and a file name wraps
+    only after an underscore."""
+
+    def test_a_signed_zero_is_neither_income_nor_spending(self):
+        self.assertEqual(amount_class(Decimal("0.00")), "")
+        self.assertEqual(amount_class(Decimal("0.01")), "amount-positive")
+        self.assertEqual(amount_class(Decimal("-0.01")), "amount-negative")
+
+    def test_a_file_name_breaks_after_underscores_only_and_is_escaped(self):
+        self.assertEqual(
+            break_after_underscores("a_<b>-1"),
+            '<span class="text-nowrap">a_</span><wbr><span class="text-nowrap">&lt;b&gt;-1</span>',
+        )

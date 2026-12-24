@@ -80,6 +80,8 @@
             {% include "finance/reports/report_card_header.html" with title="Spending by Category" export_report="spending" show_hide_all=True %}
             {% if spending_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ spending_table.overflow }}</div>
+            {% elif not spending_table.groups %}
+            <p class="text-muted small mb-0">No activity in this period.</p>
             {% else %}
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="spendingByCategoryChart" data-subtotal="{{ subtotal }}" role="img" aria-label="Chart of spending by category"></canvas></div></div>
             <div class="report-table mt-3" hidden>
@@ -111,6 +113,8 @@
             {% include "finance/reports/report_card_header.html" with title="Income by Category" export_report="income" show_hide_all=True %}
             {% if income_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ income_table.overflow }}</div>
+            {% elif not income_table.groups %}
+            <p class="text-muted small mb-0">No activity in this period.</p>
             {% else %}
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeByCategoryChart" data-subtotal="{{ subtotal }}" role="img" aria-label="Chart of income by category"></canvas></div></div>
             <div class="report-table mt-3" hidden>
@@ -142,6 +146,8 @@
             {% include "finance/reports/report_card_header.html" with title="Income/Expense by Category" export_report="income-expense" show_hide_all=True %}
             {% if income_expense_table.overflow %}
             <div class="alert alert-warning py-2 small mb-0">{{ income_expense_table.overflow }}</div>
+            {% elif not income_expense_table.groups %}
+            <p class="text-muted small mb-0">No activity in this period.</p>
             {% else %}
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeExpenseChart" role="img" aria-label="Chart of income and expense by category"></canvas></div></div>
             <div class="row text-center my-3">

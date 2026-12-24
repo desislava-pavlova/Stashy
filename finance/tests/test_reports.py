@@ -435,6 +435,14 @@ class ReportFixesAfterFirstLookTests(LoggedInWithAccountTestCase):
     def test_subtotal_reaches_the_category_charts(self):
         # Without it every chart got data-subtotal="" and never switched
         # to columns.
+        salary = Category.objects.create(name="Salary", category_type=INCOME)
+        for category, amount in ((self.bills, "-10.00"), (salary, "20.00")):
+            Transaction.objects.create(
+                account=self.account,
+                date=timezone.localdate(),
+                category=category,
+                amount=Decimal(amount),
+            )
         response = self.client.get(
             reverse("finance:reports"), {"range": "this_year", "subtotal": "month"}
         )
@@ -1298,6 +1306,14 @@ class SubtotalOverflowOnTheReportsPageTests(LoggedInWithAccountTestCase):
         Profile.for_user(cls.user).watched_expenses_categories.add(cls.bills)
 
     def test_a_range_that_fits_draws_every_chart(self):
+        salary = Category.objects.create(name="Salary", category_type=INCOME)
+        for category, amount in ((self.bills, "-10.00"), (salary, "20.00")):
+            Transaction.objects.create(
+                account=self.account,
+                date=date(2026, 1, 15),
+                category=category,
+                amount=Decimal(amount),
+            )
         response = self.client.get(
             reverse("finance:reports"), {**self.WEEKS_OF_2026, "end": "28/02/2026"}
         )
@@ -1450,3 +1466,14 @@ class ReportAccountFilterLabelTests(LoggedInWithAccountTestCase):
     def test_the_empty_choice_says_all_accounts(self):
         page = self.client.get(reverse("finance:reports"))
         self.assertContains(page, '<option value="" selected>All accounts</option>', html=True)
+
+
+class EmptyReportCardsTests(LoggedInWithAccountTestCase):
+    """R43: an empty chart was drawn, with no message."""
+
+    def test_a_period_with_no_data_says_so_in_place_of_the_category_charts(self):
+        page = self.client.get(reverse("finance:reports"))
+        for chart in ("spendingByCategory", "incomeByCategory", "incomeExpense"):
+            with self.subTest(chart=chart):
+                self.assertNotContains(page, f'id="{chart}Chart"')
+        self.assertContains(page, "No activity in this period.", count=3)

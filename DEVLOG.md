@@ -7403,3 +7403,26 @@ No model, migration or stored value changed, so no stash needed a backup.
 **What to check:** restart `Stashy.bat`, then: Add transaction → **Save and add another** (not blue, in light and dark); Transactions and Settings → the category dropdown (one arrow); Reports → the Account filter; Categories → click a usage count → the Move bar is on top.
 
 **Files touched:** `finance/static/finance/css/stashy.css`, `finance/forms/filters.py`, templates `categories/category_usage.html` and `transactions/transaction_form.html`, three test modules, `CLAUDE.md`, plans 04 and README, this log.
+
+## 24/12/2026 — Plan 04: small look fixes (R16, R17, R26, R43)
+
+**What changed:**
+- Reports' divider lines and average dots are a warmer brown in light mode (R16), and the dots are drawn over the bars (R17).
+- The Export button is the same size as the buttons beside it; the pinned table header has a line under it; a total of zero is no longer green (R26).
+- A category report with nothing in the period says so instead of drawing an empty grid; the Accounts columns line up across the groups; Payees' two buttons stay side by side; a backup's file name wraps only after an underscore; "Expand" stays on one line (R43).
+
+1,604 tests (3 more), 33 script checks (1 more), ruff clean; no model or stored value touched.
+
+**Why the code looks like this:**
+- **R16, warmer, not lighter.** The line has to show between two red pieces and between two green ones. A lighter brown is nearly as light as those colours and would vanish, so the new one is about as dark and more saturated (Claude's call, `#663300`).
+- **R17, one number.** Chart.js draws the data set with the lowest `order` last, which puts it on top. A script check holds it, and the mutation run proves the check notices if the line goes.
+- **The zero rule is in one filter.** `amount_class()` now gives a signed zero no class at all, so every page that uses the filter agrees.
+- **The button size is the caller's choice.** The export menu is shared: page headers want a normal button, report cards a small one, so the card passes `small=True`.
+- **`break_after_underscores` escapes what it wraps.** It builds HTML with `format_html`, so a file name can't turn into markup.
+- **Forgot PIN stayed without the tagline.** Adding it failed a test that says which pages have it. A test like that records a decision, so the change was taken back rather than the test edited.
+
+**Teaching note: a failing test asks a question.** Three tests failed here. Two assumed a chart even with no data, so they got data. The third guarded a choice, so the code was put back. Read what a test protects before deciding which side is wrong.
+
+**What to check:** restart `Stashy.bat`, then: Reports in light mode (brown lines, dots on top of the bars, a period with no data); Accounts (columns in line); Payees (buttons side by side); Settings → Backups (where long names wrap); any page's Export button.
+
+**Files touched:** `finance/static/finance/css/stashy.css`, `js/reports.js`, `finance/templatetags/stashy_format.py`, templates `accounts/account_list.html`, `includes/export_dropdown.html`, `payees/payee_list.html`, `reports/report_card_header.html`, `reports/reports.html`, `settings/settings.html`, `scripts/dev/js_checks/run.js` and `mutate.py`, two test modules, `CLAUDE.md`, plans 04, 05 and README, this log.

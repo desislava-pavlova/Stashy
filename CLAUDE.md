@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,601 tests on 24/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,604 tests on 24/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -85,7 +85,7 @@ check.bat                                                        # ruff check + 
   - `js_checks/` (needs Node.js): checks for the plain JavaScript, which
     has no test framework here. `node scripts/dev/js_checks/run.js` loads
     the real files from `finance/static/finance/js` into a small fake page
-    (`domstub.js`) and runs 32 checks; the two "exactly as before" ones
+    (`domstub.js`) and runs 33 checks; the two "exactly as before" ones
     need a copy of the older scripts as a second argument and are skipped
     without it. `.venv\Scripts\python.exe scripts\dev\js_checks\mutate.py`
     puts old bugs back into a temporary copy, one at a time, and fails if

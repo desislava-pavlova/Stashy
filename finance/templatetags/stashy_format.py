@@ -6,6 +6,7 @@ by hand: `money`, `moneyc`, `sdate`, `diff_tint` and the rest.
 from decimal import InvalidOperation
 
 from django import template
+from django.utils.html import format_html, format_html_join
 
 from finance import regional
 from finance.currency import CURRENCY_SYMBOLS, format_money
@@ -74,6 +75,17 @@ def moneyc(value, currency):
 
 
 @register.filter
+def break_after_underscores(name):
+    """A long file name that wraps only after an underscore, never in
+    the middle of a word or of the date."""
+    *parts, last = str(name).split("_")
+    wrappable = format_html_join(
+        "", '<span class="text-nowrap">{}_</span><wbr>', ((p,) for p in parts)
+    )
+    return format_html('{}<span class="text-nowrap">{}</span>', wrappable, last)
+
+
+@register.filter
 def amount_class(value, signed=True):
     """CSS class for a signed amount
     ("amount-negative"/"amount-positive"). Pass signed=False for a
@@ -84,11 +96,13 @@ def amount_class(value, signed=True):
     but a mixed income/expense or plain-difference column still needs
     its own sign to decide the color. None (no earlier data to average)
     is neither - a plain muted class, same as the "—" placeholder text
-    shown for it."""
+    shown for it. A signed zero is neither either: no class."""
     if value is None:
         return "text-muted"
     if not signed:
         return "amount-negative"
+    if value == 0:
+        return ""
     return "amount-negative" if value < 0 else "amount-positive"
 
 

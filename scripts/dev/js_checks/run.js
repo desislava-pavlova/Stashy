@@ -11,6 +11,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { makePage, loadScript, windowFor } = require('./domstub');
 
 const NEW = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'finance', 'static', 'finance', 'js');
@@ -130,6 +131,12 @@ test('stashyAlpha turns #rrggbb into rgba and leaves anything else alone', () =>
 test('reports.js no longer builds a colour by appending hex digits', () => {
     assert.ok(!/\+ '22'/.test(read(NEW, 'reports.js')));
     assert.ok(read(NEW, 'reports.js').includes('stashyAlpha(c.income, 0.13)'));
+});
+
+test('the average dots are drawn on top of the bars', () => {
+    const sandbox = {};
+    vm.runInNewContext(extract(read(NEW, 'reports.js'), 'averageMarkers'), sandbox);
+    assert.ok(sandbox.averageMarkers([1], { line: '#000', surface: '#fff' }).order < 0);
 });
 
 // ---------------------------------------------------------------- stashy.js
