@@ -7552,3 +7552,27 @@ an account and a report table; use ↑/↓; open a row's Edit page and come back
 `finance/static/finance/css/stashy.css`, `base.html` and the list and report
 templates, `scripts/dev/js_checks/`, `finance/tests/test_pages.py`,
 `finance/tests/test_imports.py`, `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: The theme button moves up, Import moves down (plan 04: R29)
+
+**What changed.** The light/dark button is a small moon or sun at the end of the
+"Stashy" row. Import left the main menu and is first below the line.
+
+**Why the code is like this**
+
+- The button sits beside the "Stashy" link, not inside it: a button inside a
+  link isn't valid HTML, and a click could mean either one.
+- It has no visible words now, so `stashy.js` keeps its hover text in step with
+  its spoken name. The code for the old "Dark mode" label went with the label.
+- Below the line, the current page needed its own highlight. That rule was only
+  written for the main menu, so Settings had never lit up either; both do now.
+
+**A teaching note.** A button with only an icon still needs a name:
+`aria-label` for screen readers, `title` for a mouse.
+
+**What to check:** the sidebar in light and dark mode: the button, its hover
+text, and the highlight on Import and Settings.
+
+**Files touched:** `finance/templates/finance/includes/sidebar_contents.html`,
+`finance/static/finance/css/stashy.css`, `finance/static/finance/js/stashy.js`,
+`finance/tests/test_pages.py`, `README.md`, `CLAUDE.md`, plan 04.

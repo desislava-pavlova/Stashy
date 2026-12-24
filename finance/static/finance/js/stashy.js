@@ -21,8 +21,8 @@
             button.setAttribute('aria-label', 'Switch to ' + next + ' mode');
             const icon = button.querySelector('i');
             if (icon) icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
-            const label = button.querySelector('[data-theme-label]');
-            if (label) label.textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
+            // A button that shows hover text has it say the same as its name.
+            if (button.getAttribute('title') !== null) button.title = 'Switch to ' + next + ' mode';
         });
     }
 

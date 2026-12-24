@@ -58,8 +58,10 @@ name says which stash, why and when, like
 
 Once installed, Stashy needs no internet connection: every style, font, icon
 and script ships inside the app (the only optional online feature is fetching
-exchange rates). It follows your Windows light/dark setting, and the sidebar
-toggle switches it (your choice is remembered). The same switch sits in the
+exchange rates). It follows your Windows light/dark setting, and the moon
+or sun button beside "Stashy" in the sidebar switches it (your choice is
+remembered). **Import** sits below the sidebar's line, above **Settings**.
+The same switch sits in the
 corner of the stash picker, PIN, welcome and error pages.
 
 ## Stashes and PINs

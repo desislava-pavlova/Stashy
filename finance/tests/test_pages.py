@@ -773,3 +773,19 @@ class RowMarkTests(LoggedInWithAccountTestCase):
         reminder = Reminder.objects.get()
         response = self.client.get(reverse("finance:reminder_list"))
         self.assertContains(response, f'data-pk="{reminder.pk}"')
+
+
+class SidebarLayoutTests(LoggedInWithAccountTestCase):
+    """R29: the theme button sits by "Stashy", and Import is below the
+    line, first in its group."""
+
+    def test_the_theme_button_is_by_the_name_and_import_is_below_the_line(self):
+        html = self.client.get(reverse("finance:import_transactions")).content.decode()
+        sidebar = html.split('<div class="stashy-brand-row">')[1]
+        menu, footer = sidebar.split('<div class="stashy-sidebar-footer">')[:2]
+
+        self.assertIn('title="Switch to dark mode"', menu.split("<nav")[0])
+        self.assertNotIn(reverse("finance:import_transactions"), menu)
+        first = re.search(r"<(a|button)\b[^>]*>", footer).group(0)
+        self.assertIn(reverse("finance:import_transactions"), first)
+        self.assertIn("sidebar-action active", first)
