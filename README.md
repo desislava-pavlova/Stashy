@@ -198,7 +198,8 @@ every stash automatically).
   you type or import must lie between 1900 and 2100, a transaction number can
   be at most 999,999,999, an amount can have at most 10 digits before the
   point, and a reminder repeats at most every 120 periods. A form says which
-  limit it hit; an imported row that breaks one is counted as skipped.
+  limit it hit. In an import, a date outside the limits stops the whole file,
+  and a row with a too-big amount is left out and counted.
   Whatever you saved before these limits stays as it is, until you edit it:
   then the form asks for a value inside them.
 - **Reminders** — recurring or one-time bills and income. A recurring
@@ -233,8 +234,9 @@ every stash automatically).
   shows the warning and uses the default filters. **Expand** a
   report to see its table; once expanded, **Show all/Hide all** opens or
   closes every subcategory row, and you can export it. The file holds the
-  table's own rows and ends with the same closing row as the page: **Total**,
-  or **Net** on the Income & expense vs.-average report.
+  table's own rows and ends with the same closing rows as the page: **Total**;
+  on Income & expense, **Income total**, **Expense total**, **Net total** and
+  **Savings rate** for every period; on its vs.-average report, **Net**.
 - **Backups** — **Settings** has **Back up now**, the list of recent backups
   and **Restore**, which asks for your PIN and takes a safety backup of the
   current state first. A restore brings back your data only: your PIN and
@@ -266,7 +268,17 @@ CSV and Excel (.xlsx) files use the same columns: `Date, Payee/Description,
 Memo, Amount`, plus optional `Num`, `Account`, `Category` and `Reconciled`
 (the column set of a Quicken transaction report). Column names are matched
 case-insensitively and a few common bank export variants are recognized.
-Only `Date` and `Amount` need a value. `Account` and `Category` are matched
+Every row needs a **date** and an **account**: if one is missing, can't be
+read, or names an account you haven't created, nothing is imported and
+Stashy says which rows. A file needs an `Account` column unless you import
+it from an account's page (**Import file**), which fills in the rows that
+name none. If a **payee**, **category** or **amount** is missing (a whole
+column or some cells), Stashy lists what's missing and asks before
+importing; a row with no amount comes in as 0.00, for you to fill in. Such a
+row is never skipped as a duplicate, so importing the same file again adds
+it again.
+A file covering several accounts gets one line per account under Recent
+imports. `Account` and `Category` are matched
 by name (`Parent:Child` for a subcategory); a category Stashy doesn't have
 yet is created for you and marked as auto-generated. `Num` becomes the
 transaction number, and a `Reconciled` value marks the row reconciled:
@@ -282,10 +294,9 @@ point) in either style — `1 234.56`, `1,234.56`, `1.234,56`, `12,50`, or
 `(12.00)` for a negative. Duplicate rows (same account, date, amount, and
 payee) are automatically skipped on re-import. CSV files can be UTF-8 or
 Windows-1251 (Cyrillic); the summary says which was used, and how many rows
-were skipped because their date or amount couldn't be read, or lay outside
-the limits (a date from 1900 to 2100, an amount of at most 10 digits before
-the point). A file Stashy can't read at all gets a message and imports
-nothing.
+were skipped because their amount couldn't be read or was too big (at most
+10 digits before the point). Dates must lie from 1900 to 2100. A file Stashy
+can't read at all gets a message and imports nothing.
 
 Exports (CSV or Excel) can be opened straight in Excel: Excel files keep
 amounts as numbers and dates as dates, and CSV files show Cyrillic
@@ -293,7 +304,9 @@ correctly. Each file's name ends with the date and time it was made, like
 `stashy-net-worth-2026-10-03_14-32-05.csv`, so several exports on one day
 never overwrite each other.
 
-OFX/QFX files exported directly from your bank are also supported.
+OFX/QFX files exported directly from your bank are also supported. They
+don't say which of your accounts they belong to, so import them from the
+account's page; they carry no categories, so Stashy always asks first.
 
 ## Project structure
 

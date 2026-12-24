@@ -46,7 +46,7 @@ terms.
 ## Commands
 
 ```
-.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,604 tests on 24/12/2026)
+.venv\Scripts\python.exe manage.py test                          # full suite, ~85 s (1,625 tests on 24/12/2026)
 .venv\Scripts\python.exe manage.py test finance.tests.test_reminders  # one module (audit: `test audit`)
 .venv\Scripts\python.exe manage.py migrate --database <stash>    # one stash (Stashy.bat does all, with backups)
 .venv\Scripts\python.exe manage.py reset_pin <owner name>        # real, visible action - ask first
@@ -141,8 +141,11 @@ check.bat                                                        # ruff check + 
     transfer's two legs, D7, and refuses the same account or two
     currencies: the Add account form, the welcome wizard, the admin's
     Add account and the Transfer form all go through them),
-    `importing.py` (`import_file()` → `ImportResult`, raises
-    `ImportFileError`), `ofx.py` (`read_transactions()`: an OFX or QFX
+    `importing.py` (`read_file()` → `PendingImport`, `save_import()` →
+    `ImportResult`, `import_file()` does both; raises `ImportFileError`. A
+    missing date or account stops the file; a missing payee, category or
+    amount is asked about, and the file waits in the local-memory cache for
+    the answer, never on disk. One `ImportBatch` per account), `ofx.py` (`read_transactions()`: an OFX or QFX
     file's bank and card transactions, standard library only. A date with
     an offset is moved to UTC and the day is the one it lands on: that rule
     and the amount rule must not change, because the importer's duplicate
@@ -254,6 +257,11 @@ check.bat                                                        # ruff check + 
   - Settings: the page saves preferences; `check_rates`, `create_backup`
     and `save_watched_expenses` are their own POST URLs.
   - `tips.py`: the help-card tips (`*_TIPS`).
+  - `markup.py`: `item_name()`, a name inside a sentence in italics (the
+    `item_name` filter too), for messages built with `format_html`. A model
+    a sentence names has `readable_name` (and `readable_kind`: "payee",
+    "category", "account" or ""; a reminder also `series_name`). `__str__`
+    stays the short form the audit log and admin show.
   - `forms/`: one module per area, like `views/` (`accounts`, `categories`,
     `payees`, `transactions`, `reminders`, `imports`, `filters` for the
     date-range form Transactions and Reports share, `settings`, `auth`), and

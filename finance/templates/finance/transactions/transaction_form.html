@@ -1,12 +1,12 @@
 {% extends "finance/base.html" %}
-{% load static %}
+{% load static stashy_format %}
 {% block title %}{% if reminder %}Enter reminder{% elif instance %}Edit transaction{% else %}New transaction{% endif %} · Stashy{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="h3 mb-0">{% if reminder %}Enter reminder{% elif instance %}Edit transaction{% else %}New transaction{% endif %}</h1>
 </div>
 {% if reminder %}
-<div class="alert alert-info py-2 mb-3">Entering <strong>{{ reminder }}</strong> — review and adjust before saving; the reminder moves to its next due date once you save.</div>
+<div class="alert alert-info py-2 mb-3">Entering the {{ reminder.readable_name|item_name }}. Check it before saving: the reminder moves to its next date once you save.</div>
 {% endif %}
 <div class="row g-4 align-items-start">
     <div class="col-lg-7 col-xxl-6">

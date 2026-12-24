@@ -7,10 +7,12 @@ from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils.html import format_html
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from ..forms.categories import CategoryForm
 from ..ids import as_id, as_ids
+from ..markup import item_name
 from ..models import Category, Transaction, category_name_order, grouped_categories, name_key
 from ..tips import CATEGORY_TIPS
 from ._helpers import CancelLinkMixin, plural
@@ -122,10 +124,10 @@ def category_usage(request, pk):
                 transaction.category = target
                 transaction.save(update_fields=["category"])
                 moved += 1
-            messages.success(
-                request,
-                f"Moved {plural(moved, 'transaction')} to {target.full_name}.",
+            message = format_html(
+                "Moved {} to {}.", plural(moved, "transaction"), item_name(target.full_name)
             )
+            messages.success(request, message)
 
         return redirect("finance:category_usage", pk=category.pk)
 

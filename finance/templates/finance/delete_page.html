@@ -2,14 +2,16 @@
 {% comment %}
   The "Are you sure?" page for a delete. The view gives it `object` and `cancel_url` (where
   Cancel goes back to); a page that extends it fills `delete_title` and `delete_warning`.
+  The title reads the object's `readable_name` and `readable_kind`.
 {% endcomment %}
+{% load stashy_format %}
 {% block title %}Delete · Stashy{% endblock %}
 {% block content %}
 <div class="card card-narrow p-4 mx-auto mt-4">
     <div class="d-flex align-items-start gap-3 mb-3">
         <div class="stat-icon stat-icon-danger"><i class="bi bi-trash3"></i></div>
         <div class="min-w-0">
-            <h1 class="h3 mb-1">{% block delete_title %}Delete {{ object }}?{% endblock %}</h1>
+            <h1 class="h3 mb-1">{% block delete_title %}Delete {% if object.readable_kind %}the {{ object.readable_kind }} {% endif %}{{ object.readable_name|item_name }}?{% endblock %}</h1>
             <p class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>This can't be undone.</p>
         </div>
     </div>

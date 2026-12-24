@@ -8,9 +8,10 @@ from decimal import InvalidOperation
 from django import template
 from django.utils.html import format_html, format_html_join
 
-from finance import regional
+from finance import markup, regional
 from finance.currency import CURRENCY_SYMBOLS, format_money
 from finance.models import ExchangeRate
+from finance.text import possessive
 
 
 register = template.Library()
@@ -23,6 +24,10 @@ def currency_symbol(code):
     chart, JS-rendered) that need just the symbol on its own rather than
     a full formatted amount."""
     return CURRENCY_SYMBOLS.get(code, code)
+
+
+register.filter("item_name", markup.item_name)
+register.filter("possessive", possessive)
 
 
 @register.filter

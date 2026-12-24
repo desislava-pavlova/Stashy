@@ -17,6 +17,7 @@ from .reporting import (
     category_vs_average_report_rows,
     income_and_spending,
     income_and_spending_vs_average,
+    income_expense_report_rows,
     income_expense_vs_average_report_rows,
     net_worth_by_account,
     watched_expenses_category_ids,
@@ -133,7 +134,15 @@ def income_vs_average_table(inputs):
 
 
 def income_expense_table(inputs):
-    return _category_table(inputs)
+    """The category rows plus the closing figures (income, spending,
+    savings rate)."""
+    return income_expense_report_rows(
+        inputs.start,
+        inputs.end,
+        subtotal=inputs.subtotal,
+        account=inputs.account,
+        rates=inputs.rates,
+    )
 
 
 def income_expense_vs_average_table(inputs):

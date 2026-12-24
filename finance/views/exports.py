@@ -268,12 +268,19 @@ def _category_layout(table, amount_label, total_label):
             name = ("  " if row["is_child"] else "") + row["name"]
             rows.append([name] + list(row["values"]) + ([row["total"]] if periods else []))
 
+    def closing_row(label, line):
+        return [label, *line["values"], *([line["total"]] if periods else [])]
+
+    # Income & expense only: its income and spending above the net, and
+    # the savings rate below it.
+    summary = table.get("summary")
+    if summary:
+        rows.append(closing_row("Income total", summary["income"]))
+        rows.append(closing_row("Expense total", summary["expense"]))
     if table["totals"]:
-        rows.append(
-            [total_label]
-            + list(table["totals"]["values"])
-            + ([table["totals"]["total"]] if periods else [])
-        )
+        rows.append(closing_row(total_label, table["totals"]))
+    if summary:
+        rows.append(closing_row("Savings rate (%)", summary["rate"]))
 
     return headers, rows
 
@@ -350,6 +357,7 @@ REPORT_EXPORTS = {
         layout=_category_layout,
         filename="income-expense-by-category",
         amount_label="Amount",
+        total_label="Net total",
     ),
     "income-expense-vs-average": ReportExport(
         build=income_expense_vs_average_table,

@@ -1,18 +1,19 @@
 {% extends "finance/base.html" %}
+{% load stashy_format %}
 {% block title %}Edit reminder · Stashy{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="h3 mb-0">Edit reminder</h1>
 </div>
 <div class="card card-narrow p-4">
-    <p>{{ reminder }} is connected to a recurring series. What would you like to edit?</p>
+    <p>The {{ reminder.readable_name|item_name }} is part of a repeating series. What would you like to edit?</p>
     <div class="d-flex flex-column gap-2">
         <a href="{% querystring scope='this' %}" class="btn btn-outline-secondary text-start py-2">
-            <strong class="d-block">Just this occurrence</strong>
+            <strong class="d-block">Just the <em class="item-name">reminder on {{ reminder.next_due_date|sdate }}</em></strong>
             <span class="small text-muted">Changes apply only to this one reminder.</span>
         </a>
         <a href="{% querystring scope='series' %}" class="btn btn-outline-secondary text-start py-2">
-            <strong class="d-block">The whole series</strong>
+            <strong class="d-block">{{ reminder.series_name|capfirst|item_name }}</strong>
             <span class="small text-muted">
                 Also updates the recurring reminder itself and every other upcoming, not-yet-resolved
                 occurrence to match (account, payee, category, amount, notes). Already paid or skipped

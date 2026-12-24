@@ -1,0 +1,15 @@
+{% extends "finance/base.html" %}
+{% block title %}Import · Stashy{% endblock %}
+{% block content %}
+<div class="card card-narrow p-4 mx-auto mt-4">
+    <h1 class="h3 mb-1">Import <em class="item-name">{{ pending.filename }}</em>?</h1>
+    <p class="mt-2">{{ pending.question }}</p>
+    <p class="text-muted small mb-0">Nothing has been imported yet.</p>
+    <form method="post" action="{% url 'finance:import_confirm' %}" class="d-flex gap-2 mt-3">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        <button type="submit" class="btn btn-primary">Yes, import</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

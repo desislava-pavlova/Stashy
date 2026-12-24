@@ -1,11 +1,13 @@
 {% extends "finance/base.html" %}
+{% load stashy_format %}
 {% block title %}Restore backup · Stashy{% endblock %}
 {% block content %}
 <div class="card card-narrow p-4 mx-auto mt-4">
     <div class="d-flex align-items-start gap-3 mb-3">
         <div class="stat-icon stat-icon-danger"><i class="bi bi-arrow-counterclockwise"></i></div>
         <div class="min-w-0">
-            <h1 class="h3 mb-1">Restore from {{ backup }}?</h1>
+            <h1 class="h3 mb-1">Restore the backup from <em class="item-name">{{ made_at|sdatetime }}</em>?</h1>
+            <p class="text-muted small text-break mb-1">{{ backup }}</p>
             <p class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Everything entered after this backup was made will be replaced.</p>
         </div>
     </div>

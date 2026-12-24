@@ -109,7 +109,7 @@ class PlainFormsUseTheMixinTests(StashTestCase):
     def test_import_upload(self):
         self.assertEqual(
             classes(ImportUploadForm()),
-            {"account": "form-select", "file": "form-control", "date_format": "form-select"},
+            {"file": "form-control", "date_format": "form-select"},
         )
 
     def test_date_range_filter_is_small(self):

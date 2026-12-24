@@ -33,11 +33,30 @@
     </tbody>
     {% if table.totals %}
     <tfoot>
+        {% if table.summary %}
         <tr class="fw-semibold">
-            <td>Total</td>
+            <td>Income total</td>
+            {% for value in table.summary.income.values %}<td class="text-end amount-positive">{{ value|moneyc:main_currency }}</td>{% endfor %}
+            {% if table.periods %}<td class="text-end amount-positive">{{ table.summary.income.total|moneyc:main_currency }}</td>{% endif %}
+        </tr>
+        <tr class="fw-semibold">
+            <td>Expense total</td>
+            {% for value in table.summary.expense.values %}<td class="text-end amount-negative">{{ value|moneyc:main_currency }}</td>{% endfor %}
+            {% if table.periods %}<td class="text-end amount-negative">{{ table.summary.expense.total|moneyc:main_currency }}</td>{% endif %}
+        </tr>
+        {% endif %}
+        <tr class="fw-semibold">
+            <td>{{ total_label|default:"Total" }}</td>
             {% for value in table.totals.values %}<td class="text-end {{ value|amount_class:signed }}">{{ value|moneyc:main_currency }}</td>{% endfor %}
             {% if table.periods %}<td class="text-end {{ table.totals.total|amount_class:signed }}">{{ table.totals.total|moneyc:main_currency }}</td>{% endif %}
         </tr>
+        {% if table.summary %}
+        <tr>
+            <td>Savings rate</td>
+            {% for rate in table.summary.rate.values %}<td class="text-end">{% if rate is None %}—{% else %}{{ rate|money:1 }}%{% endif %}</td>{% endfor %}
+            {% if table.periods %}<td class="text-end">{% if table.summary.rate.total is None %}—{% else %}{{ table.summary.rate.total|money:1 }}%{% endif %}</td>{% endif %}
+        </tr>
+        {% endif %}
     </tfoot>
     {% endif %}
 </table>

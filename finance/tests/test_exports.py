@@ -626,7 +626,7 @@ class ReportExportRegistryTests(LoggedInWithAccountTestCase):
             amount=Decimal("100.00"),
         )
 
-        for slug in ("spending", "income", "income-expense", "spending-vs-average"):
+        for slug in ("spending", "income", "spending-vs-average"):
             with self.subTest(report=slug):
                 _response, rows = self._csv(slug)
                 self.assertEqual(rows[-1][0], "Total")
@@ -801,7 +801,15 @@ class RefundExportTests(LoggedInWithAccountTestCase):
         rows = self.csv_rows("income-expense")
 
         self.assertEqual(
-            rows[1:], [["Salary", "1000.00"], ["Groceries", "-70.00"], ["Total", "930.00"]]
+            rows[1:],
+            [
+                ["Salary", "1000.00"],
+                ["Groceries", "-70.00"],
+                ["Income total", "1000.00"],
+                ["Expense total", "70.00"],
+                ["Net total", "930.00"],
+                ["Savings rate (%)", "93.00"],
+            ],
         )
 
     def test_the_spending_vs_average_file_nets_a_refund_in_the_current_and_the_average_columns(
@@ -919,7 +927,14 @@ class ReportExportAccountFilterTests(LoggedInWithAccountTestCase):
     SAVINGS_ROWS = {
         "spending": ["Travel", "Total"],
         "income": ["Interest", "Total"],
-        "income-expense": ["Interest", "Travel", "Total"],
+        "income-expense": [
+            "Interest",
+            "Travel",
+            "Income total",
+            "Expense total",
+            "Net total",
+            "Savings rate (%)",
+        ],
         "spending-vs-average": ["Travel", "Total"],
         "income-vs-average": ["Interest", "Total"],
         "income-expense-vs-average": [
@@ -975,7 +990,10 @@ class ReportExportAccountFilterTests(LoggedInWithAccountTestCase):
                 ["Category", "Amount"],
                 ["Interest", "50.00"],
                 ["Travel", "-300.00"],
-                ["Total", "-250.00"],
+                ["Income total", "50.00"],
+                ["Expense total", "300.00"],
+                ["Net total", "-250.00"],
+                ["Savings rate (%)", "-500.00"],
             ],
         )
 

@@ -169,7 +169,7 @@
                 </div>
             </div>
             <div class="report-table mt-3" hidden>
-                {% include "finance/reports/report_category_table.html" with table=income_expense_table amount_label="Amount" signed=True main_currency=main_currency prefix="incexp" %}
+                {% include "finance/reports/report_category_table.html" with table=income_expense_table amount_label="Amount" signed=True main_currency=main_currency prefix="incexp" total_label="Net total" %}
             </div>
             {% endif %}
         </div>

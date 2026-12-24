@@ -1,18 +1,21 @@
-"""Importing a bank or finance-app file (CSV, XLSX, OFX or QFX) into one
-account.
+"""Importing a bank or finance-app file (CSV, XLSX, OFX or QFX).
 
-`import_file()` is the one entry point. The whole file is read and
-checked before anything is written, so a file Stashy can't read raises
-`ImportFileError` and leaves nothing behind.
+Two steps, so the page can ask before anything is written:
+`read_file()` reads and checks the whole file, `save_import()` writes
+it, and `import_file()` does both. A file Stashy can't read, or one with
+a row lacking a date or an account, raises `ImportFileError` and leaves
+nothing behind. A row lacking a payee, category or amount is only listed
+in `PendingImport.question`.
 """
 
 import csv
 import hashlib
 import io
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import partial
 from pathlib import Path
 from zipfile import BadZipFile
 
@@ -24,9 +27,9 @@ from openpyxl.utils.exceptions import InvalidFileException
 from audit.context import system_action
 
 from .. import regional
-from ..limits import MAX_TRANSACTION_NUMBER, is_plausible_date
+from ..limits import EARLIEST_YEAR, LATEST_YEAR, MAX_TRANSACTION_NUMBER, is_plausible_date
 from ..models import Account, Category, ImportBatch, Payee, Transaction, name_key
-from ..money import parse_amount
+from ..money import ZERO, parse_amount
 from . import ofx
 
 
@@ -41,11 +44,52 @@ class ImportFileError(Exception):
     to the user as is."""
 
 
+OFX_NEEDS_ACCOUNT_MESSAGE = (
+    "OFX and QFX files don't say which of your accounts they belong to. Open the account's "
+    "page and use its Import file button."
+)
+
+# The headings a CSV or XLSX column can have, by what it holds.
+_COLUMNS = {
+    "date": ("date", "transaction date"),
+    "account": ("account",),
+    "payee": ("payee", "description", "name"),
+    "category": ("category",),
+    "amount": ("amount",),
+    "memo": ("memo", "notes"),
+    "number": ("num", "number", "check number"),
+    "reconciled": ("reconciled", "cleared", "status"),
+}
+# The most row numbers one sentence lists before it counts the rest.
+_ROWS_LISTED = 5
+
+
 @dataclass
-class ImportResult:
-    created: int = 0
-    duplicates: int = 0
-    unknown_account: int = 0
+class ImportRow:
+    """One transaction read from a file, not saved yet."""
+
+    date: date
+    amount: Decimal
+    account: Account
+    payee_name: str
+    memo: str
+    category_name: str = ""
+    transaction_number: int | None = None
+    reconciled: bool = False
+    # The file gave no amount, so `amount` is a stand-in 0.00.
+    no_amount: bool = False
+
+
+@dataclass
+class PendingImport:
+    """A file that has been read and checked, with nothing written."""
+
+    filename: str
+    rows: list = field(default_factory=list)
+    # The account whose page the import came from, if it did.
+    account: Account | None = None
+    # What to ask before importing; "" when nothing is missing.
+    question: str = ""
     unreadable: int = 0
     # The date format the rows were read with (CSV and XLSX only).
     date_format: str | None = None
@@ -53,43 +97,129 @@ class ImportResult:
     encoding_note: str = ""
 
 
-def import_file(upload, account: Account, date_format: str = "auto") -> ImportResult:
-    """Import every transaction in `upload` into `account`, as one
-    ImportBatch.
+@dataclass
+class _Gaps:
+    """The row numbers that lack something, by what they lack."""
 
-    A row whose Account column names another account goes there instead.
-    `date_format` is "auto" (read it off the file's own dates) or one of
-    regional.DATE_FORMAT_CHOICES; OFX files carry real dates and ignore
-    it.
+    date: list = field(default_factory=list)
+    account: list = field(default_factory=list)
+    payee: list = field(default_factory=list)
+    category: list = field(default_factory=list)
+    amount: list = field(default_factory=list)
+    # Account name that doesn't exist -> the rows naming it.
+    unknown_accounts: dict = field(default_factory=dict)
+
+
+@dataclass
+class ImportResult:
+    created: int = 0
+    duplicates: int = 0
+    unreadable: int = 0
+    date_format: str | None = None
+    encoding_note: str = ""
+    # The accounts the file's rows belong to, in the file's order.
+    accounts: list = field(default_factory=list)
+
+
+def import_file(upload, account: Account | None = None, date_format: str = "auto"):
+    """Read and save `upload` at once, answering yes to anything the
+    page would have asked."""
+    return save_import(read_file(upload, account, date_format))
+
+
+def read_file(upload, account: Account | None = None, date_format: str = "auto"):
+    """Every transaction in `upload`, as a PendingImport.
+
+    A row whose Account column names an account goes there; `account`
+    takes the rows that name none. `date_format` is "auto" (read it off
+    the file's own dates) or one of regional.DATE_FORMAT_CHOICES; OFX
+    files carry real dates and ignore it.
     """
     extension = Path(upload.name).suffix.lower().lstrip(".")
-    encoding_note = ""
+    pending = PendingImport(filename=upload.name, account=account)
     if extension == "csv":
-        fieldnames, rows, encoding_note = _read_csv(upload)
+        fieldnames, rows, pending.encoding_note = _read_csv(upload)
     elif extension == "xlsx":
         fieldnames, rows = _read_xlsx(upload)
     elif extension in ("ofx", "qfx"):
-        ofx_rows = _read_ofx(upload)
+        if account is None:
+            raise ImportFileError(OFX_NEEDS_ACCOUNT_MESSAGE)
+        _take_ofx_rows(pending, _read_ofx(upload))
+        return pending
     else:
         raise ImportFileError(UNSUPPORTED_FILE_MESSAGE)
 
+    _take_table_rows(pending, fieldnames, rows, date_format or "auto")
+    return pending
+
+
+def save_import(pending):
+    """Write a PendingImport: one ImportBatch for each account the rows
+    belong to, skipping rows already imported."""
+    result = ImportResult(
+        unreadable=pending.unreadable,
+        date_format=pending.date_format,
+        encoding_note=pending.encoding_note,
+    )
     with (
         transaction.atomic(using=router.db_for_write(Transaction)),
-        system_action(f"Imported from {upload.name}"),
+        system_action(f"Imported from {pending.filename}"),
     ):
-        batch = ImportBatch.objects.create(account=account, source_filename=upload.name)
+        batches = {}
 
-        if extension in ("csv", "xlsx"):
-            result = _import_rows(fieldnames, rows, account, batch, date_format or "auto")
-        else:
-            result = _import_ofx_rows(ofx_rows, account, batch)
+        def batch_for(account):
+            if account.pk not in batches:
+                batches[account.pk] = ImportBatch.objects.create(
+                    account=account, source_filename=pending.filename
+                )
+                result.accounts.append(account)
+            return batches[account.pk]
 
-        batch.row_count = result.created
-        batch.duplicate_count = result.duplicates
-        batch.save(update_fields=["row_count", "duplicate_count"])
+        known = _known_fingerprints()
+        for row in pending.rows:
+            batch = batch_for(row.account)
+            # A row with no amount can't be told from another one, so it
+            # is never a duplicate, and leaves no fingerprint behind.
+            fingerprint = ""
+            if not row.no_amount:
+                fingerprint = _fingerprint(row.account.pk, row.date, row.amount, row.payee_name)
+            if fingerprint and fingerprint in known:
+                batch.duplicate_count += 1
+                result.duplicates += 1
+                continue
+            known.add(fingerprint)
+            _create_transaction(row, batch, fingerprint)
+            batch.row_count += 1
+            result.created += 1
 
-    result.encoding_note = encoding_note
+        # A file with no rows still shows in the import history.
+        if not batches and pending.account:
+            batch_for(pending.account)
+        for batch in batches.values():
+            batch.save(update_fields=["row_count", "duplicate_count"])
+
     return result
+
+
+def _create_transaction(row, batch, fingerprint):
+    payee = Payee.objects.resolve(row.payee_name, reason=None) if row.payee_name else None
+    category = (
+        _resolve_category(row.category_name, row.amount)
+        if row.category_name
+        else _guessed_category(payee)
+    )
+    Transaction.objects.create(
+        account=row.account,
+        date=row.date,
+        transaction_number=row.transaction_number,
+        payee=payee,
+        memo=row.memo,
+        amount=row.amount,
+        reconciled=row.reconciled,
+        import_batch=batch,
+        import_fingerprint=fingerprint,
+        category=category,
+    )
 
 
 # ----------------------------------------------------------------------
@@ -98,7 +228,7 @@ def import_file(upload, account: Account, date_format: str = "auto") -> ImportRe
 
 
 def _read_csv(upload):
-    """(fieldnames, rows, encoding note) from an uploaded CSV.
+    """(fieldnames, numbered rows, encoding note) from an uploaded CSV.
 
     UTF-8 first (with or without Excel's BOM). Bulgarian bank exports
     are often Windows-1251, so that's the fallback - and the summary
@@ -123,7 +253,7 @@ def _read_csv(upload):
 
     try:
         reader = csv.DictReader(io.StringIO(text, newline=""))
-        rows = list(reader)
+        rows = [(reader.line_num, row) for row in reader]
     except csv.Error as error:
         raise ImportFileError(
             f"This doesn't look like a CSV file Stashy can read ({error})."
@@ -133,8 +263,8 @@ def _read_csv(upload):
 
 
 def _read_xlsx(upload):
-    """(fieldnames, rows) from the first sheet of an uploaded Excel
-    file."""
+    """(fieldnames, numbered rows) from the first sheet of an uploaded
+    Excel file."""
     try:
         workbook = load_workbook(upload, data_only=True, read_only=True)
         all_rows = list(workbook.active.iter_rows(values_only=True))
@@ -148,7 +278,7 @@ def _read_xlsx(upload):
     fieldnames = [str(cell).strip() if cell is not None else "" for cell in header]
 
     rows = []
-    for values in all_rows[1:]:
+    for number, values in enumerate(all_rows[1:], start=2):
         row = {}
         for name, value in zip(fieldnames, values, strict=False):
             if not name:
@@ -161,7 +291,7 @@ def _read_xlsx(upload):
                 row[name] = ""
             else:
                 row[name] = str(value)
-        rows.append(row)
+        rows.append((number, row))
     return fieldnames, rows
 
 
@@ -205,119 +335,206 @@ _RECONCILED_FALSE_VALUES = {
 }
 
 
-def _import_rows(fieldnames, rows, account, batch, date_format="auto"):
-    """Shared row processing for CSV and XLSX imports. Recognizes Date,
-    Num, Account, Payee, Category, Memo, Amount and Reconciled columns
-    (the layout Quicken/Money "transaction report" exports use) - only
-    Date needs to be present in a row; Num, Payee, Category, Memo and
-    Reconciled can all be blank (a blank Reconciled means not
-    reconciled, see _RECONCILED_FALSE_VALUES). Amount still has to
-    parse, since a transaction can't be saved without one, and an
-    Account column naming an account that doesn't exist is skipped
-    rather than guessed at."""
-    # Normalize header names so common bank export variants all work.
-    fieldmap = {name.strip().lower(): name for name in fieldnames if name}
+def _take_table_rows(pending, fieldnames, rows, date_format):
+    """Fill `pending` from CSV or XLSX rows (the layout Quicken/Money
+    "transaction report" exports use). Date and Account are needed, the
+    latter unless the import came from an account's page. A blank Payee,
+    Category or Amount is asked about, and an empty amount becomes 0.00.
+    Num, Memo and Reconciled can be blank."""
+    headings = {name.strip().lower(): name for name in fieldnames if name}
 
-    def get(row, *keys):
-        for k in keys:
-            if k in fieldmap:
-                return (row.get(fieldmap[k]) or "").strip()
+    def cell(row, what):
+        for heading in _COLUMNS[what]:
+            if heading in headings:
+                return (row.get(headings[heading]) or "").strip()
         return ""
 
-    if date_format == "auto" or not date_format:
-        detected = _detect_date_format(get(row, "date", "transaction date") for row in rows)
+    # A completely empty line isn't a transaction.
+    rows = [
+        (number, row)
+        for number, row in rows
+        if any(isinstance(value, str) and value.strip() for value in row.values())
+    ]
+    if date_format == "auto":
+        detected = _detect_date_format(cell(row, "date") for _number, row in rows)
         date_format = detected or regional.current().date_format
+    pending.date_format = date_format
     preferences = regional.Preferences(date_format=date_format)
 
-    accounts_by_name = {a.name.lower(): a for a in Account.objects.all()}
-    known = _known_fingerprints()
+    accounts = {name_key(a.name): a for a in Account.objects.all()}
+    gaps = _Gaps()
+    for number, row in rows:
+        _take_table_row(pending, gaps, number, partial(cell, row), preferences, accounts)
 
-    result = ImportResult(date_format=date_format)
-    for row in rows:
-        if not any(isinstance(value, str) and value.strip() for value in row.values()):
-            continue  # a completely empty line isn't a skipped transaction
-        raw_date = get(row, "date", "transaction date")
-        raw_amount = get(row, "amount")
-        raw_num = get(row, "num", "number", "check number")
-        payee_name = get(row, "payee", "description", "name")
-        memo = get(row, "memo", "notes")
-        raw_account = get(row, "account")
-        raw_category = get(row, "category")
-        raw_reconciled = get(row, "reconciled", "cleared", "status")
+    if not rows:
+        return
+    present = {what for what, names in _COLUMNS.items() if any(n in headings for n in names)}
+    _refuse_if_unusable(gaps, present)
+    pending.question = _table_question(gaps, present)
 
-        txn_date = regional.parse_date(_date_text(raw_date), preferences)
-        amount = parse_amount(raw_amount) if raw_amount else None
-        if txn_date is None or amount is None or not is_plausible_date(txn_date):
-            result.unreadable += 1
-            continue
 
-        row_account = account
-        if raw_account:
-            row_account = accounts_by_name.get(raw_account.lower())
-            if row_account is None:
-                result.unknown_account += 1
-                continue
+def _take_table_row(pending, gaps, number, cell, preferences, accounts):
+    """Add one row to `pending`, noting in `gaps` what it lacks.
+    `cell(what)` is the row's text for that column."""
+    txn_date = regional.parse_date(_date_text(cell("date")), preferences)
+    if txn_date is None or not is_plausible_date(txn_date):
+        gaps.date.append(number)
 
-        fp = _fingerprint(row_account.id, txn_date, amount, payee_name)
-        if fp in known:
-            result.duplicates += 1
-            continue
-        known.add(fp)
+    account_name = cell("account")
+    account = accounts.get(name_key(account_name)) if account_name else pending.account
+    if account_name and account is None:
+        gaps.unknown_accounts.setdefault(account_name, []).append(number)
+    elif account is None:
+        gaps.account.append(number)
 
-        payee = Payee.objects.resolve(payee_name, reason=None) if payee_name else None
-        category = (
-            _resolve_category(raw_category, amount) if raw_category else _guessed_category(payee)
-        )
+    raw_amount = cell("amount")
+    amount = parse_amount(raw_amount) if raw_amount else ZERO
+    if amount is None:
+        # Something is there that isn't an amount: not the same as no
+        # amount, so it is never turned into 0.00.
+        pending.unreadable += 1
+        return
+    for what, lacking in (("amount", gaps.amount), ("payee", gaps.payee)):
+        if not cell(what):
+            lacking.append(number)
+    if not cell("category"):
+        gaps.category.append(number)
 
-        Transaction.objects.create(
-            account=row_account,
+    pending.rows.append(
+        ImportRow(
             date=txn_date,
-            transaction_number=_parse_transaction_number(raw_num),
-            payee=payee,
-            memo=memo,
             amount=amount,
-            reconciled=raw_reconciled.strip().lower() not in _RECONCILED_FALSE_VALUES,
-            import_batch=batch,
-            import_fingerprint=fp,
-            category=category,
-        )
-        result.created += 1
-
-    return result
-
-
-def _import_ofx_rows(ofx_rows, account, batch):
-    """The OFX rows, imported: unlike a CSV's, they carry no per-row
-    account text and no ambiguous textual dates to detect."""
-    result = ImportResult()
-    known = _known_fingerprints()
-
-    for txn_date, raw_amount, payee_name, memo in ofx_rows:
-        amount = parse_amount(raw_amount)
-        if amount is None or not is_plausible_date(txn_date):
-            result.unreadable += 1
-            continue
-
-        fp = _fingerprint(account.id, txn_date, amount, payee_name)
-        if fp in known:
-            result.duplicates += 1
-            continue
-
-        known.add(fp)
-        payee = Payee.objects.resolve(payee_name, reason=None) if payee_name else None
-        Transaction.objects.create(
             account=account,
-            date=txn_date,
-            payee=payee,
-            memo=memo,
-            amount=amount,
-            import_batch=batch,
-            import_fingerprint=fp,
-            category=_guessed_category(payee),
+            payee_name=cell("payee"),
+            memo=cell("memo"),
+            category_name=cell("category"),
+            transaction_number=_parse_transaction_number(cell("number")),
+            reconciled=cell("reconciled").lower() not in _RECONCILED_FALSE_VALUES,
+            no_amount=not raw_amount,
         )
-        result.created += 1
+    )
 
-    return result
+
+def _refuse_if_unusable(gaps, present):
+    """Raise if any row lacks a date or an account. `present` names the
+    columns the file has."""
+    failures = []
+    if gaps.date:
+        if "date" in present:
+            failures.append(
+                f"{_lack(gaps.date, 'row', 'date')} Stashy can read "
+                f"(from {EARLIEST_YEAR} to {LATEST_YEAR})"
+            )
+        else:
+            failures.append("this file has no Date column")
+    if gaps.account:
+        if "account" in present:
+            failures.append(_lack(gaps.account, "row", "account"))
+        else:
+            failures.append("this file has no Account column")
+    for name, numbers in gaps.unknown_accounts.items():
+        verb = "names" if len(numbers) == 1 else "name"
+        failures.append(
+            f"{_row_list(numbers, 'row')} {verb} an account that doesn't exist ({name}), "
+            "so create it first"
+        )
+    if failures:
+        raise ImportFileError(f"{_sentence(failures)} Nothing was imported.")
+
+
+def _table_question(gaps, present):
+    missing = {"payee": gaps.payee, "category": gaps.category, "amount": gaps.amount}
+    absent = [what.title() for what in missing if what not in present]
+    parts = []
+    if absent:
+        noun = "column" if len(absent) == 1 else "columns"
+        parts.append(f"this file has no {_join(absent)} {noun}")
+    parts += [
+        _lack(numbers, "row", what)
+        for what, numbers in missing.items()
+        if numbers and what in present
+    ]
+    return _question(parts, bool(gaps.category), bool(gaps.amount))
+
+
+def _take_ofx_rows(pending, ofx_rows):
+    """Fill `pending` from an OFX file's transactions. They carry no
+    account and no category, so they all go into `pending.account` and
+    the question is always asked."""
+    no_date, no_payee, no_amount = [], [], []
+    for number, (txn_date, raw_amount, payee_name, memo) in enumerate(ofx_rows, start=1):
+        if not is_plausible_date(txn_date):
+            no_date.append(number)
+        amount = parse_amount(raw_amount) if raw_amount else ZERO
+        if amount is None:
+            pending.unreadable += 1
+            continue
+        if not raw_amount:
+            no_amount.append(number)
+        if not payee_name:
+            no_payee.append(number)
+        row = ImportRow(txn_date, amount, pending.account, payee_name, memo)
+        row.no_amount = not raw_amount
+        pending.rows.append(row)
+
+    if no_date:
+        failure = f"{_lack(no_date, 'transaction', 'date')} from {EARLIEST_YEAR} to {LATEST_YEAR}"
+        raise ImportFileError(f"{_sentence([failure])} Nothing was imported.")
+
+    if pending.rows:
+        parts = ["OFX and QFX files carry no categories"]
+        if no_payee:
+            parts.append(_lack(no_payee, "transaction", "payee"))
+        if no_amount:
+            parts.append(_lack(no_amount, "transaction", "amount"))
+        pending.question = _question(parts, True, bool(no_amount))
+
+
+# ----------------------------------------------------------------------
+# Saying what is missing
+# ----------------------------------------------------------------------
+
+
+def _join(words):
+    """ "a", "a and b", "a, b and c"."""
+    words = [str(word) for word in words]
+    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def _row_list(numbers, noun):
+    """ "row 4", "rows 2 and 5", and past a few "rows 2, 3, 4, 5, 6 and
+    7 more"."""
+    if len(numbers) == 1:
+        return f"{noun} {numbers[0]}"
+    if len(numbers) > _ROWS_LISTED:
+        listed = [*numbers[:_ROWS_LISTED], f"{len(numbers) - _ROWS_LISTED} more"]
+    else:
+        listed = numbers
+    return f"{noun}s {_join(listed)}"
+
+
+def _lack(numbers, noun, what):
+    verb = "has" if len(numbers) == 1 else "have"
+    return f"{_row_list(numbers, noun)} {verb} no {what}"
+
+
+def _sentence(parts):
+    """The parts as one sentence, starting with a capital."""
+    text = ", and ".join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
+    return f"{text[0].upper()}{text[1:]}."
+
+
+def _question(parts, lacks_category, lacks_amount):
+    """What to ask before importing rows with something missing, or ""
+    when nothing is."""
+    if not parts:
+        return ""
+    notes = []
+    if lacks_amount:
+        notes.append("A row with no amount is imported as 0.00, for you to fill in later.")
+    if lacks_category:
+        notes.append("Where Stashy knows the payee, it fills in that payee's last category.")
+    return " ".join([_sentence(parts), *notes, "Import anyway?"])
 
 
 def _known_fingerprints():

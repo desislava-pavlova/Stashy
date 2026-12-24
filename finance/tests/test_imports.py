@@ -338,16 +338,15 @@ class AccountColumnTests(ImportTestCase):
         self._import("Date,Account,Payee,Memo,Amount\n01/01/2026,,Employer,,100.00\n")
         self.assertEqual(Transaction.objects.get().account, self.account)
 
-    def test_an_unknown_account_name_skips_just_that_row(self):
+    def test_an_unknown_account_name_stops_the_whole_import(self):
         upload = csv_upload(
             "Date,Account,Payee,Memo,Amount\n"
             "01/01/2026,Nonexistent Card,Employer,,100.00\n"
             "02/01/2026,Savings,Employer,,50.00\n"
         )
         response = post_import(self.client, self.account, upload, follow=True)
-        self.assertEqual(Transaction.objects.count(), 1)
-        self.assertEqual(Transaction.objects.get().account, self.other)
-        self.assertContains(response, "skipped")
+        self.assertFalse(Transaction.objects.exists())
+        self.assertContains(response, "Row 2 names an account that doesn&#x27;t exist")
 
     def test_no_account_column_uses_the_selected_account_for_every_row(self):
         self._import("Date,Payee,Memo,Amount\n01/01/2026,Employer,,100.00\n")
@@ -432,11 +431,13 @@ class DateFormatDetectionTests(ImportTestCase):
                 self._import(f"Date,Payee,Memo,Amount\n{cell},Shop,,-1.00\n", date_format=chosen)
                 self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))
 
-    def test_what_is_not_a_date_stays_unreadable(self):
+    def test_what_is_not_a_date_stops_the_import(self):
         cells = ("25.01/2026", "25.01.2026 abc", "25.01.26", "25.01.2026..")
         rows = "".join(f"{cell},Shop,-1.00\n" for cell in cells)
-        result = importing.import_file(csv_upload("Date,Payee,Amount\n" + rows), self.account)
-        self.assertEqual((result.created, result.unreadable), (0, len(cells)))
+        with self.assertRaisesMessage(
+            importing.ImportFileError, "Rows 2, 3, 4 and 5 have no date"
+        ):
+            importing.import_file(csv_upload("Date,Payee,Amount\n" + rows), self.account)
 
     def test_year_first_dates_may_use_slashes(self):
         self._import("Date,Payee,Memo,Amount\n2026/01/25,Shop,,-1.00\n")
@@ -453,12 +454,10 @@ class DateFormatDetectionTests(ImportTestCase):
         self._import('Date,Payee,Memo,Amount\n"  25/01/2026 ",Shop,,-1.00\n')
         self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))
 
-    def test_a_date_that_does_not_exist_is_unreadable_not_a_crash(self):
-        result = importing.import_file(
-            csv_upload("Date,Payee,Amount\n30/02/2026,Shop,-1.00\n32/01/2026,Shop,-1.00\n"),
-            self.account,
-        )
-        self.assertEqual((result.created, result.unreadable), (0, 2))
+    def test_a_date_that_does_not_exist_is_a_missing_date_not_a_crash(self):
+        text = "Date,Payee,Amount\n30/02/2026,Shop,-1.00\n32/01/2026,Shop,-1.00\n"
+        with self.assertRaisesMessage(importing.ImportFileError, "Rows 2 and 3 have no date"):
+            importing.import_file(csv_upload(text), self.account)
 
     def test_an_explicit_override_beats_auto_detection(self):
         # Would auto-detect as day-first (25 can only be a day); forcing
@@ -494,18 +493,12 @@ class ImportErrorTests(LoggedInWithAccountTestCase):
         self.assertFalse(ImportBatch.objects.exists())
 
     def test_unreadable_rows_are_counted_and_blank_lines_are_not(self):
-        content = (
-            b"Date,Payee,Memo,Amount\n"
-            b"03/09/2026,Shop,,-5.00\n"
-            b"someday,Shop,,-5.00\n"
-            b"04/09/2026,Shop,,lots\n"
-            b",,,\n"
-        )
+        content = b"Date,Payee,Memo,Amount\n03/09/2026,Shop,,-5.00\n04/09/2026,Shop,,lots\n,,,\n"
         response = self.upload("bank.csv", content)
         self.assertContains(
             response,
-            "Imported 1 transaction (0 duplicates skipped). 2 rows skipped - "
-            "unreadable date or amount, or a date outside 1900 to 2100.",
+            "Imported 1 transaction (0 duplicates skipped). 1 row skipped - "
+            "an amount that couldn&#x27;t be read, or too big.",
         )
 
     def test_a_bad_num_becomes_no_number_instead_of_a_crash(self):
@@ -542,7 +535,7 @@ class ImportFileTests(StashTestCase):
             "25/01/2026,Lidl,Food:Groceries,-12.50\n"
             "\n"
             "26/01/2026,Employer,Salary,1000\n"
-            "not a date,Lidl,,-1\n"
+            "27/01/2026,Lidl,,lots\n"
         )
         result = importing.import_file(upload, self.account)
 
@@ -603,11 +596,10 @@ class ImportFileTests(StashTestCase):
         )
         self.assertEqual(Transaction.objects.get().payee, lidl)
 
-    def test_a_row_naming_an_unknown_account_is_skipped(self):
-        result = importing.import_file(
-            csv_upload("Date,Account,Amount\n2026-01-05,Nowhere,-3.00\n"), self.account
-        )
-        self.assertEqual((result.created, result.unknown_account), (0, 1))
+    def test_a_row_naming_an_unknown_account_stops_the_import(self):
+        upload = csv_upload("Date,Account,Amount\n2026-01-05,Nowhere,-3.00\n")
+        with self.assertRaisesMessage(importing.ImportFileError, "Nothing was imported"):
+            importing.import_file(upload, self.account)
 
     def test_a_windows_1251_file_is_read_and_says_so(self):
         upload = csv_upload("Date,Payee,Amount\n2026-01-05,Магазин,-3.00\n", encoding="cp1251")
@@ -743,18 +735,6 @@ class ImportPageTests(StashTestCase):
 
 
 class ImportSummaryTests(StashTestCase):
-    def test_a_row_naming_an_unknown_account_has_its_own_sentence(self):
-        for count, rows in ((1, "1 row"), (2, "2 rows")):
-            with self.subTest(rows=rows):
-                summary = _import_summary(
-                    ImportResult(created=3, duplicates=0, unknown_account=count)
-                )
-                self.assertEqual(
-                    summary,
-                    "Imported 3 transactions (0 duplicates skipped). "
-                    f"{rows} skipped - named an account that doesn't exist yet.",
-                )
-
     def test_the_count_of_transactions_is_singular_for_one_and_plural_for_none(self):
         for created, words in ((0, "0 transactions"), (1, "1 transaction"), (2, "2 transactions")):
             with self.subTest(created=created):
@@ -777,15 +757,13 @@ class ImportSummaryTests(StashTestCase):
                 self.assertEqual(
                     _import_summary(ImportResult(created=3, unreadable=count)),
                     "Imported 3 transactions (0 duplicates skipped). "
-                    f"{rows} skipped - unreadable date or amount, "
-                    "or a date outside 1900 to 2100.",
+                    f"{rows} skipped - an amount that couldn't be read, or too big.",
                 )
 
     def test_every_part_comes_in_its_own_order_and_a_part_with_nothing_to_say_is_left_out(self):
         result = ImportResult(
             created=1,
             duplicates=2,
-            unknown_account=1,
             unreadable=1,
             date_format="mdy",
             encoding_note="The file was read as Windows-1251.",
@@ -793,8 +771,7 @@ class ImportSummaryTests(StashTestCase):
         self.assertEqual(
             _import_summary(result),
             "Imported 1 transaction (2 duplicates skipped). "
-            "1 row skipped - named an account that doesn't exist yet. "
-            "1 row skipped - unreadable date or amount, or a date outside 1900 to 2100. "
+            "1 row skipped - an amount that couldn't be read, or too big. "
             "Read dates as MM/DD/YYYY. The file was read as Windows-1251.",
         )
         self.assertNotIn("skipped -", _import_summary(ImportResult(created=1)))
@@ -804,3 +781,118 @@ class ImportSummaryTests(StashTestCase):
         self.assertTrue(
             _import_summary(ImportResult(date_format="odd")).endswith(" Read dates as odd.")
         )
+
+
+class MissingCellsTests(LoggedInWithAccountTestCase):
+    """R3: a missing date or account stops the import; a missing payee,
+    category or amount is asked about first."""
+
+    def post(self, text, *, account=True, confirm=False):
+        return post_import(
+            self.client,
+            self.account if account else None,
+            csv_upload(text),
+            confirm=confirm,
+            follow=True,
+        )
+
+    def test_a_complete_file_is_imported_without_a_question(self):
+        self.post(
+            f"Date,Account,Payee,Category,Amount\n2026-01-05,{self.account.name},Lidl,Food,-3\n",
+            account=False,
+        )
+
+        self.assertEqual(Transaction.objects.count(), 1)
+
+    def test_it_asks_and_imports_nothing_until_yes(self):
+        rows = "2026-01-05,Lidl,-3\n2026-01-06,Lidl,-4\n2026-01-07,,\n"
+
+        response = self.post("Date,Payee,Amount\n" + rows)
+
+        self.assertContains(
+            response,
+            "This file has no Category column, row 4 has no payee, and row 4 has no amount.",
+        )
+        self.assertContains(response, "imported as 0.00")
+        self.assertFalse(Transaction.objects.exists())
+        self.assertFalse(ImportBatch.objects.exists())
+
+        token = {"token": response.context["token"]}
+        self.client.post(reverse("finance:import_confirm"), token)
+
+        self.assertEqual(Transaction.objects.count(), 3)
+        self.assertEqual(Transaction.objects.get(date=date(2026, 1, 7)).amount, Decimal("0.00"))
+
+    def test_rows_with_no_amount_are_never_taken_for_duplicates(self):
+        text = "Date,Payee,Memo,Debit\n2026-01-05,Lidl,bread,3\n2026-01-05,Lidl,milk,4\n"
+
+        self.post(text, confirm=True)
+
+        self.assertEqual(
+            set(Transaction.objects.values_list("memo", flat=True)), {"bread", "milk"}
+        )
+
+    def test_saying_yes_twice_imports_once(self):
+        token = {"token": self.post("Date,Payee,Amount\n2026-01-05,Lidl,-3\n").context["token"]}
+
+        self.client.post(reverse("finance:import_confirm"), token)
+        again = self.client.post(reverse("finance:import_confirm"), token, follow=True)
+
+        self.assertEqual(ImportBatch.objects.count(), 1)
+        self.assertContains(again, "Choose the file again")
+
+    def test_a_made_up_token_imports_nothing(self):
+        response = self.client.post(
+            reverse("finance:import_confirm"), {"token": "made-up"}, follow=True
+        )
+
+        self.assertContains(response, "Choose the file again")
+
+    def test_from_the_import_page_a_file_needs_an_account_column(self):
+        response = self.post("Date,Payee,Amount\n2026-01-05,Lidl,-3\n", account=False)
+
+        self.assertContains(response, "This file has no Account column. Nothing was imported.")
+        self.assertFalse(Transaction.objects.exists())
+
+    def test_one_bad_row_names_every_problem_and_imports_nothing(self):
+        response = self.post(
+            f"Date,Account,Payee,Amount\n2026-01-05,{self.account.name},Lidl,-3\n\n,,Lidl,-4\n",
+            account=False,
+        )
+
+        self.assertContains(response, "Row 4 has no date")
+        self.assertContains(response, "and row 4 has no account.")
+        self.assertFalse(Transaction.objects.exists())
+
+    def test_ofx_is_refused_without_an_accounts_page_and_asked_about_on_one(self):
+        upload = SimpleUploadedFile("bank.ofx", OFX_FILE)
+        refused = post_import(self.client, None, upload, follow=True)
+        self.assertContains(refused, "Import file button")
+
+        upload = SimpleUploadedFile("bank.ofx", OFX_FILE)
+        asked = post_import(self.client, self.account, upload, confirm=False)
+        self.assertContains(asked, "OFX and QFX files carry no categories")
+
+    def test_a_file_for_two_accounts_gets_a_history_line_for_each(self):
+        savings = Account.objects.create(name="Savings")
+
+        response = self.post(
+            "Date,Account,Payee,Category,Amount\n"
+            f"2026-01-05,{self.account.name},Lidl,Food,-3\n"
+            "2026-01-06,savings,Lidl,Food,-4\n",
+            account=False,
+        )
+
+        self.assertEqual(
+            {(b.account, b.row_count) for b in ImportBatch.objects.all()},
+            {(self.account, 1), (savings, 1)},
+        )
+        self.assertRedirects(response, reverse("finance:import_transactions"))
+        self.assertContains(response, '<em class="item-name">Savings</em>')
+
+    def test_an_account_that_does_not_exist_in_the_address_is_not_found(self):
+        url = reverse("finance:import_transactions")
+
+        for value in ("999999", "abc"):
+            with self.subTest(value=value):
+                self.assertEqual(self.client.get(url, {"account": value}).status_code, 404)

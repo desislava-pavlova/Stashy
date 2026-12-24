@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView
 
@@ -18,6 +19,7 @@ from dateutil.relativedelta import relativedelta
 
 from .. import regional
 from ..forms.reminders import ReminderForm
+from ..markup import item_name
 from ..models import Reminder
 from ..tips import REMINDER_TIPS
 from ._helpers import CancelLinkMixin, safe_next
@@ -122,12 +124,16 @@ def reminder_edit(request, pk):
             saved = form.save()
             if has_connection and scope == "series":
                 saved.apply_to_series()
-            messages.success(request, "Reminder updated.")
+                updated = item_name(saved.series_name)
+            else:
+                updated = format_html("the {}", item_name(saved.readable_name))
+            messages.success(request, format_html("Updated {}.", updated))
             return redirect(cancel_url)
     else:
         form = ReminderForm(instance=reminder)
 
     context = {
+        "reminder": reminder,
         "form": form,
         "title": "Edit reminder",
         "scope": scope if has_connection else None,
@@ -155,13 +161,12 @@ def reminder_skip(request, pk):
     """Move a reminder past its current occurrence without creating a
     transaction (D6)."""
     reminder = get_object_or_404(Reminder, pk=pk)
-    label = str(reminder)
+    # Named before skip(), which moves the due date on.
+    skipped = item_name(reminder.readable_name)
     reminder.skip()
-    if reminder.frequency == Reminder.Frequency.ONE_TIME:
-        messages.success(request, f"Skipped {label}.")
-    else:
-        messages.success(
-            request,
-            f"Skipped {label}; moved it to {regional.format_date(reminder.next_due_date)}.",
-        )
+    message = format_html("Skipped the {}.", skipped)
+    if reminder.frequency != Reminder.Frequency.ONE_TIME:
+        next_date = regional.format_date(reminder.next_due_date)
+        message = format_html("{} The next one is on {}.", message, next_date)
+    messages.success(request, message)
     return redirect(_list_url(request))

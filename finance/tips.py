@@ -38,11 +38,14 @@ TRANSACTION_TIPS = [
 ]
 IMPORT_TIPS = [
     "CSV or XLSX columns recognized: Date, Num, Account, Payee, Category, Memo, Amount, "
-    "Reconciled - only Date needs a value; the rest can be left blank.",
+    "Reconciled. Every row needs a date and an account; Stashy asks before importing rows "
+    "without a payee, category or amount.",
     'A category that doesn\'t exist yet is created for you automatically - marked "auto" in '
     'the category list - and understands "Parent:Child" or "Parent > Child".',
-    "An Account column lets one file cover several accounts at once; a row naming an account "
-    "that doesn't exist yet is skipped rather than guessed at.",
+    "An Account column lets one file cover several accounts. Create the accounts first: a "
+    "file naming one that doesn't exist isn't imported.",
+    "OFX and QFX files, and files with no Account column, are imported from an account's page "
+    'with its "Import file" button.',
     'Leave Date format on "Detect automatically" unless Stashy gets it wrong for this '
     "particular file - it reads a sample of the dates first and only asks you to pick "
     "when it can't tell.",

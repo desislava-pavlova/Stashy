@@ -287,7 +287,9 @@ class CategoryUsageAndRecategorizeTests(LoggedInTestCase):
         messages = self._move(
             transaction_id=["abc", self.txns[1].pk, "²"], move_to=self.household.pk
         )
-        self.assertEqual(messages, ["Moved 1 transaction to Household."])
+        self.assertEqual(
+            messages, ['Moved 1 transaction to <em class="item-name">Household</em>.']
+        )
         self.txns[1].refresh_from_db()
         self.assertEqual(self.txns[1].category, self.household)
 
@@ -304,7 +306,9 @@ class CategoryUsageAndRecategorizeTests(LoggedInTestCase):
             transaction_id=[self.txns[0].pk, elsewhere.pk, "9" * 30, "9" * 4301],
             move_to=self.household.pk,
         )
-        self.assertEqual(messages, ["Moved 1 transaction to Household."])
+        self.assertEqual(
+            messages, ['Moved 1 transaction to <em class="item-name">Household</em>.']
+        )
         elsewhere.refresh_from_db()
         self.txns[0].refresh_from_db()
         self.assertEqual((elsewhere.category, self.txns[0].category), (travel, self.household))
@@ -314,7 +318,9 @@ class CategoryUsageAndRecategorizeTests(LoggedInTestCase):
             transaction_id=[self.txns[0].pk, self.txns[1].pk, self.txns[2].pk],
             move_to=self.household.pk,
         )
-        self.assertEqual(messages, ["Moved 3 transactions to Household."])
+        self.assertEqual(
+            messages, ['Moved 3 transactions to <em class="item-name">Household</em>.']
+        )
 
     def test_a_destination_that_is_the_category_itself_moves_nothing(self):
         messages = self._move(transaction_id=[self.txns[0].pk], move_to=self.groceries.pk)

@@ -8,6 +8,7 @@ view reads the request and picks the template.
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils.html import format_html
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .. import regional
@@ -20,6 +21,7 @@ from ..forms.accounts import (
     TransferForm,
 )
 from ..limits import MAX_AMOUNT
+from ..markup import item_name
 from ..models import Account, grouped_accounts
 from ..money import ZERO
 from ..services import reconciliation
@@ -117,9 +119,8 @@ def account_transfer(request, pk):
         if form.is_valid():
             form.save()
             amount = format_money(form.cleaned_data["amount"], account.currency)
-            messages.success(
-                request, f"Transferred {amount} to {form.cleaned_data['to_account'].name}."
-            )
+            to_account = item_name(form.cleaned_data["to_account"].name)
+            messages.success(request, format_html("Transferred {} to {}.", amount, to_account))
             return redirect("finance:account_detail", pk=account.pk)
     else:
         form = TransferForm(from_account=account)
@@ -223,9 +224,12 @@ def _reconcile_finish(request, account):
         )
         return render(request, "finance/accounts/account_reconcile_review.html", context)
 
-    messages.success(
-        request, f"{account.name} reconciled to {regional.format_date(statement_date)}."
+    message = format_html(
+        "{} is reconciled up to {}.",
+        item_name(account.name),
+        regional.format_date(statement_date),
     )
+    messages.success(request, message)
     return redirect("finance:account_detail", pk=account.pk)
 
 

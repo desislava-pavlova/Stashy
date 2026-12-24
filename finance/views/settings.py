@@ -280,5 +280,9 @@ def backup_restore(request):
     else:
         form = CurrentPinForm(profile=profile)
 
-    context = {"backup": backup_path.name, "form": form}
+    context = {
+        "backup": backup_path.name,
+        "made_at": finance_backup.backup_time(backup_path),
+        "form": form,
+    }
     return render(request, "finance/settings/backup_restore_confirm.html", context)

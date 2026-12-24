@@ -237,6 +237,8 @@ class RenderCheckTests(LoggedInWithAccountTestCase):
             # JSON.
             "api_payee_autofill",
             "api_payee_list",
+            # POST only.
+            "import_confirm",
             # A file.
             "export_accounts",
             "export_categories",
@@ -703,3 +705,39 @@ class SidebarAdminLinkTests(LoggedInWithAccountTestCase):
         html = response.content.decode()
         self.assertIn("Admin &amp; Audit Log", html)
         self.assertIn('target="_blank"', html)
+
+
+class ItemNamesOnPagesTests(LoggedInWithAccountTestCase):
+    """R20: a name inside a sentence is in italics, and escaped."""
+
+    def test_a_delete_page_says_what_kind_of_thing_it_deletes(self):
+        payee = Payee.objects.create(name="<b>Lidl</b>")
+
+        response = self.client.get(reverse("finance:payee_delete", args=[payee.pk]))
+
+        self.assertContains(
+            response, 'Delete the payee <em class="item-name">&lt;b&gt;Lidl&lt;/b&gt;</em>?'
+        )
+
+    def test_a_repeating_reminder_is_deleted_as_all_reminders(self):
+        reminder = Reminder.objects.create(
+            account=self.account,
+            payee=Payee.objects.create(name="Lidl"),
+            next_due_date=timezone.localdate(),
+            frequency=Reminder.Frequency.MONTHLY,
+        )
+
+        response = self.client.get(reverse("finance:reminder_delete", args=[reminder.pk]))
+
+        self.assertContains(response, 'Delete <em class="item-name">all reminders for Lidl</em>?')
+
+    def test_a_message_after_a_redirect_keeps_its_italics(self):
+        savings = Account.objects.create(name="Savings", currency=self.account.currency)
+
+        response = self.client.post(
+            reverse("finance:account_transfer", args=[self.account.pk]),
+            {"to_account": savings.pk, "amount": "1.00", "date": "05/11/2026"},
+            follow=True,
+        )
+
+        self.assertContains(response, 'to <em class="item-name">Savings</em>.')

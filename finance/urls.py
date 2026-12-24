@@ -82,6 +82,7 @@ urlpatterns = [
     path("reminders/<int:pk>/skip/", reminders.reminder_skip, name="reminder_skip"),
     # Import
     path("import/", imports.import_transactions, name="import_transactions"),
+    path("import/confirm/", imports.import_confirm, name="import_confirm"),
     # Export
     path("transactions/export/", exports.export_transactions, name="export_transactions"),
     path("accounts/export/", exports.export_accounts, name="export_accounts"),

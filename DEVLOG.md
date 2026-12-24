@@ -7426,3 +7426,64 @@ No model, migration or stored value changed, so no stash needed a backup.
 **What to check:** restart `Stashy.bat`, then: Reports in light mode (brown lines, dots on top of the bars, a period with no data); Accounts (columns in line); Payees (buttons side by side); Settings → Backups (where long names wrap); any page's Export button.
 
 **Files touched:** `finance/static/finance/css/stashy.css`, `js/reports.js`, `finance/templatetags/stashy_format.py`, templates `accounts/account_list.html`, `includes/export_dropdown.html`, `payees/payee_list.html`, `reports/report_card_header.html`, `reports/reports.html`, `settings/settings.html`, `scripts/dev/js_checks/run.js` and `mutate.py`, two test modules, `CLAUDE.md`, plans 04, 05 and README, this log.
+
+## 24/12/2026: Savings rows, names in words, and a stricter import (plan 04: R7, R20, R3)
+
+**What changed**
+
+- **R7.** Income & expense by category now closes with Income total, Expense
+  total, Net total and Savings rate, for every period, on the page and in the
+  file.
+- **R20.** An item named in a sentence reads like words and stands out in
+  italics: "34.47 € to Lidl on 05/11/2026", "all reminders for Lidl for Food >
+  Groceries".
+- **R3.** The Import page has no Account box. The file says which account each
+  row is for; an account's own Import file button fills in the rows that don't.
+  A missing date or account stops the whole import. A missing payee, category or
+  amount is listed, and Stashy asks before importing.
+
+**Why the code is like this**
+
+- The closing figures are worked out in `income_expense_report_rows()` and
+  added to the table the page and the export share, so they can't differ.
+- `__str__` keeps the short "date | payee | amount" form, because the audit log
+  and admin want it. Sentences use a second property, `readable_name`.
+- Messages are built with `format_html`, which escapes the name and keeps the
+  `<em>`. A payee called `<b>` shows as text.
+- A transfer's two legs are each filed under their own account, so the leg
+  doesn't say where the money went. The name is read from the matching leg
+  (same day, opposite amount), which survives a rename; the memo only breaks a
+  tie.
+- Import is now two steps, reading and saving, so there is a point where
+  nothing has been written and Stashy can ask. While it waits, the file sits in
+  the local-memory cache, not in a folder: no bank data is left on disk. A
+  restart forgets it, and you choose the file again.
+- A file for several accounts gets one history line per account. One line
+  listing them would have needed a database change for little gain.
+- An amount that is there but unreadable is still left out and counted, never
+  turned into 0.00: that would invent a figure.
+- A row with no amount is never treated as a duplicate (found in review). Two
+  different rows with the same day and payee both became 0.00, looked the same,
+  and one was silently dropped. The price is that importing the file twice adds
+  them twice, which you can see and delete; a lost row you can't.
+
+**A teaching note.** "Check everything, then write" is easier to get right than
+"write, then undo". `read_file()` collects every problem across all rows before
+raising, so one message names them all, and there is nothing to roll back.
+
+**What to check**
+
+- Reports → Income & expense: the four closing rows, with and without a
+  subtotal; "—" for a period with no income.
+- Delete a payee, a transaction and a repeating reminder; skip a reminder; make
+  a transfer: the names read as words, in italics.
+- Import from an account's page: a file with no Category column asks first.
+  Cancel imports nothing.
+- Import page: a file with no Account column is refused.
+
+**Files touched:** `finance/{reporting,report_tables,models,backup,markup,tips,urls}.py`,
+`finance/forms/imports.py`, `finance/services/importing.py`,
+`finance/views/{accounts,categories,exports,imports,reminders,settings,transactions}.py`,
+`finance/templatetags/stashy_format.py`, templates under
+`finance/templates/finance/` (reports, delete and reminder pages, imports,
+restore, category usage), tests, `README.md`, `CLAUDE.md`, plan 04.

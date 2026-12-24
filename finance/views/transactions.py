@@ -13,6 +13,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DeleteView
 
@@ -26,6 +27,7 @@ from ..filters import filtered_transactions
 from ..forms.filters import DateRangeFilterForm
 from ..forms.transactions import TransactionForm
 from ..ids import as_id
+from ..markup import item_name
 from ..models import Account, Category, Reminder, Transaction, grouped_categories
 from ..money import to_cent
 from ..reporting import EARLIEST_RANGE_KEY
@@ -230,13 +232,13 @@ def _enter_reminder(request, reminder, txn, next_url):
     # Named before mark_entered(): it moves a recurring reminder's due
     # date on, and the message must say which date was paid (the same
     # order reminder_skip uses).
-    label = str(reminder)
+    entered = item_name(reminder.readable_name)
     reminder.mark_entered(txn)
-    if reminder.frequency == Reminder.Frequency.ONE_TIME:
-        messages.success(request, f"Entered {label}.")
-    else:
-        moved_to = regional.format_date(reminder.next_due_date)
-        messages.success(request, f"Entered {label} and moved it to {moved_to}.")
+    message = format_html("Entered the {}.", entered)
+    if reminder.frequency != Reminder.Frequency.ONE_TIME:
+        next_date = regional.format_date(reminder.next_due_date)
+        message = format_html("{} The next one is on {}.", message, next_date)
+    messages.success(request, message)
     return redirect(next_url or "finance:reminder_list")
 
 

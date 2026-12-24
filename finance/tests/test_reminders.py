@@ -190,7 +190,7 @@ class EnterOpensAPrefilledFormTests(LoggedInWithAccountTestCase):
         response = self._enter(self.reminder)
         self.assertEqual(
             [str(m) for m in response.context["messages"]],
-            ["Entered 01/10/2026 | Landlord | -500.00 and moved it to 01/11/2026."],
+            [f"Entered the {named('01/10/2026', ' for Rent')}. The next one is on 01/11/2026."],
         )
 
     def test_the_message_for_a_one_time_reminder_has_no_move(self):
@@ -206,7 +206,7 @@ class EnterOpensAPrefilledFormTests(LoggedInWithAccountTestCase):
         response = self._enter(one_time)
         self.assertEqual(
             [str(m) for m in response.context["messages"]],
-            ["Entered 01/10/2026 | Landlord | -500.00."],
+            [f"Entered the {named('01/10/2026', ' for Rent')}."],
         )
 
     def test_entering_one_occurrence_names_it_and_leaves_the_series_where_it_is(self):
@@ -226,7 +226,7 @@ class EnterOpensAPrefilledFormTests(LoggedInWithAccountTestCase):
         response = self._enter(november, on="01/11/2026")
         self.assertEqual(
             [str(m) for m in response.context["messages"]],
-            ["Entered 01/11/2026 | Landlord | -500.00."],
+            [f"Entered the {named('01/11/2026', ' for Rent')}."],
         )
         head.refresh_from_db()
         november.refresh_from_db()
@@ -500,6 +500,12 @@ class ReminderDeleteWarningTests(LoggedInWithAccountTestCase):
         self.assertFalse(Reminder.objects.filter(pk__in=occurrence_ids).exists())
 
 
+def named(due_date, category=""):
+    """The landlord's reminder due on `due_date`, as a message names
+    it."""
+    return f'<em class="item-name">reminder for Landlord on {due_date}{category}</em>'
+
+
 class ReminderEditScopeTests(LoggedInWithAccountTestCase):
     @classmethod
     def setUpTestData(cls):
@@ -518,17 +524,17 @@ class ReminderEditScopeTests(LoggedInWithAccountTestCase):
             account=self.account, amount=Decimal("5.00"), next_due_date=date(2026, 9, 25)
         )
         response = self.client.get(reverse("finance:reminder_edit", args=[solo.pk]))
-        self.assertNotContains(response, "Just this occurrence")
+        self.assertNotContains(response, "Just the ")
         self.assertContains(response, 'id="id_amount"')
 
     def test_a_series_head_shows_the_scope_prompt(self):
         response = self.client.get(reverse("finance:reminder_edit", args=[self.root.pk]))
-        self.assertContains(response, "Just this occurrence")
-        self.assertContains(response, "The whole series")
+        self.assertContains(response, "Just the ")
+        self.assertContains(response, "All reminders")
 
     def test_an_occurrence_also_shows_the_scope_prompt(self):
         response = self.client.get(reverse("finance:reminder_edit", args=[self.november.pk]))
-        self.assertContains(response, "Just this occurrence")
+        self.assertContains(response, "Just the ")
 
     def test_this_occurrence_only_changes_that_one_row(self):
         payee = Payee.objects.create(name="New Payee")
@@ -628,9 +634,11 @@ class ReminderDeleteTitleTests(LoggedInWithAccountTestCase):
             next_due_date=date(2026, 9, 20),
         )
         response = self.client.get(reverse("finance:reminder_delete", args=[reminder.pk]))
-        self.assertContains(response, "Delete Income reminder for Landlord?")
+        self.assertContains(
+            response, 'Delete the <em class="item-name">reminder for Landlord on 20/09/2026</em>?'
+        )
 
-    def test_falls_back_to_category_then_a_generic_label(self):
+    def test_leaves_out_what_the_reminder_does_not_have(self):
         rent = Category.objects.create(name="Rent", category_type=Category.CategoryType.EXPENSE)
         reminder = Reminder.objects.create(
             account=self.account,
@@ -645,7 +653,7 @@ class ReminderDeleteTitleTests(LoggedInWithAccountTestCase):
             account=self.account, amount=Decimal("1"), next_due_date=date(2026, 9, 20)
         )
         response = self.client.get(reverse("finance:reminder_delete", args=[bare.pk]))
-        self.assertContains(response, "this account")
+        self.assertContains(response, '<em class="item-name">reminder on 20/09/2026</em>')
 
     def test_delete_page_is_centered_not_left_hugging(self):
         reminder = Reminder.objects.create(
@@ -778,12 +786,17 @@ class ReminderSkipMessageTests(LoggedInWithAccountTestCase):
     def test_a_recurring_reminder_names_the_date_skipped_and_the_date_it_moved_to(self):
         messages = self._skip(frequency="monthly", end_date=date(2026, 12, 1))
         self.assertEqual(
-            messages, ["Skipped 01/10/2026 | Reminder | -10.00; moved it to 01/11/2026."]
+            messages,
+            [
+                'Skipped the <em class="item-name">reminder on 01/10/2026</em>. '
+                "The next one is on 01/11/2026."
+            ],
         )
 
     def test_a_one_time_reminder_has_no_move(self):
         self.assertEqual(
-            self._skip(frequency="one_time"), ["Skipped 01/10/2026 | Reminder | -10.00."]
+            self._skip(frequency="one_time"),
+            ['Skipped the <em class="item-name">reminder on 01/10/2026</em>.'],
         )
 
 

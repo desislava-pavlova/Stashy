@@ -28,7 +28,7 @@ from dateutil.relativedelta import relativedelta
 from audit.context import system_action
 
 from . import regional
-from .currency import CURRENCY_CHOICES, DEFAULT_CURRENCY
+from .currency import CURRENCY_CHOICES, DEFAULT_CURRENCY, format_money
 from .limits import (
     AMOUNT_DECIMAL_PLACES,
     AMOUNT_MAX_DIGITS,
@@ -251,6 +251,8 @@ class Account(models.Model):
     class Meta:
         ordering = ["name"]
 
+    readable_kind = "account"
+
     def __str__(self):
         return self.name
 
@@ -271,6 +273,10 @@ class Account(models.Model):
 
     def get_absolute_url(self):
         return reverse("finance:account_detail", args=[self.pk])
+
+    @property
+    def readable_name(self):
+        return self.name
 
     @classmethod
     def from_db(cls, db, field_names, values, **kwargs):
@@ -444,6 +450,8 @@ class Category(models.Model):
             ),
         ]
 
+    readable_kind = "category"
+
     def __str__(self):
         return self.full_name
 
@@ -451,6 +459,10 @@ class Category(models.Model):
         self.name_key = name_key(self.name)
         kwargs["update_fields"] = _with_name_key(kwargs.get("update_fields"))
         super().save(*args, **kwargs)
+
+    @property
+    def readable_name(self):
+        return self.full_name
 
     @property
     def full_name(self):
@@ -650,6 +662,8 @@ class Payee(models.Model):
         ordering = ["name_key"]  # see Category.Meta.ordering
         constraints = [models.UniqueConstraint(fields=["name_key"], name="unique_payee_name_ci")]
 
+    readable_kind = "payee"
+
     def __str__(self):
         return self.name
 
@@ -657,6 +671,10 @@ class Payee(models.Model):
         self.name_key = name_key(self.name)
         kwargs["update_fields"] = _with_name_key(kwargs.get("update_fields"))
         super().save(*args, **kwargs)
+
+    @property
+    def readable_name(self):
+        return self.name
 
     def clean(self):
         super().clean()
@@ -856,6 +874,57 @@ class Transaction(models.Model):
         if self._state.adding and self.transaction_number is None:
             self.transaction_number = self.next_number(self.date)
         super().save(*args, **kwargs)
+
+    # A sentence needs no "the transaction" in front of its name.
+    readable_kind = ""
+
+    @property
+    def readable_name(self):
+        """The transaction in words, for a sentence: "34.47 € to Lidl
+        on 05/11/2026". "to" or "from" says which way the money went,
+        so the amount has no minus. __str__ keeps the short form for
+        the audit log."""
+        payee = self.display_payee
+        key = name_key(payee)
+        currency = self.account.currency
+        if key == name_key(Payee.OPENING_BALANCE):
+            # A debt as the opening balance keeps its minus.
+            amount = format_money(self.amount, currency)
+            return f"opening balance of {self.account.name}, {amount}"
+
+        amount = format_money(abs(self.amount), currency)
+        direction = "to" if self.amount < 0 else "from"
+        when = regional.format_date(self.date)
+        if key == name_key(Payee.TRANSFER_MONEY):
+            other = self._other_side_of_transfer()
+            if other:
+                return f"{amount} transfer {direction} {other} on {when}"
+            return f"{amount} transfer {direction} another account on {when}"
+        if key == name_key(Payee.RECONCILIATION_ADJUSTMENT):
+            return f"reconciliation adjustment of {amount} on {when}"
+        if payee:
+            return f"{amount} {direction} {payee} on {when}"
+        if self.category_id:
+            return f"{amount} for {self.category.full_name} on {when}"
+        return f"{amount} in {self.account.name} on {when}"
+
+    def _other_side_of_transfer(self):
+        """The other account's name, or "" if it can't be told. A
+        transfer made by Stashy files each leg under its own account, so
+        the other one is found by its matching leg: same day, opposite
+        amount. The memo Stashy wrote only settles it when two such legs
+        match."""
+        other = self.category.account if self.category_id else None
+        if other and other.pk != self.account_id:
+            return other.name
+        legs = Transaction.objects.filter(
+            date=self.date, amount=-self.amount, payee_id=self.payee_id
+        ).exclude(account_id=self.account_id)
+        names = set(legs.values_list("account__name", flat=True))
+        if len(names) == 1:
+            return names.pop()
+        written = self.memo.removeprefix("Transfer to ").removeprefix("Transfer from ")
+        return written if written in names else ""
 
     @property
     def display_payee(self):
@@ -1083,6 +1152,33 @@ class Reminder(models.Model):
             super().save(*args, **kwargs)
             if regenerate:
                 self.regenerate_occurrences(previous_due_date=previous_due_date)
+
+    readable_kind = ""
+
+    @property
+    def readable_name(self):
+        """This one reminder in words: "reminder for Lidl on 05/11/2026
+        for Food > Groceries", leaving out what it doesn't have."""
+        payee, category = self._for_payee_and_category()
+        return f"reminder{payee} on {regional.format_date(self.next_due_date)}{category}"
+
+    @property
+    def series_name(self):
+        """The whole series in words, which has no date of its own."""
+        payee, category = self._for_payee_and_category()
+        return f"all reminders{payee}{category}" if payee or category else "all reminders here"
+
+    def _for_payee_and_category(self):
+        """(" for Lidl", " for Food"), each "" when it has none."""
+        payee = f" for {self.payee.name}" if self.payee_id else ""
+        category = f" for {self.category.full_name}" if self.category_id else ""
+        return payee, category
+
+    @property
+    def stands_for_a_series(self):
+        """True for a repeating reminder itself, not for one of the
+        dates it generated: deleting it deletes the series."""
+        return self.series_id is None and self.frequency != self.Frequency.ONE_TIME
 
     def _stored_due_date(self):
         """The due date saved in the database right now, or None for a

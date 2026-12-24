@@ -1,5 +1,6 @@
 {% extends "finance/delete_page.html" %}
-{% block delete_title %}Delete {{ object.get_reminder_type_display }} reminder for {{ object.payee.name|default:object.category|default:"this account" }}?{% endblock %}
+{% load stashy_format %}
+{% block delete_title %}Delete {% if object.stands_for_a_series %}{{ object.series_name|item_name }}{% else %}the {{ object.readable_name|item_name }}{% endif %}?{% endblock %}
 {% block delete_warning %}
 {% if occurrence_count %}
 <div class="alert alert-warning">

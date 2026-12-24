@@ -20,7 +20,7 @@
     <a href="{% url 'finance:account_transfer' account.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left-right me-1"></i>Transfer</a>
     <a href="{% url 'finance:account_reconcile' account.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-square me-1"></i>Reconcile</a>
     <a href="{% url 'finance:account_edit' account.pk %}" class="btn btn-outline-secondary btn-sm">Edit account</a>
-    <a href="{% url 'finance:import_transactions' %}" class="btn btn-outline-secondary btn-sm">Import file</a>
+    <a href="{% url 'finance:import_transactions' %}?account={{ account.pk }}" class="btn btn-outline-secondary btn-sm">Import file</a>
     <span class="text-muted small ms-auto">{{ transaction_count|money:0 }} transaction{{ transaction_count|pluralize }}{% if page_obj.has_other_pages %} · showing {{ page_obj.start_index|money:0 }}–{{ page_obj.end_index|money:0 }}{% endif %}</span>
 </div>
 {% include "finance/includes/pager.html" with extra_class="mb-2" %}

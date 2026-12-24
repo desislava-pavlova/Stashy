@@ -1477,3 +1477,50 @@ class EmptyReportCardsTests(LoggedInWithAccountTestCase):
             with self.subTest(chart=chart):
                 self.assertNotContains(page, f'id="{chart}Chart"')
         self.assertContains(page, "No activity in this period.", count=3)
+
+
+class IncomeExpenseSummaryRowsTests(LoggedInWithAccountTestCase):
+    """R7: Income total, Expense total, Net total and Savings rate."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        salary = Category.objects.create(name="Salary", category_type=INCOME)
+        food = Category.objects.create(name="Food", category_type=EXPENSE)
+        for category, when, amount in (
+            (salary, date(2026, 1, 5), "1000.00"),
+            (food, date(2026, 1, 6), "-250.00"),
+            (food.create_subcategory("Fruit"), date(2026, 1, 7), "-50.00"),
+            (food, date(2026, 2, 6), "-40.00"),
+        ):
+            Transaction.objects.create(
+                account=cls.account, date=when, category=category, amount=Decimal(amount)
+            )
+
+    QUERY = {"range": "custom", "start": "01/01/2026", "end": "28/02/2026", "subtotal": "month"}
+
+    def test_each_period_has_its_totals_and_savings_rate(self):
+        table = self.client.get(reverse("finance:reports"), self.QUERY).context[
+            "income_expense_table"
+        ]
+        summary = table["summary"]
+        self.assertEqual(summary["income"]["values"], [Decimal("1000.00"), Decimal("0.00")])
+        self.assertEqual(summary["income"]["total"], Decimal("1000.00"))
+        self.assertEqual(summary["expense"]["values"], [Decimal("300.00"), Decimal("40.00")])
+        self.assertEqual(summary["expense"]["total"], Decimal("340.00"))
+        self.assertEqual(table["totals"]["total"], Decimal("660.00"))
+        # February has no income, so no rate.
+        self.assertEqual(summary["rate"]["values"], [Decimal("70.0"), None])
+        self.assertEqual(summary["rate"]["total"], Decimal("66.0"))
+
+    def test_the_page_and_the_file_close_with_the_same_four_rows(self):
+        labels = ["Income total", "Expense total", "Net total", "Savings rate"]
+        page = self.client.get(reverse("finance:reports"), self.QUERY).content.decode()
+        foot = re.search(r"incexp-.*?<tfoot>(.*?)</tfoot>", page, re.S).group(1)
+        self.assertEqual(re.findall(r"<tr[^>]*>\s*<td>([^<]*)</td>", foot), labels)
+
+        url = reverse("finance:export_report", args=["income-expense"])
+        rows = csv_rows(self.client.get(url, self.QUERY))
+        self.assertEqual([row[0] for row in rows[-4:]], [*labels[:3], "Savings rate (%)"])
+        self.assertEqual(rows[-3][1:], ["300.00", "40.00", "340.00"])
+        self.assertEqual(rows[-1][1:], ["70.00", "", "66.00"])

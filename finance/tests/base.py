@@ -111,11 +111,18 @@ def csv_upload(text, name="bank.csv", encoding="utf-8"):
     return SimpleUploadedFile(name, text.encode(encoding), content_type="text/csv")
 
 
-def post_import(client, account, upload, *, follow=False, **form_data):
-    """Posts `upload` to the import page for `account`. `form_data` adds
-    to the form, say date_format="mdy"."""
-    data = {"account": account.pk, "file": upload, **form_data}
-    return client.post(reverse("finance:import_transactions"), data, follow=follow)
+def post_import(client, account, upload, *, follow=False, confirm=True, **form_data):
+    """Posts `upload` to the import page opened from `account`'s page,
+    and answers "yes" if it asks (unless `confirm` is False).
+    `form_data` adds to the form, say date_format="mdy"."""
+    url = reverse("finance:import_transactions")
+    if account:
+        url += f"?account={account.pk}"
+    response = client.post(url, {"file": upload, **form_data}, follow=follow)
+    if confirm and response.status_code == 200 and "token" in (response.context or {}):
+        token = {"token": response.context["token"]}
+        response = client.post(reverse("finance:import_confirm"), token, follow=follow)
+    return response
 
 
 def ofx_file(posted="20260105", amount="-12.50"):

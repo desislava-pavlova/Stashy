@@ -676,29 +676,27 @@ class NextNumberLimitTests(LoggedInWithAccountTestCase):
 
 
 class ImportLimitTests(LoggedInWithAccountTestCase):
-    """A row the stored limits would refuse is "unreadable", like a row
-    with a bad date, and nothing else about the file changes."""
+    """A date outside the stored limits counts as missing and stops the
+    import; an amount outside them leaves its row out."""
 
     def import_csv(self, rows):
         text = "Date,Num,Payee,Amount\n" + "\n".join(rows) + "\n"
         return import_file(csv_upload(text), self.account, date_format="dmy")
 
-    def test_a_row_dated_outside_the_limits_is_unreadable(self):
-        result = self.import_csv(
-            [
-                "05/01/2026,,Good,10.00",
-                "31/12/1899,,Old,10.00",
-                "01/01/2101,,Future,10.00",
-                "01/09/0026,,Typo,10.00",
-                "01/01/1900,,First,10.00",
-                "31/12/2100,,Last,10.00",
-            ]
-        )
-        self.assertEqual((result.created, result.unreadable), (3, 3))
-        self.assertEqual(
-            set(Transaction.objects.values_list("payee__name", flat=True)),
-            {"Good", "First", "Last"},
-        )
+    def test_a_date_outside_the_limits_stops_the_import(self):
+        rows = [
+            "05/01/2026,,Good,10.00",
+            "31/12/1899,,Old,10.00",
+            "01/01/2101,,Future,10.00",
+            "01/09/0026,,Typo,10.00",
+        ]
+        with self.assertRaisesMessage(importing.ImportFileError, "Rows 3, 4 and 5 have no date"):
+            self.import_csv(rows)
+        self.assertFalse(Transaction.objects.exists())
+
+    def test_the_first_and_last_dates_allowed_are_imported(self):
+        result = self.import_csv(["01/01/1900,,First,10.00", "31/12/2100,,Last,10.00"])
+        self.assertEqual(result.created, 2)
 
     def test_an_amount_too_big_to_store_is_unreadable_not_an_error_page(self):
         """Thirty digits ended the whole import in an error page."""
@@ -748,15 +746,15 @@ class ImportLimitTests(LoggedInWithAccountTestCase):
             ("ymd", "2100-12-31", ("1899-12-31", "2101-01-01", "0026-09-01")),
         ):
             with self.subTest(date_format=date_format):
-                Transaction.objects.all().delete()
-                rows = [
-                    f"{inside},,Last,1.00",
-                    *(f"{text},,Outside {text},1.00" for text in outside),
-                ]
-                text = "Date,Num,Payee,Amount\n" + "\n".join(rows) + "\n"
-                result = import_file(csv_upload(text), self.account, date_format=date_format)
-                self.assertEqual((result.created, result.unreadable), (1, len(outside)))
-                self.assertEqual(Transaction.objects.get().date, date(2100, 12, 31))
+                text = "Date,Num,Payee,Amount\n"
+                for text_date in outside:
+                    with self.assertRaisesMessage(importing.ImportFileError, "Row 2 has no date"):
+                        upload = csv_upload(f"{text}{text_date},,Outside,1.00\n")
+                        import_file(upload, self.account, date_format=date_format)
+                upload = csv_upload(f"{text}{inside},,Last {date_format},1.00\n")
+                import_file(upload, self.account, date_format=date_format)
+                added = Transaction.objects.get(payee__name=f"Last {date_format}")
+                self.assertEqual(added.date, date(2100, 12, 31))
 
     def test_an_excel_file_is_held_to_the_same_limits(self):
         workbook = Workbook()
@@ -769,27 +767,25 @@ class ImportLimitTests(LoggedInWithAccountTestCase):
             (date(2101, 1, 1), "Future"),
         ):
             workbook.active.append([on, payee, 10])
-        workbook.active.append([date(2026, 1, 6), "Huge", int(HUGE_AMOUNT)])
         buffer = io.BytesIO()
         workbook.save(buffer)
+        upload = SimpleUploadedFile("bank.xlsx", buffer.getvalue())
 
-        result = import_file(SimpleUploadedFile("bank.xlsx", buffer.getvalue()), self.account)
-
-        self.assertEqual((result.created, result.unreadable), (1, 3))
+        with self.assertRaisesMessage(importing.ImportFileError, "Rows 3 and 4 have no date"):
+            import_file(upload, self.account)
+        self.assertFalse(Transaction.objects.exists())
 
     def test_an_ofx_file_is_held_to_the_same_limits(self):
-        for posted, amount, created, unreadable in (
-            ("20260105", "-12.50", 1, 0),
-            ("18991231", "-12.50", 0, 1),
-            ("21010101", "-12.50", 0, 1),
-            ("20260105", HUGE_AMOUNT, 0, 1),
-        ):
-            with self.subTest(posted=posted, amount=amount[:10]):
-                Transaction.objects.all().delete()
-                result = import_file(
-                    SimpleUploadedFile("bank.ofx", ofx_file(posted, amount)), self.account
-                )
-                self.assertEqual((result.created, result.unreadable), (created, unreadable))
+        for posted in ("18991231", "21010101"):
+            with self.subTest(posted=posted):
+                upload = SimpleUploadedFile("bank.ofx", ofx_file(posted))
+                with self.assertRaisesMessage(importing.ImportFileError, "has no date"):
+                    import_file(upload, self.account)
+        upload = SimpleUploadedFile("bank.ofx", ofx_file("20260105", HUGE_AMOUNT))
+
+        result = import_file(upload, self.account)
+
+        self.assertEqual((result.created, result.unreadable), (0, 1))
 
 
 class AdminLimitTests(LoggedInAsSuperuserTestCase):

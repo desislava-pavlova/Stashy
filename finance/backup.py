@@ -63,6 +63,11 @@ def _parse_stamp(path):
     return datetime.fromtimestamp(path.stat().st_mtime)
 
 
+def backup_time(path):
+    """When a backup was made, by the computer's clock."""
+    return _parse_stamp(Path(path))
+
+
 def _tag(path):
     match = _NAME_RE.match(path.stem)
     return match.group("tag") if match else None

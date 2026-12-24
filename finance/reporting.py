@@ -756,6 +756,48 @@ def income_expense_vs_average_report_rows(
     return table
 
 
+def income_expense_report_rows(start, end, subtotal="", account=None, rates=None):
+    """The Income & expense table: every category's row, and under
+    "summary" the closing figures for each column: income, spending
+    (shown positive, as the vs-average table's Summary shows it) and the
+    savings rate, None where there was no income. "totals" stays the
+    net."""
+    table = category_report_rows(start, end, subtotal=subtotal, account=account, rates=rates)
+    if not table["totals"]:
+        return table
+    width = len(table["totals"]["values"])
+
+    def column_sums(group_key):
+        """The main categories of one group added up, per column."""
+        rows = [
+            row["values"]
+            for group in table["groups"]
+            if group["key"] == group_key
+            for row in group["rows"]
+            if not row["is_child"]
+        ]
+        return [sum((values[i] for values in rows), ZERO) for i in range(width)]
+
+    income = column_sums("income")
+    spending = [_as_shown(value, expense_only=True) for value in column_sums("expense")]
+
+    def summary_line(values):
+        return {
+            "values": [to_cent(value) for value in values],
+            "total": to_cent(sum(values, ZERO)),
+        }
+
+    table["summary"] = {
+        "income": summary_line(income),
+        "expense": summary_line(spending),
+        "rate": {
+            "values": [savings_rate(i, s) for i, s in zip(income, spending, strict=True)],
+            "total": savings_rate(sum(income, ZERO), sum(spending, ZERO)),
+        },
+    }
+    return table
+
+
 def _with_parents(category_ids):
     """The categories with these ids, plus each one's parent, by id."""
     categories = {

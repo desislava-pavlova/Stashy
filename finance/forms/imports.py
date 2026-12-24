@@ -1,13 +1,13 @@
-"""The import page's upload form: which account, which file and how
-its dates are written. Reading the file is services/importing.py's job,
-so this form only checks what was picked.
+"""The import page's upload form: which file and how its dates are
+written. The file itself says which account each row is for. Reading
+it is services/importing.py's job, so this form only checks what was
+picked.
 """
 
 from django import forms
 from django.core.validators import FileExtensionValidator
 
 from .. import regional
-from ..models import Account
 from ..services.importing import SUPPORTED_EXTENSIONS, UNSUPPORTED_FILE_MESSAGE
 from ._base import BootstrapFormMixin
 
@@ -18,13 +18,6 @@ class ImportUploadForm(BootstrapFormMixin, forms.Form):
         *regional.DATE_FORMAT_CHOICES,
     ]
 
-    account = forms.ModelChoiceField(
-        queryset=Account.objects.filter(is_active=True),
-        help_text=(
-            "Used for every row, unless the file has its own Account column - "
-            "that takes over per row."
-        ),
-    )
     file = forms.FileField(
         help_text="CSV, XLSX, OFX or QFX from your bank or another finance app.",
         validators=[

@@ -10,7 +10,9 @@
         <div class="card p-4">
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
-                {% include "finance/includes/form_field.html" with field=form.account %}
+                {% if account %}
+                <p>Rows that don't name an account go into <em class="item-name">{{ account.name }}</em>.</p>
+                {% endif %}
                 {% include "finance/includes/form_field.html" with field=form.file %}
                 {% include "finance/includes/form_field.html" with field=form.date_format %}
                 <button type="submit" class="btn btn-primary px-4">Import</button>

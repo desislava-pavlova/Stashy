@@ -3,7 +3,8 @@
   The reminder form: the shared form page, plus the `scope` the edit started with (this one
   occurrence or the whole series) kept in the form, and a banner while a whole series is edited.
 {% endcomment %}
+{% load stashy_format %}
 {% block form_top %}
 {% if scope %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
-{% if scope == "series" %}<div class="alert alert-info py-2">Editing the whole series — this also updates every other upcoming occurrence.</div>{% endif %}
+{% if scope == "series" %}<div class="alert alert-info py-2">Editing {{ reminder.series_name|item_name }}: this also updates every upcoming one.</div>{% endif %}
 {% endblock %}
