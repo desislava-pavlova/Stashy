@@ -47,6 +47,12 @@ MUTATIONS = [
     ),
     (
         "reports.js",
+        "        if (height > 220) wrap.style.height = height + 'px';\n",
+        "",
+        "a report chart with many categories is taller",
+    ),
+    (
+        "reports.js",
         "        if (incomeExpense.net) {\n",
         "        if (false) {\n",
         "the income and expense chart draws the net line",

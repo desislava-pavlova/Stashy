@@ -843,9 +843,9 @@ def net_worth_by_account(start, end, granularity, account=None, rates=None):
     accounts under it), plus an overall Total row summing every group.
     Every account converts to `rates`'s target currency using the latest
     known rate (D2's simplification, the same the accounts page and
-    dashboard already use) - an account with no known rate contributes
-    zero and is named in "missing_accounts". `account` lists that one
-    alone."""
+    dashboard already use) - an account with no known rate has no
+    values, is left out of the totals and is named in
+    "missing_accounts". `account` lists that one alone."""
     overflow = subtotal_overflow_message(start, end, granularity)
     if overflow:
         return {
@@ -871,7 +871,9 @@ def net_worth_by_account(start, end, granularity, account=None, rates=None):
             converted = [rates.convert(v, account.currency) for v in native]
             if any(v is None for v in converted):
                 missing_accounts.append(account.name)
-                values_by_account[account.pk] = [ZERO] * width
+                # No values, not zeros: a zero would read as an empty
+                # account.
+                values_by_account[account.pk] = [None] * width
             else:
                 values_by_account[account.pk] = converted
 
@@ -882,13 +884,18 @@ def net_worth_by_account(start, end, granularity, account=None, rates=None):
             {"id": account.pk, "name": account.name, "values": values_by_account[account.pk]}
             for account in sorted(group["accounts"], key=lambda a: name_key(a.name))
         ]
-        group_totals = [ZERO] * width
-        for row in rows:
-            group_totals = [g + v for g, v in zip(group_totals, row["values"], strict=True)]
+        known = [row["values"] for row in rows if None not in row["values"]]
+        group_totals = [sum(column, ZERO) for column in zip(*known, strict=True)]
         result_groups.append(
-            {"key": group["key"], "name": group["name"], "rows": rows, "totals": group_totals}
+            {
+                "key": group["key"],
+                "name": group["name"],
+                "rows": rows,
+                "totals": group_totals or [None] * width,
+            }
         )
-        grand_totals = [g + v for g, v in zip(grand_totals, group_totals, strict=True)]
+        if group_totals:
+            grand_totals = [g + v for g, v in zip(grand_totals, group_totals, strict=True)]
 
     return {
         "periods": [p["label"] for p in periods],

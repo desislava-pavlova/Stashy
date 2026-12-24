@@ -7684,3 +7684,29 @@ not only to the figures.
 known rate.
 
 **Files touched:** `finance/reporting.py`, `finance/views/reports.py`, tests.
+
+## 24/12/2026: What the visual check found on Reports (plan 04: R46)
+
+**What changed.** The figures under a chart shrink to fit their card and wrap
+if they still don't. Amounts in report tables don't break. A chart with many
+categories is taller. Below a wide window, filters and cards stack sooner. An
+account with no exchange rate shows "—" in Net worth.
+
+**Why the code is like this**
+
+- The figure size follows the card's width, not the window's: the card is what
+  runs out of room. It has a floor, so it stays readable.
+- The columns are equal shares that may grow, instead of fixed quarters, so a
+  very long amount pushes onto a new line rather than over its neighbour.
+- A bar per category needs height per category. The height is worked out from
+  the number of names.
+- "No value" is None, not zero, from the calculation to the page and the file.
+  Totals leave it out.
+
+**A teaching note.** The tests all passed while two numbers sat on top of each
+other. Layout needs eyes, or a browser.
+
+**What to check:** Reports with This year, in a full and a half-screen window.
+
+**Files touched:** `reports.html`, `stashy.css`, `reports.js`,
+`finance/reporting.py`, `scripts/dev/js_checks/`, tests, `CLAUDE.md`, plan 04.

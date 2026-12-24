@@ -260,11 +260,18 @@
         }
     }
 
+    // Back to the card's own size. A bar per category needs room for every name, so a long
+    // list makes its chart taller than the stylesheet's height.
     function resetChartSize(reportCol) {
         var wrap = reportCol.querySelector('.report-chart-wrap');
         if (!wrap) return;
         wrap.style.height = '';
         wrap.querySelector('.report-chart-inner').style.minWidth = '';
+        var canvas = wrap.querySelector('canvas');
+        var chart = charts.filter(function (ch) { return ch.canvas === canvas; })[0];
+        if (!chart || chart.options.indexAxis !== 'y') return;
+        var height = (chart.data.labels || []).length * 18 + 30;
+        if (height > 220) wrap.style.height = height + 'px';
     }
 
     function collapsibleRows(root) {
@@ -294,7 +301,7 @@
     function expand(reportCol, button) {
         document.querySelectorAll('.report-row').forEach(function (row) { row.hidden = !row.contains(reportCol); });
         document.querySelectorAll('.report-col').forEach(function (col) { col.hidden = col !== reportCol; });
-        reportCol.classList.remove('col-md-6');
+        reportCol.classList.remove('col-xl-6');
         reportCol.classList.add('col-12');
         var table = reportCol.querySelector('.report-table');
         if (table) table.hidden = false;
@@ -315,7 +322,7 @@
         document.querySelectorAll('.report-col').forEach(function (col) {
             col.hidden = false;
             col.classList.remove('col-12');
-            col.classList.add('col-md-6');
+            col.classList.add('col-xl-6');
             resetChartSize(col);
         });
         document.querySelectorAll('.report-table').forEach(function (el) { el.hidden = true; });
@@ -327,6 +334,7 @@
     }
 
     buildCharts();
+    document.querySelectorAll('.report-col').forEach(resetChartSize);
     initPopovers();
     document.querySelectorAll('.report-card').forEach(refreshShowHide);
     document.addEventListener('stashy:themechange', rebuildCharts);

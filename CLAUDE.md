@@ -85,7 +85,7 @@ check.bat                                                        # ruff check + 
   - `js_checks/` (needs Node.js): checks for the plain JavaScript, which
     has no test framework here. `node scripts/dev/js_checks/run.js` loads
     the real files from `finance/static/finance/js` into a small fake page
-    (`domstub.js`) and runs 42 checks; the two "exactly as before" ones
+    (`domstub.js`) and runs 43 checks; the two "exactly as before" ones
     need a copy of the older scripts as a second argument and are skipped
     without it. `.venv\Scripts\python.exe scripts\dev\js_checks\mutate.py`
     puts old bugs back into a temporary copy, one at a time, and fails if

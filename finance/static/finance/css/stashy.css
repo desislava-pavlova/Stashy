@@ -447,6 +447,12 @@ h1, h2, h3, h4, h5, h6,
 .report-chart-wrap { position: relative; height: 220px; overflow-x: auto; }
 .report-col.col-12 .report-chart-wrap { height: auto; min-height: 220px; }
 .report-chart-inner { position: relative; height: 100%; min-width: 100%; }
+/* The figures under a chart share the card's width, so their size follows it: a long
+   amount gets smaller, down to a readable floor, then the figures wrap. */
+.report-stats { container-type: inline-size; }
+.report-stats .stat-value { font-size: clamp(.9rem, 3.7cqi, 1.45rem); }
+/* An amount never breaks before its currency; the table scrolls sideways instead. */
+.report-table .text-end { white-space: nowrap; }
 
 /* Compact register tables for long, unpaginated transaction lists. */
 /* The Accounts page draws one table per group: fixed widths keep their columns in line. */

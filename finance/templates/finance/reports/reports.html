@@ -6,7 +6,7 @@
 
 <form method="get" class="card p-3 mb-2">
     <div class="row g-2 align-items-end">
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.range.id_for_label }}">{{ form.range.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.range.label }}"
@@ -14,7 +14,7 @@
             </div>
             {{ form.range }}
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.subtotal.id_for_label }}">{{ form.subtotal.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.subtotal.label }}"
@@ -22,7 +22,7 @@
             </div>
             {{ form.subtotal }}
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.interval.id_for_label }}">{{ form.interval.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.interval.label }}"
@@ -30,7 +30,7 @@
             </div>
             {{ form.interval }}
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <div class="small mb-1 d-flex align-items-center gap-1">
                 <label class="form-label mb-0" for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
                 <i class="bi bi-question-circle text-muted" data-bs-toggle="popover" data-bs-trigger="hover focus" tabindex="0" role="button" aria-label="About {{ form.account.label }}"
@@ -40,15 +40,15 @@
         </div>
     </div>
     <div class="row g-2 mt-2 align-items-end">
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <label class="form-label small mb-1" for="{{ form.start.id_for_label }}">{{ form.start.label }}</label>
             {{ form.start }}
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <label class="form-label small mb-1" for="{{ form.end.id_for_label }}">{{ form.end.label }}</label>
             {{ form.end }}
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
             <button class="btn btn-sm btn-outline-secondary w-100">Apply</button>
         </div>
     </div>
@@ -75,7 +75,7 @@
 {% endif %}
 
 <div class="row g-3 mb-3 report-row">
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Spending by Category" export_report="spending" overflow=spending_table.overflow show_hide_all=True %}
             {% if spending_table.overflow %}
@@ -90,7 +90,7 @@
             {% endif %}
         </div>
     </div>
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Current Spending vs. Average Spending by Category" export_report="spending-vs-average" show_hide_all=True %}
             {% if has_average %}
@@ -108,7 +108,7 @@
 </div>
 
 <div class="row g-3 mb-3 report-row">
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Income by Category" export_report="income" overflow=income_table.overflow show_hide_all=True %}
             {% if income_table.overflow %}
@@ -123,7 +123,7 @@
             {% endif %}
         </div>
     </div>
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Current Income vs. Average Income by Category" export_report="income-vs-average" show_hide_all=True %}
             {% if has_average %}
@@ -141,7 +141,7 @@
 </div>
 
 <div class="row g-3 mb-3 report-row">
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Income/Expense by Category" export_report="income-expense" overflow=income_expense_table.overflow show_hide_all=True %}
             {% if income_expense_table.overflow %}
@@ -150,20 +150,20 @@
             <p class="text-muted small mb-0">No activity in this period.</p>
             {% else %}
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeExpenseChart" role="img" aria-label="Chart of income and expense by category"></canvas></div></div>
-            <div class="row text-center my-3">
-                <div class="col-3">
+            <div class="row report-stats text-center my-3">
+                <div class="col">
                     <div class="text-muted small">Income</div>
                     <div class="stat-value amount-positive">{{ income_total|moneyc:main_currency }}</div>
                 </div>
-                <div class="col-3">
+                <div class="col">
                     <div class="text-muted small">Expense</div>
                     <div class="stat-value amount-negative">{{ expense_total|moneyc:main_currency }}</div>
                 </div>
-                <div class="col-3">
+                <div class="col">
                     <div class="text-muted small">Net</div>
                     <div class="stat-value {{ net_total|amount_class }}">{{ net_total|moneyc:main_currency }}</div>
                 </div>
-                <div class="col-3">
+                <div class="col">
                     <div class="text-muted small">Savings rate</div>
                     <div class="stat-value">{% if savings_rate is not None %}{{ savings_rate|money:1 }}%{% else %}—{% endif %}</div>
                 </div>
@@ -174,14 +174,14 @@
             {% endif %}
         </div>
     </div>
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Current Income/Expense vs. Average Income/Expense by Category" export_report="income-expense-vs-average" show_hide_all=True %}
             {% if has_average %}
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="incomeExpenseVsAverageChart" role="img" aria-label="Chart of current income and expense against their averages by category"></canvas></div></div>
-            <div class="row text-center my-3 small">
+            <div class="row report-stats text-center my-3 small">
                 {% for stat in vs_average_stats %}
-                <div class="col-3">
+                <div class="col">
                     <div class="text-muted">{{ stat.label }}</div>
                     <div class="fw-semibold">{{ stat.current }}</div>
                     <div class="text-muted">avg {{ stat.average }}</div>
@@ -204,7 +204,7 @@
 </div>
 
 <div class="row g-3 mb-3 report-row">
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title="Net Worth" export_report="net-worth" overflow=net_worth_table.overflow show_hide_all=True %}
             {% if net_worth_table.overflow %}
@@ -225,12 +225,12 @@
                             {% if group.rows %}<button type="button" class="report-toggle-icon" data-toggle-target="networth-{{ group.key }}" aria-expanded="true" aria-label="Accounts in {{ group.name }}"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>{% endif %}
                             <span class="category-main">{{ group.name }}</span>
                         </td>
-                        {% for value in group.totals %}<td class="text-end {{ value|amount_class }}">{{ value|moneyc:main_currency }}</td>{% endfor %}
+                        {% for value in group.totals %}<td class="text-end {{ value|amount_class }}">{% if value is None %}—{% else %}{{ value|moneyc:main_currency }}{% endif %}</td>{% endfor %}
                     </tr>
                     {% for row in group.rows %}
                     <tr data-cat-parent="networth-{{ group.key }}">
                         <td class="ps-4"><span class="category-sub">{{ row.name }}</span></td>
-                        {% for value in row.values %}<td class="text-end {{ value|amount_class }} report-value-sub">{{ value|moneyc:main_currency }}</td>{% endfor %}
+                        {% for value in row.values %}<td class="text-end {{ value|amount_class }} report-value-sub">{% if value is None %}—{% else %}{{ value|moneyc:main_currency }}{% endif %}</td>{% endfor %}
                     </tr>
                     {% endfor %}
                     {% empty %}
@@ -251,7 +251,7 @@
             {% endif %}
         </div>
     </div>
-    <div class="col-md-6 report-col">
+    <div class="col-xl-6 report-col">
         <div class="card p-3 h-100 report-card">
             {% include "finance/reports/report_card_header.html" with title=watched_expenses_title export_report="watched-expenses" overflow=watched_table.overflow show_hide_all=True %}
             {% if not watched_has_categories %}

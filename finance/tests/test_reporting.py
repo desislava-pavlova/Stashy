@@ -1287,6 +1287,9 @@ class ReportCurrencyConversionTests(LoggedInWithAccountTestCase):
             date(2026, 1, 1), date(2026, 1, 31), "month", rates=RateTable("EUR")
         )
         self.assertIn("US Checking", table["missing_accounts"])
+        values = {row["name"]: row["values"] for group in table["groups"] for row in group["rows"]}
+        self.assertEqual(values["US Checking"], [None])
+        self.assertNotIn(None, table["totals"])
 
 
 class CalendarAveragePeriodsTests(SimpleTestCase):

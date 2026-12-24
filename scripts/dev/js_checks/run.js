@@ -164,6 +164,22 @@ test('the income and expense chart has no net line without two periods', () => {
     assert.strictEqual(config.data.datasets.length, 0);
 });
 
+function reportChartHeight(categories, indexAxis = 'y') {
+    const canvas = {};
+    const wrap = { style: {}, querySelector: (s) => (s === 'canvas' ? canvas : { style: {} }) };
+    const chart = { canvas, options: { indexAxis }, data: { labels: Array(categories).fill('x') } };
+    const sandbox = { charts: [chart] };
+    vm.runInNewContext(extract(read(NEW, 'reports.js'), 'resetChartSize'), sandbox);
+    sandbox.resetChartSize({ querySelector: () => wrap });
+    return wrap.style.height;
+}
+
+test('a report chart with many categories is taller, a short one is left alone', () => {
+    assert.strictEqual(reportChartHeight(18), '354px');
+    assert.strictEqual(reportChartHeight(2), '');
+    assert.strictEqual(reportChartHeight(40, 'x'), '');
+});
+
 // ---------------------------------------------------------------- stashy.js
 function stashyPage() {
     const page = makePage();
