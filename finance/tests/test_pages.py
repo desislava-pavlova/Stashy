@@ -741,3 +741,35 @@ class ItemNamesOnPagesTests(LoggedInWithAccountTestCase):
         )
 
         self.assertContains(response, 'to <em class="item-name">Savings</em>.')
+
+
+class RowMarkTests(LoggedInWithAccountTestCase):
+    """R11: the list pages ask row-mark.js to mark rows."""
+
+    def test_each_list_page_asks_for_the_row_mark(self):
+        pages = [
+            reverse("finance:transaction_list"),
+            reverse("finance:account_detail", args=[self.account.pk]),
+            reverse("finance:category_list"),
+            reverse("finance:payee_list"),
+            reverse("finance:reminder_list"),
+            reverse("finance:reports"),
+        ]
+        Transaction.objects.create(
+            account=self.account, date=timezone.localdate(), amount=Decimal("-1")
+        )
+        Payee.objects.create(name="Lidl")
+        Category.objects.create(name="Food", category_type=Category.CategoryType.EXPENSE)
+        Reminder.objects.create(account=self.account, next_due_date=timezone.localdate())
+
+        for url in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, "data-row-mark")
+                self.assertContains(response, "row-mark")
+
+        # A reminder's first link is the same on every row, so its row
+        # carries its own id.
+        reminder = Reminder.objects.get()
+        response = self.client.get(reverse("finance:reminder_list"))
+        self.assertContains(response, f'data-pk="{reminder.pk}"')

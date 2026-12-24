@@ -1,7 +1,7 @@
 {% load stashy_format %}
 {# A category with no earlier activity averages 0: its Average shows "—", its Difference the real gap. #}
 <div class="table-responsive">
-<table class="table table-sm mb-0">
+<table class="table table-sm mb-0" data-row-mark>
     <thead><tr><th>Category</th><th class="text-end">Current</th><th class="text-end">Average</th><th class="text-end">Difference</th></tr></thead>
     <tbody>
     {% for group in table.groups %}

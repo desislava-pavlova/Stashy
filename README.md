@@ -164,6 +164,8 @@ every stash automatically).
   page. Two main categories, or two subcategories of the same one, can't
   share a name, even in a different case. Every category dropdown lists Income first, then Expense, then
   Transfer, each main category followed by its own subcategories.
+- **Lists** — click a row to mark it, and move the mark with ↑ and ↓. Stashy
+  remembers it, so it's still marked when you come back.
 - **Transactions** — one line per row (hover over a cut-off name or memo to
   read all of it); add them by hand (**Save and add another** keeps the
   account and date for the next one), or use **Import** for CSV, Excel

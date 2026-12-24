@@ -896,3 +896,20 @@ class MissingCellsTests(LoggedInWithAccountTestCase):
         for value in ("999999", "abc"):
             with self.subTest(value=value):
                 self.assertEqual(self.client.get(url, {"account": value}).status_code, 404)
+
+
+class TwoDigitYearTests(StashTestCase):
+    """R45: an Excel date cell is a real date, however it is shown."""
+
+    def test_an_excel_date_shown_with_a_two_digit_year_is_read(self):
+        workbook = Workbook()
+        workbook.active.append(["Date", "Payee", "Amount"])
+        workbook.active.append([date(2026, 1, 25), "Lidl", -3])
+        workbook.active["A2"].number_format = "dd.mm.yy"
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        account = Account.objects.create(name="Wallet")
+
+        importing.import_file(SimpleUploadedFile("bank.xlsx", buffer.getvalue()), account)
+
+        self.assertEqual(Transaction.objects.get().date, date(2026, 1, 25))

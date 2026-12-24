@@ -28,6 +28,12 @@ _SAVE_FAILED = "function () { row.title = 'Could not save - check your connectio
 
 MUTATIONS = [
     (
+        "row-mark.js",
+        "        if (marked.closest('table').classList.contains('editing')) return;\n",
+        "",
+        "row mark: the arrows are left alone",
+    ),
+    (
         "transaction-rows.js",
         "    if (visit && visit.type !== 'navigate') {",
         "    if (false) {",

@@ -25,12 +25,12 @@
 </form>
 
 <div class="card">
-    <table class="table mb-0 align-middle">
+    <table class="table mb-0 align-middle" data-row-mark>
         <thead><tr><th>Status</th><th>Due</th><th>Type</th><th>Account</th><th>Payee</th><th class="text-end">Amount</th><th></th></tr></thead>
         <tbody>
         {% for r in reminders %}
             {% with s=r.status %}
-            <tr>
+            <tr data-pk="{{ r.pk }}">
                 <td>
                     {% if s == "overdue" %}<span class="badge text-bg-danger">Overdue</span>
                     {% elif s == "due_soon" %}<span class="badge text-bg-warning">Due soon</span>

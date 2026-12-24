@@ -30,7 +30,7 @@
         {% if group.key == "transfer" %}<span class="account-group-explainer">System-managed — one per account, created and deleted with it</span>{% endif %}
     </div>
     <div class="card">
-        <table class="table mb-0 align-middle">
+        <table class="table mb-0 align-middle" data-row-mark>
             <thead><tr><th>Name</th><th class="text-end">Usage</th><th></th></tr></thead>
             <tbody>
             {% for category in group.categories %}

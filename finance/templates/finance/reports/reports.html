@@ -216,7 +216,7 @@
             <div class="report-chart-wrap"><div class="report-chart-inner"><canvas id="netWorthChart" role="img" aria-label="Chart of net worth over time"></canvas></div></div>
             <div class="report-table mt-3" hidden>
                 <div class="table-responsive">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm mb-0" data-row-mark>
                     <thead><tr><th>Account</th>{% for label in net_worth_table.periods %}<th class="text-end">{{ label }}</th>{% endfor %}</tr></thead>
                     <tbody>
                     {% for group in net_worth_table.groups %}

@@ -7522,3 +7522,33 @@ the browser's Back button. None of this has been timed or seen in a browser.
 `finance/static/finance/js/transaction-quick-edit.js`,
 `finance/static/finance/css/stashy.css`, `scripts/dev/js_checks/`,
 `finance/tests/test_transactions.py`, `README.md`, `CLAUDE.md`, plan 04.
+
+## 24/12/2026: Mark where you are (plan 04: R11; R45 closed)
+
+**What changed.** Clicking a row in a list or a report table marks it, ↑ and ↓
+move the mark, and it is still there when you come back.
+
+**Why the code is like this**
+
+- One script for every page: a table asks for it with `data-row-mark`, so a new
+  list needs one attribute and no code.
+- The browser keeps the row in `sessionStorage` (this tab only). Nothing is sent
+  to the server or saved in your stash.
+- The row is remembered by what it is (its id or edit link), not by its
+  position, so sorting the list doesn't move the mark to another item.
+- In a box and in Edit mode the arrows are left alone: there they move the
+  cursor or change a value.
+- R45: an Excel date cell holds a real date, so how it is shown, with a two- or
+  four-digit year, never mattered. A CSV is only text, so there is no column
+  format to trust, and a text like `01.02.03` stays unread.
+
+**A teaching note.** Listening for clicks on `document` and asking which row was
+hit (`closest('tr')`) covers rows added later, with no extra wiring.
+
+**What to check:** click a row on Transactions, Payees, Categories, Reminders,
+an account and a report table; use ↑/↓; open a row's Edit page and come back.
+
+**Files touched:** `finance/static/finance/js/row-mark.js` (new),
+`finance/static/finance/css/stashy.css`, `base.html` and the list and report
+templates, `scripts/dev/js_checks/`, `finance/tests/test_pages.py`,
+`finance/tests/test_imports.py`, `README.md`, `CLAUDE.md`, plan 04.

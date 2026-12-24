@@ -581,6 +581,90 @@ test('transaction rows: Back and Reload get the whole list at once', () => {
     }
 });
 
+// -------------------------------------------------------------- row-mark.js
+function markPage({ names = ['a', 'b', 'c'], saved = null, waiting = [] } = {}) {
+    const handlers = {};
+    const store = saved ? { 'stashyRow:/payees/': saved } : {};
+    const table = { classList: { contains: () => table.editing }, editing: false };
+    const makeRow = (name) => {
+        const classes = new Set();
+        const row = {
+            dataset: { pk: name }, hidden: false, classes, scrolled: false,
+            classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
+            querySelector: () => null,
+            getClientRects: () => (row.hidden ? [] : [1]),
+            scrollIntoView: () => { row.scrolled = true; },
+            closest: (selector) => (selector === 'tr' ? row : table),
+        };
+        return row;
+    };
+    const rows = names.map(makeRow);
+    table.querySelectorAll = () => rows;
+    const window = {
+        location: { pathname: '/payees/' },
+        sessionStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+        addEventListener: (type, fn) => { handlers[type] = fn; },
+        stashyShowAllRows: () => rows.push(...waiting.map(makeRow)),
+    };
+    loadScript(path.join(NEW, 'row-mark.js'), {
+        window,
+        document: { querySelectorAll: () => [table], addEventListener: (t, fn) => { handlers[t] = fn; } },
+    });
+    const press = (key, target = { tagName: 'BODY' }) => {
+        const event = { key, target, prevented: false, preventDefault() { this.prevented = true; } };
+        handlers.keydown(event);
+        return event;
+    };
+    return {
+        rows, table, store, press,
+        click: (row) => handlers.click({ target: row }),
+        load: () => handlers.load(),
+        marked: () => rows.filter((r) => r.classes.has('row-marked')).map((r) => r.dataset.pk),
+    };
+}
+
+test('row mark: a click marks one row, and the arrows move it past hidden rows', () => {
+    const page = markPage();
+    page.click(page.rows[0]);
+    page.rows[1].hidden = true;
+    assert.strictEqual(page.press('ArrowDown').prevented, true);
+    assert.deepStrictEqual(page.marked(), ['c']);
+    page.press('ArrowDown');
+    assert.deepStrictEqual(page.marked(), ['c']);
+    assert.strictEqual(page.store['stashyRow:/payees/'], '0:c');
+});
+
+test('row mark: the arrows are left alone in a box, in Edit mode and with no mark', () => {
+    const page = markPage();
+    assert.strictEqual(page.press('ArrowDown').prevented, false);
+    page.click(page.rows[0]);
+    assert.strictEqual(page.press('ArrowDown', { tagName: 'INPUT' }).prevented, false);
+    page.table.editing = true;
+    assert.strictEqual(page.press('ArrowDown').prevented, false);
+    assert.deepStrictEqual(page.marked(), ['a']);
+});
+
+test('row mark: coming back marks the remembered row, adding the waiting rows if needed', () => {
+    const near = markPage({ saved: '0:b' });
+    near.load();
+    assert.deepStrictEqual(near.marked(), ['b']);
+    assert.strictEqual(near.rows.length, 3);
+    const far = markPage({ saved: '0:z', waiting: ['z'] });
+    far.load();
+    assert.deepStrictEqual(far.marked(), ['z']);
+    assert.strictEqual(far.rows[3].scrolled, true);
+});
+
+test('row mark: two report subcategories with one name are told apart', () => {
+    const page = markPage({ names: ['x', 'y'] });
+    page.rows.forEach((row, i) => {
+        row.dataset = { catParent: `spend-${i}` };
+        row.querySelector = (s) => (s === 'td' ? { textContent: ' Other ' } : null);
+    });
+    page.click(page.rows[1]);
+    assert.strictEqual(page.store['stashyRow:/payees/'], '0:spend-1:Other');
+});
+
 // ------------------------------------------------------------- dashboard.js
 test('the dashboard link is built exactly as before for every real category', () => {
     if (!OLD) return SKIP;

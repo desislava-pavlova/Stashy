@@ -81,7 +81,7 @@
 </div>
 {% include "finance/includes/pager.html" with extra_class="mb-2" %}
 <div class="card">
-    <table class="table table-hover mb-0 align-middle register" id="transactions-table"
+    <table class="table table-hover mb-0 align-middle register" id="transactions-table" data-row-mark
            data-quick-edit-url-base="{% url 'finance:transaction_quick_edit' 0 %}"
            data-payee-list-url="{% url 'finance:api_payee_list' %}">
         {# Fixed widths (stashy.css); the columns without one share what's left. #}
