@@ -20,7 +20,7 @@ from django.urls import reverse
 from . import db_router, regional
 from .models import Profile
 from .same_site import stays_on_this_site
-from .stashes import registry
+from .stashes import gate, registry
 
 
 def _folder_of(url):
@@ -83,7 +83,7 @@ class StashSelectionMiddleware:
     def __call__(self, request):
         alias = request.session.get("stash") or None
         if alias:
-            if registry.is_stash(alias):
+            if registry.is_stash(alias) and not registry.data_is_missing(alias):
                 registry.ensure_registered(alias)
             else:
                 # Not one of the stashes on disk (its folder was deleted
@@ -94,7 +94,11 @@ class StashSelectionMiddleware:
                 alias = None
                 request.session.pop("stash", None)
 
-        with db_router.use_stash(alias):
+        if not alias:
+            with db_router.use_stash(alias):
+                return self.get_response(request)
+        # Held for the whole request: a move waits for it to finish.
+        with gate.using(alias), db_router.use_stash(alias):
             return self.get_response(request)
 
 
@@ -142,7 +146,11 @@ class RequireStashMiddleware:
             self.exempt_prefixes()
         ):
             remembered = request.COOKIES.get(registry.LAST_STASH_COOKIE)
-            if remembered and registry.is_stash(remembered):
+            if (
+                remembered
+                and registry.is_stash(remembered)
+                and not registry.data_is_missing(remembered)
+            ):
                 request.session["stash"] = remembered
                 return redirect(self._same_page(request))
             return redirect("stash_picker")

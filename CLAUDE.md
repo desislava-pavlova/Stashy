@@ -105,6 +105,15 @@ check.bat                                                        # ruff check + 
 
 ## Architecture map
 
+- `installer/`: the Windows program, the normal way of running Stashy since
+  25/12/2026. `launcher.py` (data folders, upgrade, serve), `window.py`,
+  `build.py` (`build.bat`; its own `.venv`), `install.ps1` (build.py turns it
+  into the .bat), and `checks/` (window, port, installer, built program; run all
+  four after a build, they are not in the test suite). Its settings are
+  `stashy/settings/program.py`. Data is never in the program's folder:
+  stashes in `Stashy data` beside it, the rest in `%LOCALAPPDATA%\Stashy`
+  (the user, 25/12/2026: harder to delete by accident than Documents).
+  `Stashy.bat` stays for working on the code.
 - `stashy/`: `settings/base.py` (the app; every folder path is named once
   at its top: `STASHES_DIR`, `STATIC_ROOT`, `LOG_DIR`) and `settings/test.py`
   (picked by `manage.py test` itself: MD5 hasher, plain static storage, no
@@ -302,6 +311,15 @@ check.bat                                                        # ruff check + 
     `limits.py`: the limits on stored dates, numbers and amounts (see
     Domain rules).
     `regional.py`: date and number formats per user.
+  - A stash's data can be moved (Settings → Data folder,
+    `stashes/location.py`). Its folder under `stashes/` then holds
+    `location.txt`; `registry.stash_path()` is the data folder,
+    `stash_entry()` the folder under `stashes/`. Never open a stash whose
+    `data_is_missing()`: SQLite would create an empty database. A request
+    holds its stash through `stashes/gate.py`, and a move closes that gate,
+    so nothing is saved into the database left behind. What every
+    launch does to each stash is `stashes/upkeep.py`, shared by
+    `bootstrap.py` and the program.
   - `stashes/` package: `registry.py` (stash folders, aliases,
     `create_stash()`, `restore_stash()` = restore + migrate, keeping
     today's PIN, recovery code and lockout (the user's call) and refusing an

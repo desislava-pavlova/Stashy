@@ -70,6 +70,16 @@ def _stash_dirs():
     return stash_folders(ROOT / "stashes")
 
 
+def _data_folder(stash_dir):
+    """Where a stash's database and backups are, moved or not."""
+    _make_project_importable()
+    # Imported here: it needs the project folder on the path (above);
+    # see _stash_dirs().
+    from finance.stashes.folder_names import data_folder
+
+    return data_folder(stash_dir)
+
+
 def _db_file(stash_dir):
     """A stash's database file, named by the app's own layout."""
     _make_project_importable()
@@ -77,7 +87,7 @@ def _db_file(stash_dir):
     # see _stash_dirs().
     from finance.stashes.folder_names import DB_FILE_NAME
 
-    return stash_dir / DB_FILE_NAME
+    return _data_folder(stash_dir) / DB_FILE_NAME
 
 
 class SetupError(Exception):
@@ -163,6 +173,10 @@ def ensure_env_file():
     env_file.write_text(env_text, encoding="utf-8")
 
 
+def _say(message):
+    print(f"   {message}")
+
+
 def migrate_database():
     """Migrates the picker's own placeholder database, then every stash
     in turn: with no restart needed to switch stashes, any of them could
@@ -170,10 +184,9 @@ def migrate_database():
     just whichever one happened to be selected last."""
     _make_project_importable()
     # Imported here: it needs the project folder on the path (above).
-    # finance.backup is standard library only, so it works before Django
-    # is set up. Its backups go through SQLite's backup API and are
-    # named after the stash.
-    from finance.backup import backup_now
+    # finance.stashes.upkeep is standard library only: it works before
+    # Django is set up.
+    from finance.stashes.upkeep import upgrade_stashes
 
     pending = run_python("manage.py", "migrate", "--check", capture_output=True)
     if pending.returncode != 0:
@@ -181,21 +194,20 @@ def migrate_database():
         if run_python("manage.py", "migrate", "--noinput").returncode != 0:
             raise SetupError("Preparing the database failed - see the messages above.")
 
-    for stash_dir in _stash_dirs():
-        name = stash_dir.name
-        db_file = _db_file(stash_dir)
-        pending = run_python(
+    def is_pending(name):
+        check = run_python(
             "manage.py", "migrate", "--database", name, "--check", capture_output=True
         )
-        if pending.returncode == 0:
-            continue
-        backup = backup_now(db_file, stash_dir, tag="before_update")
-        print(f"   '{name}' was backed up first to {backup.relative_to(ROOT)}")
+        return check.returncode != 0
+
+    def migrate(name):
         step(f"Preparing the '{name}' stash's database...")
         if run_python("manage.py", "migrate", "--database", name, "--noinput").returncode != 0:
             raise SetupError(
                 f"Preparing the '{name}' stash's database failed - see the messages above."
             )
+
+    upgrade_stashes(ROOT / "stashes", is_pending=is_pending, migrate=migrate, say=_say)
 
 
 def collect_static_files():
@@ -208,23 +220,12 @@ def collect_static_files():
 
 def run_quarterly_backup():
     """No background scheduler - just checked once, here, at every
-    launch (D8), for every stash there is (there is no single "current"
-    one at launch) - nothing to back up yet if none exist, the picker
-    screen handles that."""
-    stash_dirs = _stash_dirs()
-    if not stash_dirs:
-        return
+    launch (D8), for every stash there is."""
     _make_project_importable()
-    # Imported here: it needs the project folder on the path (above);
-    # see migrate_database().
-    from finance.backup import quarterly_backup_if_due
+    # Imported here: it needs the project folder on the path (above).
+    from finance.stashes.upkeep import quarterly_backups
 
-    for stash_dir in stash_dirs:
-        backup = quarterly_backup_if_due(_db_file(stash_dir), stash_dir)
-        if backup:
-            print(
-                f"   Quarterly backup for '{stash_dir.name}' saved to {backup.relative_to(ROOT)}"
-            )
+    quarterly_backups(ROOT / "stashes", say=_say)
 
 
 def open_browser_when_ready():

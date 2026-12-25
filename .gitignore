@@ -56,3 +56,8 @@ CLAUDE.local.md
 
 # The trial .exe build (plan 06): programs and test data, never code to share.
 /exe_trial/
+
+# Building the Windows program: its environment, its working files and the result.
+/installer/.venv/
+/installer/build/
+/dist/

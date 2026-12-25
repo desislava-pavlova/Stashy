@@ -47,9 +47,10 @@ BACKUP_WITHOUT_SETTINGS = (
     "Nothing was restored. Your stash is just as it was."
 )
 
-# Held for the whole of a restore (see restore_stash()). Stashy is one
-# process, so one lock in memory keeps the restores apart.
-_restore_lock = threading.Lock()
+# Held for the whole of a restore or a move, the two that replace a
+# stash's files. Stashy is one process, so one lock in memory keeps them
+# apart.
+_files_lock = threading.Lock()
 
 # A browser cookie remembering only which stash was last used (never the
 # PIN). It's separate from the Django session, which logout() flushes,
@@ -64,8 +65,15 @@ def stashes_dir():
     return Path(settings.STASHES_DIR)
 
 
-def stash_path(name):
+def stash_entry(name):
+    """The stash's folder under stashes/, which stays there even when
+    its data is moved."""
     return stashes_dir() / name
+
+
+def stash_path(name):
+    """The folder holding the stash's database and backups."""
+    return folder_names.data_folder(stash_entry(name))
 
 
 def stash_db_path(name):
@@ -85,6 +93,24 @@ def is_stash(name):
     list_stashes() spells it. Names that merely reach a stash's folder
     (another case on Windows, a trailing slash, `..`) are not."""
     return name in list_stashes()
+
+
+# Stashes whose data wasn't there when Stashy started. The launch steps
+# skipped them, so they stay closed until the next start.
+_absent_at_start = set()
+
+
+def note_absent_at_start(name):
+    _absent_at_start.add(name)
+
+
+def data_is_missing(name):
+    """Whether stash `name` can't be opened: it was moved to a folder
+    that can't be reached now, or couldn't be at the start. Opening a
+    missing database would create an empty one."""
+    if name in _absent_at_start:
+        return True
+    return stash_path(name) != stash_entry(name) and not stash_exists(name)
 
 
 def list_stashes():
@@ -221,12 +247,20 @@ def restore_stash(name, backup_path):
             "restore_stash() must not run inside a transaction on the stash it restores: "
             "the copy would wait for a lock that this transaction holds."
         )
-    if not _restore_lock.acquire(blocking=False):
-        raise StashError("A restore is already running. Wait for it to finish.")
-    try:
+    with changing_stash_files():
         _restore_stash(name, backup_path)
+
+
+@contextmanager
+def changing_stash_files():
+    """One restore or move at a time. A second is refused rather than
+    made to wait."""
+    if not _files_lock.acquire(blocking=False):
+        raise StashError("A restore or a move is already running. Wait for it to finish.")
+    try:
+        yield
     finally:
-        _restore_lock.release()
+        _files_lock.release()
 
 
 def _restore_stash(name, backup_path):
@@ -256,6 +290,10 @@ def stash_choices():
     were ever changed by hand."""
     choices = []
     for name in list_stashes():
+        if data_is_missing(name):
+            # Never open it: SQLite would create an empty database.
+            choices.append((name, f"{name} (data folder not found)"))
+            continue
         ensure_registered(name)
         profile = Profile.objects.using(name).first()
         owner_name = (profile.owner_name if profile else "") or name
@@ -270,7 +308,7 @@ def owner_name_taken(owner_name, exclude_folder=None):
     normal unique constraint could cover."""
     target = name_key(owner_name)
     for name in list_stashes():
-        if name == exclude_folder:
+        if name == exclude_folder or data_is_missing(name):
             continue
         ensure_registered(name)
         profile = Profile.objects.using(name).first()
@@ -285,9 +323,19 @@ def validate_owner_name(owner_name, exclude_folder=None):
         raise StashError("Enter whose stash this is.")
     if len(name) > 60:
         raise StashError("That's too long - 60 characters max.")
+    slug = _slug(name)
+    if any(data_is_missing(other) and other == slug for other in list_stashes()):
+        raise StashError(
+            f'A stash for "{name}" may be on a drive that isn\'t connected. Connect it and '
+            "restart Stashy, or use another name."
+        )
     if owner_name_taken(name, exclude_folder=exclude_folder):
         raise StashError(f'A stash for "{name}" already exists.')
     return name
+
+
+def _slug(owner_name):
+    return re.sub(r"[^a-z0-9]+", "-", owner_name.strip().lower()).strip("-")
 
 
 def _folder_name_from_owner(owner_name):
@@ -295,11 +343,14 @@ def _folder_name_from_owner(owner_name):
     never shown, and made unique below if another stash's owner name
     happens to slugify to the same thing). A reserved name takes the
     same suffix a duplicate does: "Default" -> "default-2"."""
-    slug = re.sub(r"[^a-z0-9]+", "-", owner_name.strip().lower()).strip("-")
-    base = slug or "stash"
+    base = _slug(owner_name) or "stash"
     candidate = base
     suffix = 2
-    while folder_names.is_reserved_folder_name(candidate) or stash_exists(candidate):
+    while (
+        folder_names.is_reserved_folder_name(candidate)
+        or stash_exists(candidate)
+        or (stash_entry(candidate) / folder_names.LOCATION_FILE_NAME).exists()
+    ):
         candidate = f"{base}-{suffix}"
         suffix += 1
     return candidate
@@ -385,6 +436,9 @@ def reset_pin_directly(name_or_owner, new_pin):
     stash it changed."""
     security.validate_pin(new_pin)
     name = require_stash_name(name_or_owner)
+    if data_is_missing(name):
+        raise StashError(f"The data of this stash should be in {stash_path(name)}, which "
+                         "can't be reached.")  # fmt: skip
 
     ensure_registered(name)
     # The PIN is the user's password, which isn't audited. The lockout

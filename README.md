@@ -10,13 +10,65 @@ own **stash**: a completely separate database with its own PIN.
 
 ## Quick start (Windows)
 
+Stashy installs as an ordinary program. **Python is not needed.**
+
+1. Make a folder for Stashy, for example `Documents\Money`. Your data will be
+   kept in it too.
+2. From the project's [Releases page](https://github.com/desislava-pavlova/Stashy/releases),
+   download **`Install or update Stashy.bat`** into that folder.
+3. Double-click it. It downloads Stashy into a `Stashy` folder there (or uses a
+   `Stashy.zip` you put beside it).
+4. Start **`Stashy.exe`** in that folder. A small window appears and Stashy opens
+   in your browser. **Quit** stops it.
+
+Or, in PowerShell, from the folder you want Stashy in:
+
+```powershell
+irm https://raw.githubusercontent.com/desislava-pavlova/Stashy/main/installer/install.ps1 | iex
+```
+
+**To update**, press Quit, then run either of the two again in the same folder.
+Only the program is replaced. Your stashes are not inside it.
+
+Windows may warn that the publisher is unknown: Stashy isn't signed, because a
+signing certificate costs money. **More info → Run anyway** starts it.
+
+### Where your data is
+
+Everything is in the folder you installed into:
+
+- `Stashy\`: the program. An update replaces it.
+- `Stashy data\stashes\<name>\`: each stash's database and its `backups`.
+  An update never touches it, and deleting the program folder doesn't delete
+  it. If you move Stashy to another place, move the whole folder, both parts.
+
+**Settings → Data folder → Move it** puts one stash somewhere else (database
+and backups stay together), and warns if OneDrive is syncing the place. The old
+database stays behind, renamed, until you delete it. A stash on a drive that
+isn't connected when Stashy starts stays closed: connect it and restart.
+
+The secret key, the error log and the window's light or dark choice are in
+`%LOCALAPPDATA%\Stashy`. Stashy takes port 8000, or the next free one if another
+program has it, and remembers it in `port.txt` there. To choose a port, write
+the number in that file.
+
+**Lost both the PIN and the recovery code?** In PowerShell, in the `Stashy`
+folder, run `.\Stashy.exe --reset-pin`. It asks whose stash and the new PIN.
+
+### Running from the source code
+
+For working on Stashy, or if you'd rather not use the program:
+
 1. Install Python 3.12 or newer: on https://www.python.org/downloads/,
    download the **Python install manager** and run it. If it offers to
    install Python, say yes. There is nothing to tick: the manager sets up
    the `py` command that `Stashy.bat` looks for.
 2. Double-click **`Stashy.bat`**.
 
-The first run sets everything up (private Python environment, components,
+It keeps its stashes in the `stashes/` folder of the source code, not in
+`Stashy data`.
+
+The first run of `Stashy.bat` sets everything up (private Python environment, components,
 settings file with a random secret key) and opens Stashy in your browser.
 There you **create your first stash**: say whose it is (a person, a
 business, a family — this is what Stashy calls it everywhere, e.g. "Good
@@ -32,7 +84,7 @@ and each with a **Back** button if you want to revise an earlier answer.
 Closing Stashy partway through picks up right where you left off next
 time you log in.
 
-After that, double-clicking `Stashy.bat` opens straight on your last-used
+After that, starting Stashy opens straight on your last-used
 stash's PIN screen. Keep the black window open while you use Stashy;
 closing it stops Stashy.
 
@@ -322,6 +374,7 @@ account's page; they carry no categories, so Stashy always asks first.
 
 ```
 Stashy/
+├── installer/            # builds the Windows program (build.bat) and its installer
 ├── Stashy.bat            # one-click setup + launch (Windows)
 ├── scripts/bootstrap.py  # what Stashy.bat runs: install, migrate + back up every stash, start Waitress
 ├── scripts/dev/          # developer tools: rewrap comments, apply many edits, find history notes, check the JavaScript
@@ -359,7 +412,7 @@ Stashy/
 │   │                     #   base.py: the setup the tests share
 │   ├── migrations/
 │   └── templates/, static/   # templates: a folder per area, two shared frames
-├── stashes/<name>/       # one folder per stash: db.sqlite3 + backups/ (not in git)
+├── stashes/<name>/       # running from source: one folder per stash, db.sqlite3 + backups/ (not in git)
 └── logs/stashy.log       # errors with their details, if anything goes wrong (not in git)
 ```
 
@@ -378,6 +431,9 @@ Stashy/
   `Stashy.bat` applies the new migration to every stash (after a backup) on
   its next launch. Migration files aren't in git for now; whether they go
   in is decided in the last phase of plan 03.
+- `installer\build.bat` builds `dist\Stashy.zip` and the installer file (after
+  `Stashy.bat` has run once). Check a build with the four scripts in
+  `installer/checks/`. Publishing is attaching both files to a new GitHub release.
 - Planned work lives in `plans/`, and the reasoning behind past changes in
   `DEVLOG.md`.
 

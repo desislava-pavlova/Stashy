@@ -7,6 +7,7 @@ from django.test import SimpleTestCase
 
 from ..forms._base import BootstrapFormMixin
 from ..forms.accounts import ReconcileStartForm, TransferForm
+from ..forms.auth import DataFolderForm
 from ..forms.filters import DateRangeFilterForm
 from ..forms.imports import ImportUploadForm
 from ..models import Account
@@ -149,6 +150,8 @@ class EveryFormUsingTheMixinTests(StashTestCase):
     def build(self, form_class):
         if form_class is TransferForm:
             return form_class(from_account=Account.objects.create(name="Checking"))
+        if form_class is DataFolderForm:
+            return form_class(profile=None)
         return form_class()
 
     def test_there_are_forms_to_check(self):

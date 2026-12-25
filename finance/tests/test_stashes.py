@@ -766,8 +766,8 @@ class RestoreKeepsTodaysLoginTests(TemporaryStashesMixin, SimpleTestCase):
         safety_copies = list(registry.stash_backups_dir(folder).glob("*before_restore*"))
 
         with (
-            registry._restore_lock,
-            self.assertRaisesMessage(StashError, "A restore is already running"),
+            registry._files_lock,
+            self.assertRaisesMessage(StashError, "A restore or a move is already running"),
         ):
             registry.restore_stash(folder, backup_path)
 
@@ -784,13 +784,13 @@ class RestoreKeepsTodaysLoginTests(TemporaryStashesMixin, SimpleTestCase):
         held = []
 
         def restore_and_note_the_lock(*args, **kwargs):
-            held.append(registry._restore_lock.locked())
+            held.append(registry._files_lock.locked())
             return real_restore(*args, **kwargs)
 
         with mock.patch.object(finance_backup, "restore_from", restore_and_note_the_lock):
             registry.restore_stash(folder, backup_path)
         self.assertEqual(held, [True])
-        self.assertFalse(registry._restore_lock.locked())
+        self.assertFalse(registry._files_lock.locked())
 
         with (
             mock.patch.object(
@@ -799,7 +799,7 @@ class RestoreKeepsTodaysLoginTests(TemporaryStashesMixin, SimpleTestCase):
             self.assertRaises(StashError),
         ):
             registry.restore_stash(folder, backup_path)
-        self.assertFalse(registry._restore_lock.locked())
+        self.assertFalse(registry._files_lock.locked())
 
 
 class NewStashRegionalSettingsTests(TemporaryStashesMixin, SimpleTestCase):

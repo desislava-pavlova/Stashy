@@ -19,11 +19,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .. import backup as finance_backup
-from ..forms.auth import ChangePinForm, CurrentPinForm
+from ..forms.auth import ChangePinForm, CurrentPinForm, DataFolderForm
 from ..forms.settings import ProfileForm, WatchedExpensesForm
 from ..models import Account
 from ..services.rates import RateFetchError, RateTable, fetch_latest_rates
-from ..stashes import StashError, registry, security
+from ..stashes import StashError, location, registry, security
 from ._helpers import plural, watched_expenses_picker_context
 
 
@@ -70,6 +70,8 @@ def _render_settings(request, profile, form=None, watched_form=None):
         "profile": profile,
         "known_rates": known_rates,
         "recent_backups": recent_backups,
+        "data_folder": _stash_backup_root(request),
+        "data_folder_synced": location.is_synced_by_onedrive(_stash_backup_root(request)),
     }
     return render(request, "finance/settings/settings.html", context)
 
@@ -138,6 +140,35 @@ def save_watched_expenses(request):
         return redirect("finance:settings")
     messages.error(request, "Watched expenses weren't saved - see the errors below.")
     return _render_settings(request, profile, watched_form=watched_form)
+
+
+@transaction.non_atomic_requests
+def data_folder(request):
+    """Moving the stash's database and backups. Asks for the PIN, like a
+    restore. Runs without the per-request transaction: the move takes
+    the stash's write lock itself."""
+    profile = request.stashy_profile
+    stash = request.session["stash"]
+
+    if request.method == "POST":
+        form = DataFolderForm(request.POST, profile=profile)
+        if form.is_valid():
+            try:
+                moved_to = location.move_stash(stash, form.cleaned_data["folder"])
+            except StashError as error:
+                form.add_error("folder", str(error))
+            else:
+                messages.success(request, f"Your stash's data is now in {moved_to}.")
+                if location.is_synced_by_onedrive(moved_to):
+                    messages.warning(request, location.ONEDRIVE_WARNING)
+                return redirect("finance:settings")
+        elif security.is_locked_out(profile):
+            return _log_out_after_lockout(request)
+    else:
+        form = DataFolderForm(profile=profile)
+
+    context = {"form": form, "data_folder": registry.stash_path(stash)}
+    return render(request, "finance/settings/data_folder.html", context)
 
 
 def _log_out_after_lockout(request):

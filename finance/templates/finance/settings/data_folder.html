@@ -1,0 +1,30 @@
+{% extends "finance/base.html" %}
+{% block title %}Move your data · Stashy{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="h3 mb-0">Move your data</h1>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7 col-xxl-5">
+        <div class="card p-4">
+            <p class="mb-1">This stash's database and backups are in:</p>
+            <p><code class="text-break">{{ data_folder }}</code></p>
+            <div class="alert alert-warning py-2">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                Both move together. A copy stays in the old folder until you delete it.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+                {% for field in form %}
+                {% include "finance/includes/form_field.html" %}
+                {% endfor %}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Move</button>
+                    <a href="{% url 'finance:settings' %}" class="btn btn-outline-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

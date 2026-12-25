@@ -563,9 +563,14 @@ class LaunchScriptImportsNeedNoDjangoTests(SimpleTestCase):
     @staticmethod
     def modules_the_script_takes_from_the_app():
         source = Path(bootstrap.__file__).read_text(encoding="utf-8")
-        return sorted(
-            {name for name in imported_modules(source) if name.split(".")[0] == "finance"}
-        )
+        found, to_read = set(), imported_modules(source)
+        while to_read:
+            name = to_read.pop()
+            path = Path(settings.BASE_DIR, *name.split(".")).with_suffix(".py")
+            if name.split(".")[0] == "finance" and name not in found and path.is_file():
+                found.add(name)
+                to_read = [*to_read, *imported_modules(path.read_text(encoding="utf-8"))]
+        return sorted(found)
 
     @staticmethod
     def files_loaded_by(module):
@@ -584,7 +589,8 @@ class LaunchScriptImportsNeedNoDjangoTests(SimpleTestCase):
         return [
             name
             for name in imported_modules(path.read_text(encoding="utf-8"))
-            if name.startswith(".") or name.split(".")[0] not in sys.stdlib_module_names
+            if name.startswith(".")
+            or name.split(".")[0] not in {*sys.stdlib_module_names, "finance"}
         ]
 
     def test_what_the_script_takes_from_the_app_uses_the_standard_library_only(self):

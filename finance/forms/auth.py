@@ -9,6 +9,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 
 from ..stashes import StashError, registry, security
+from ._base import BootstrapFormMixin
 
 
 def _pin_widget(autofocus=False):
@@ -130,6 +131,20 @@ class CurrentPinForm(forms.Form):
         if not security.check_pin(self.profile, pin):
             raise ValidationError("That's not your current PIN.")
         return pin
+
+
+class DataFolderForm(BootstrapFormMixin, CurrentPinForm):
+    """Settings page: move this stash's database and backups. The folder
+    typed is the one the stash's own folder is made in."""
+
+    folder = forms.CharField(
+        label="Move to this folder",
+        max_length=200,
+        help_text="The full path, for example D:\\Money. Stashy makes a folder for this "
+        "stash inside it.",
+    )
+
+    field_order = ["folder", "current_pin"]
 
 
 class ChangePinForm(PinConfirmMixin, CurrentPinForm):

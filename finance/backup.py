@@ -88,6 +88,16 @@ def backups_folder(stash_dir):
     return Path(stash_dir) / BACKUP_DIR_NAME
 
 
+def time_stamp():
+    """This moment by the computer's clock, as file names spell it."""
+    return datetime.now().strftime(_TIMESTAMP_FORMAT)
+
+
+def copy_database(source, destination):
+    """A consistent copy of a database, even one in use."""
+    _sqlite_copy(Path(source), Path(destination))
+
+
 def backup_now(db_path, project_root, tag="manual"):
     """Copy the database to
     backups/<stash>_backup_<tag>_<timestamp>.sqlite3. Returns the new

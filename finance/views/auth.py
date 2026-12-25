@@ -40,10 +40,17 @@ def stash_picker(request):
 
     if request.method == "POST" and "select_stash" in request.POST:
         folder_name = request.POST.get("name", "")
-        if folder_name in dict(choices):
+        if folder_name not in dict(choices):
+            messages.error(request, "Pick a stash from the list.")
+        elif registry.data_is_missing(folder_name):
+            messages.error(
+                request,
+                f"This stash's data should be in {registry.stash_path(folder_name)}, "
+                "which couldn't be reached. Connect the drive and restart Stashy.",
+            )
+        else:
             request.session["stash"] = folder_name
             return redirect("login")
-        messages.error(request, "Pick a stash from the list.")
 
     context = {"choices": choices}
     return render(request, "registration/stash_picker.html", context)

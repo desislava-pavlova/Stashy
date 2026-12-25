@@ -7710,3 +7710,140 @@ other. Layout needs eyes, or a browser.
 
 **Files touched:** `reports.html`, `stashy.css`, `reports.js`,
 `finance/reporting.py`, `scripts/dev/js_checks/`, tests, `CLAUDE.md`, plan 04.
+
+## 25/12/2026: The trial program's window, and where its data will live (plan 06)
+
+**What changed.** Nothing in the app. The throwaway program's window was
+restyled: Stashy's colours, rounded buttons, sharp on a scaled screen, light
+unless switched to dark, with the choice remembered. Plan 06 also records
+that each stash's database and backups stay together in one folder, which
+Settings will be able to change, with a warning when OneDrive syncs it.
+
+**Why it is like this**
+
+- Tkinter stays: it comes with Python, and a window library would make the
+  program bigger for two buttons.
+- The rounded shapes are drawn in code, because Tkinter's own are either
+  square or jagged.
+- One folder for database and backups (your call): one path to set and one
+  place to look.
+
+**Teaching note.** A program that doesn't tell Windows it understands screen
+scaling gets stretched like a picture, which is much of why old-style
+windows look old.
+
+**What to check.** The window opens light, the switch changes it, and the
+choice survives Quit.
+
+**Files touched.** `plans/06_exe_packaging.md`, `DEVLOG.md`; in the
+gitignored `exe_trial/`: `src/window.py`, `src/launcher.py`.
+
+## 25/12/2026: Checks for the trial program (plan 06)
+
+**What changed.** Nothing in the app. Two scripts check the throwaway
+program: one the window, one the built program from first launch to an
+update.
+
+**Why it is like this**
+
+- They sit beside the trial code, outside the app's test suite: the suite
+  must not need a built program.
+- The program check runs a copy in a temporary folder, so the trial data is
+  never touched.
+
+**Teaching note.** Tests run from the code can't see what packing left out.
+Only starting the packed program and asking it for its pages can.
+
+**What to check.** Nothing visible.
+
+**Files touched.** `plans/06_exe_packaging.md`, `DEVLOG.md`; in the
+gitignored `exe_trial/`: `checks/check_window.py`, `checks/check_program.py`.
+
+## 25/12/2026: Stashy as a Windows program (plan 06)
+
+**What changed.** `installer/` builds Stashy into a program that needs no
+Python, with a file that installs or updates it. Its data lives outside the
+program folder. Settings has a new **Data folder** card that moves a stash's
+database and backups.
+
+**Why it is like this**
+
+- Data outside the program: an update replaces the program folder, so anything
+  inside it would go with it.
+- A moved stash keeps its folder under `stashes/`, holding a small text file
+  that says where the data went. No list to keep in step, and the picker finds
+  stashes as before.
+- A move copies, checks the copy, then switches, while holding the database's
+  write lock, so nothing saved meanwhile is left behind. The old database is
+  renamed, never deleted.
+- A stash whose drive is unplugged is listed but never opened, because SQLite
+  answers a missing file by creating an empty one.
+- The launch steps (back up, migrate, quarterly backup) moved to
+  `finance/stashes/upkeep.py`, so `Stashy.bat` and the program can't drift.
+- The installer replaces a folder only if it is the program and holds no
+  database, and keeps the old one until the new one is in place.
+- The .bat is generated from the PowerShell script, so there is one script.
+
+**Teaching note.** Program and data have different lives: one is replaced
+often and can be downloaded again, the other can't. Keeping them in different
+folders is what makes updating safe.
+
+**What to check.** Settings → Data folder. Build with `installer\build.bat`,
+then install into an empty folder.
+
+**Files touched.** `installer/`, `stashy/settings/program.py`,
+`finance/stashes/` (location.py, upkeep.py, folder_names.py, registry.py),
+`finance/backup.py`, `finance/views/`, `finance/forms/auth.py`,
+`finance/urls.py`, `finance/middleware.py`, templates, `scripts/bootstrap.py`,
+tests, `.gitignore`, README, CLAUDE.md, plan 06.
+
+## 25/12/2026: The program's data beside it, and the review fixes (plan 06)
+
+**What changed.** The installed program keeps its stashes in `Stashy data`
+beside the program folder instead of in Documents (your call). Both reviews'
+findings are fixed, and `Stashy.exe --reset-pin` is new.
+
+**Why it is like this**
+
+- Beside the program, not inside it: replacing or deleting the program folder
+  then can't take the data.
+- A move now closes a gate (`finance/stashes/gate.py`): it waits for requests
+  using the stash and holds new ones. The database lock alone wasn't enough,
+  because a request waiting for it would then save into the old file.
+- The installer deletes only what it unpacked itself, or leftovers that are
+  nothing but the program.
+- One running copy per data folder, held by a Windows mutex, so a second
+  double-click can't migrate at the same time.
+- A stash whose drive was missing at start stays closed, because the launch
+  didn't back it up or migrate it.
+
+**Teaching note.** A lock protects a file only from those who ask it again
+after waiting. Anyone already holding the old file's name needs to be stopped
+one level higher.
+
+**What to check.** Install into an empty folder: `Stashy data` appears beside
+`Stashy` after the first start.
+
+**Files touched.** `finance/stashes/` (gate.py, location.py, registry.py),
+`finance/apps.py`, `finance/middleware.py`, `finance/views/auth.py`,
+`installer/`, tests, README, CLAUDE.md, plan 06.
+
+## 25/12/2026: The program finds a free port (plan 06)
+
+**What changed.** The installed program no longer stops when another program
+has port 8000: it takes the next free one and remembers it.
+
+**Why it is like this**
+
+- Remembered, so a bookmark keeps working.
+- Both `127.0.0.1` and `::1` are asked, because a browser may try either for
+  `stashy.localhost`, and another program may listen on only one.
+
+**Teaching note.** Many programs default to the same few ports, so a program
+installed on someone else's computer can't assume its own is free.
+
+**What to check.** With something else on 8000, Stashy opens on 8001 or above.
+
+**Files touched.** `installer/launcher.py`, `installer/checks/check_port.py`,
+README, CLAUDE.md, plan 06.
+

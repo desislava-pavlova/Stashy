@@ -17,4 +17,6 @@ class FinanceConfig(AppConfig):
         from .stashes import registry
 
         for name in registry.list_stashes():
+            if registry.data_is_missing(name):
+                registry.note_absent_at_start(name)
             registry.ensure_registered(name)

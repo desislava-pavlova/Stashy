@@ -1,0 +1,11 @@
+# What building the Windows program needs on top of requirements.txt.
+pyinstaller==6.22.3
+pillow==13.0.0  # turns the mascot into the program's icon
+
+# Pulled in by the two above.
+altgraph==0.17.5
+packaging==26.4
+pefile==2024.8.26
+pyinstaller-hooks-contrib==2026.11
+pywin32-ctypes==0.2.3
+setuptools==84.2.1

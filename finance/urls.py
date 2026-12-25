@@ -103,6 +103,7 @@ urlpatterns = [
         name="save_watched_expenses",
     ),
     path("settings/backups/restore/", settings_views.backup_restore, name="backup_restore"),
+    path("settings/data-folder/", settings_views.data_folder, name="data_folder"),
     path("settings/change-pin/", settings_views.change_pin_view, name="change_pin"),
     path("settings/recovery-code/", settings_views.recovery_code_view, name="recovery_code"),
     # JSON APIs (used by the transaction form's autofill JS)
