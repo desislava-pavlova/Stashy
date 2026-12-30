@@ -8033,3 +8033,91 @@ differently because of it. If the answer is "nothing", it is a fact about the
 world, not something the program needs.
 
 **Files touched:** plan 08.
+
+## 31/12/2026: Accounts, Import and Settings in the demo (plan 08)
+
+**What changed.** Nothing in the app. In the demo, Accounts was rewritten with
+the month-end check inside it, Import has a page for the first time, and
+Settings shows everything in one place. Import and Settings only show what they
+would do: no file is read and nothing is saved.
+
+**Why it was done this way**
+
+- You check an account by comparing one number, and look closer only when it
+  is wrong. Reconciling a row at a time is made for the opposite habit. So the
+  number comes first, a match checks everything up to that day, and ticking
+  one by one is there when you ask for it.
+- "Reconciled" is a bookkeeper's word. "Checked" says what you did, and it
+  needs only a new label: the column in the database can keep its name.
+- When a number is off, the page looks for a reason before it asks you to. The
+  likely ones can be worked out: a bill not entered yet, an entry made twice,
+  an amount on the wrong side, two digits swapped.
+- Typing a number changes only that account's answer, not the whole table. If
+  the table were drawn again, a click on the next box could land on a box that
+  no longer exists.
+- Import asks before it acts. A wrong date format is easy to miss after the
+  import and easy to see before it, because half of the dates can't be read.
+- The demo is open to anyone with the link, so its PIN boxes can't be typed in.
+  Someone could try their real PIN there out of habit.
+
+**Teaching note.** Put the common case first and keep the rare one a click
+away. Finding out which is which takes one question to the person who does
+the work.
+
+**Files touched:** plan 08.
+
+## 31/12/2026: One account at a time (plan 08)
+
+**What changed.** Nothing in the app. In the demo, the month-end check for all
+accounts went the same day it came. Each account now has its own check, with
+money in on one side and money out on the other. Accounts got its physical and
+digital groups back, and Settings became easier to read.
+
+**Why it was done this way**
+
+- You tried the new check and preferred the old one: one account, two sides, one
+  difference. The two sides match how a bank statement is read. What was worth
+  keeping from the new one is the search for a reason, so it moved over.
+- Check works only when the difference is 0, or when you add the difference as a
+  correction. That is the app's rule today. Without it "Checked" would mean
+  only "clicked".
+- "Ready to spend" put cash and cards together, because both can be spent.
+  But money you hold in your hand and money on a card are checked in different
+  ways, one by counting and one in the bank's app. The groups follow that.
+- An account in a currency without a known rate can't be added to a total. The
+  worst answer is to leave it out silently, because the total looks complete.
+  So the total itself names what is missing, and links to the rates.
+- In Settings the list on the left never marked Watched expenses. It marked
+  the part that had reached the top of the window, and the last parts never can:
+  the page ends first. The line that decides now moves from the top of the
+  window to its bottom while you scroll. A part you click stays marked until
+  you scroll yourself.
+
+**Teaching note.** "Which part is at the top?" sounds like the right question
+until the page runs out. When a rule works everywhere except at an end, check
+whether the last items can ever meet its condition.
+
+**Files touched:** plan 08.
+
+## 31/12/2026: Accounts approved (plan 08)
+
+**What changed.** Nothing in the app. In the demo, vouchers are one type, the
+type for tax money is gone, a finished check goes back to the account it
+belongs to, and the dashboard names an account without a known rate too.
+
+**Why it was done this way**
+
+- "Meal vouchers" was a type of its own only because the made-up data had
+  some. Fuel vouchers work the same way, so the type says what the thing is and
+  the account's name says what it is for. The app already does this.
+- Money set aside for tax is a habit from other countries. A type nobody here
+  would pick only makes the list longer.
+- A check is started for one account, so the end of it is that account, with
+  its entries now checked. Sending you to the list made you look for it again.
+- The warning about a missing rate is written once and both pages ask for it. Two
+  copies of the same sentence would soon say two different things.
+
+**Teaching note.** When a task ends, return the person to where the task
+belongs, not to the top of the section.
+
+**Files touched:** plan 08.

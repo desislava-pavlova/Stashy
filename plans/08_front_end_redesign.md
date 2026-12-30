@@ -31,7 +31,7 @@ ask.
 | F7 | The dashboard is full screens: scroll, or use the arrows and dots at the bottom. |
 | F8 | Every main category has an icon, its subcategories take the same one. The icon can be changed on the Categories page, from a light library. |
 | F9 | The pie looks like a slice of wood. Clicking a category turns the pie into that category only, and the box on the right lists only that. |
-| F10 | Reconciling becomes a **month-end check**: compare what each account really holds with what Stashy says, usually on the last day of the month, and look for the difference. The acorn icon marks it. |
+| F10 | Reconciling becomes a **month-end check**: compare what each account really holds with what Stashy says, usually on the last day of the month, and look for the difference. The acorn icon marks it. **Replaced by F75** (31/12/2026): the user tried it and prefers one account at a time. |
 
 ## Decided by the user (29/12/2026)
 
@@ -100,6 +100,13 @@ ask.
 | F71 | **Reminders** (the user likes the order, 31/12/2026): groups by time (Late, Next 7 days, Later this month, each later month, Done), each with its sum, bills and income apart. Paid and skipped stay together in Done but look different: a green tick, or a crossed circle on a shaded row with the name and amount crossed out. Skip, and Undo for everything. This month at first, as the app has it. |
 | F72 | **Changing a reminder** (30/12/2026): in the row, "Only this one" or "This and all later ones". The second also moves the later dates, and what came before keeps its date and amount. "Show all fields" opens the rest. This answers the first part of R15 in plan 04. |
 | F73 | **"What repeats"** (30/12/2026): a second view, one row for each thing that comes back, with what it comes to in a month (110 a year is 9.17 a month). Opening a reminder shows every payment and how much it changed from the one before. A second repeating reminder for the same payee is asked about, not refused. |
+| F74 | **Accounts** (the user, 31/12/2026): rows in groups, each with its sum, and the total and the split bar on top. The groups are **Cash and vouchers** (what you can hold in your hand; one type, "Vouchers", for food, fuel and any other kind), **Cards and e-wallets** (debit cards, gift cards, e-wallets), **Put away** and **Borrowed**: the user needs the physical money apart from the rest, as the app has it. A row shows the year as a small line, the change this month, what is still to check and the balance. A pencil changes an account in place and Transfer opens on the page itself. "Closed" replaces "Inactive": those accounts go last, only one that holds 0 can be closed, and it can be opened again any time. An opened account has its balance through the year, its transactions and Back to Accounts. Changing the transactions themselves waits for the Transactions page. |
+| F75 | **Checking is done one account at a time** (the user, 31/12/2026: "i dont like the monthly check"), with the logic of today's Reconcile: type what the account really holds, money in on one side, money out on the other, Tick all or a few, and the difference always in sight. It can be finished only when the difference is 0, or with the difference added as a correction. Afterwards you are back in the account you checked, and the Back button goes there too (the user). |
+| F76 | What stays of the month-end check is the **search for a reason** when the numbers don't match, and one button that checks everything when they do (Claude's idea; the user: "everything else is great"). |
+| F77 | The word **"Reconciled" becomes "Checked"** on every page (the user left the name open, so this is Claude's call: it says what was done, and the demo's Transactions already uses it). |
+| F78 | **Import shows the file before anything is saved** (the user "really likes" it, 31/12/2026): each row says New, Already here or Can't be read, and why. A wrong date format or an unknown account shows at once and can be put right there. What a file needs is a list of three points. In the demo no file is read and nothing is imported (the user). |
+| F79 | **Settings is one page** (31/12/2026): every setting is seen where it is, with a list of the parts on the left, and "Change" opens its fields in place. Each part is a box with its own icon, because the user wanted them easier to tell apart. In the demo only the remarks, the movement and the savings goal work, and the PIN boxes can't be typed in, because the demo is public. |
+| F80 | **"No known rate" stays visible** (the user, 31/12/2026): under the total, with the names of the accounts that are left out and a link to the rates, on the account's own row, on its page, and in Settings. An account in another currency with a known rate shows its worth in the main currency under its balance, as today. The dashboard says it under its total as well, in the same words: the sentence on one row, "Check rates" on the next (the user). |
 
 ## The twelve pictures (agreed 29/12/2026)
 
@@ -228,12 +235,10 @@ pages, the dashboard greeting, the empty lists and the program's window.
     on a weak computer before it is released.
 - **For the pictures:** on a window of 1440 by 900 the box with the remark
   covers half of December's snowman.
-- **Possible addition, decide later: the month-end check.** Claude's
-  suggestion is the Accounts page, because it compares accounts, with a line
-  in Worth knowing on the last days of the month.
 - **Cash flow:** fine for now, the user will change some of it later.
-- Accounts, Transactions, Payees, Reminders, Import and Reports: the user
-  has more wishes for these; not discussed yet.
+- Transactions and Reports: the user has more wishes for these; not
+  discussed yet. Accounts, Import and Settings are approved in the demo
+  (31/12/2026).
 
 ## The rules behind the pictures
 
@@ -298,22 +303,24 @@ stay hidden. Why not only the most important: it would be the same five every
 day. "Show others" moves the window by hand. With fewer than ten payments only
 late reminders are reported, since there is no habit to compare with yet.
 
-## The month-end check
+## Checking an account
 
-Off the dashboard since 29/12/2026 (F30). Its page, styles and script are
+One account at a time (F75, F76). The older month-end check for all accounts is
 kept in the demo artifact as `source/month-end-check.txt`.
 
-1. Each account shows Stashy's balance on that day, and a box for what it
-   really says.
-2. Equal: the account gets an acorn, and its entries up to that day count as
-   checked, with no ticking one by one.
-3. Different: Stashy shows the difference and looks for a reason, in this
-   order: a reminder of that amount not entered yet; the same entry twice;
-   one entry of that amount; an entry of half that amount (wrong way round);
-   a difference that divides by 9 (two digits swapped). Then it offers to
-   show the entry or add the missing one.
-4. A row of twelve acorns shows the year: full, half (something didn't
-   match) or empty (not checked).
+1. You type what the account really holds on a day. For a credit card that is
+   what you owe, with or without the minus.
+2. Its unchecked entries up to that day stand on two sides, money in and money
+   out, each with its total. A click anywhere in a row ticks it.
+3. The line above keeps the sum: checked before, ticked now, together, what it
+   really holds, the difference. Check works only at a difference of 0.
+4. If everything in Stashy adds up to your number, one button checks it all.
+5. If not, Stashy looks for a reason, in this order: a reminder of that amount
+   not entered yet; the same entry twice; one entry of that amount; an entry of
+   half that amount (wrong way round); a difference that divides by 9 (two
+   digits swapped). Then it offers to show the entry or add the missing one.
+6. What is still off can be added as a correction, a transfer that reports
+   leave out, as reconciling does today.
 
 ## What the app would need
 
@@ -321,9 +328,17 @@ kept in the demo artifact as `source/month-end-check.txt`.
   (`clean()` refuses anything else, so nothing typed by a user ends up in
   a class name). Bootstrap Icons is already loaded, so it adds no weight.
 - Two preferences on `Profile`: remarks and movement.
-- The month-end check: decide whether it grows out of `Reconciliation` or
-  replaces it. Old reconciliations must stay readable, and imports keep
-  their Reconciled rule.
+- **Checking** (F75 to F77): `reconcile()` and its rules stay as they are. New
+  are one page instead of two, the search for a reason, and the word "Checked"
+  (labels only, the column keeps its name). Imports keep their Reconciled
+  rule and read "Checked" as a column name too.
+- **Accounts** (F74): no new column. `ACCOUNT_GROUPS` gets new names, and its
+  last group splits in two (Put away, Borrowed). "Closed" is today's inactive.
+- **No known rate** (F80): the lists behind it exist (`missing_rates`).
+- **Import** (F78): `read_file()` already reads a file without saving it, so
+  the rows can be shown before `save_import()` runs. Finding the doubles has to
+  move before the saving.
+- **Settings** (F79): the forms and their addresses stay, only the page changes.
 - All figures come from `reporting.py` and `report_tables.py`. The demo works
   them out in JavaScript only because it has no server.
 - The Content-Security-Policy needs no change: every picture and script is
@@ -376,5 +391,5 @@ kept in the demo artifact as `source/month-end-check.txt`.
 1. Fonts, colours and the page frame.
 2. The dashboard's screens and the oak.
 3. Category icons.
-4. The month-end check, once its place is decided.
+4. Accounts and checking them (F74 to F77, F80).
 5. The other pages, once they are designed.
