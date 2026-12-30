@@ -7847,3 +7847,24 @@ installed on someone else's computer can't assume its own is free.
 **Files touched.** `installer/launcher.py`, `installer/checks/check_port.py`,
 README, CLAUDE.md, plan 06.
 
+
+## 29/12/2026: The released program takes over (plan 06)
+
+**What changed.** No code. You published the release, installed the program
+and tried it on a computer without Python. The real stash was copied from the
+project folder into the installed `Stashy data`, and you checked that the
+total net worth is the same.
+
+**Why it was done this way**
+
+- A copy, not a move: the original stays as a fallback.
+- A fresh backup first, then the database and its backups were copied with
+  SQLite's backup API, never as plain files, and every table's row count was
+  compared.
+- From that day the program and `Stashy.bat` each have their own copy. What is
+  entered in one doesn't show in the other.
+
+**Teaching note.** A move you can undo is a copy that you check before you
+stop using the original.
+
+**Files touched:** plan 06, `plans/README.md`.

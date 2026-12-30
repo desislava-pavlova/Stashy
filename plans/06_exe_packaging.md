@@ -118,9 +118,9 @@ starts now, ahead of plans 04 and 05.
   (else a new one), from a zip beside it or from the GitHub release; and a
   one-line PowerShell command. You asked for both.
 - [x] No publisher name (you).
-- [ ] Publish a release (you), or the download has nothing to fetch.
-- [ ] Try on a computer without Python.
-- [ ] Copy the real stash into the installed `Stashy data`, after you've
+- [x] Publish a release (you), or the download has nothing to fetch.
+- [x] Try on a computer without Python.
+- [x] Copy the real stash into the installed `Stashy data`, after you've
   tried the program (you agreed).
 
 Changed 25/12/2026 (you): the data is kept in the folder Stashy is installed
