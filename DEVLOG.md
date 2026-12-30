@@ -7868,3 +7868,23 @@ total net worth is the same.
 stop using the original.
 
 **Files touched:** plan 06, `plans/README.md`.
+
+## 30/12/2026: A first year's letter, and a second copy of the squirrel (plan 08)
+
+**What changed.** Nothing in the app. In the demo, December's letter now has a
+second wording for a stash with nothing put aside. The demo's scripts and
+moving pictures were copied back to this computer.
+
+**Why it was done this way**
+
+- The usual letter praises a sum and a best month. With nothing put aside
+  there is neither, and dropping one sentence left praise for a year that may
+  have been only a few weeks. A separate wording says what is true.
+- You want the whole redesign settled in the demo before the app changes, so
+  the demo's files are now what the app will be built from. Some existed only
+  there. The pictures were compared by their hashes, not by eye.
+
+**Teaching note.** A hash is a short fingerprint of a file's bytes: if two
+match, the files are the same, however many pictures there are.
+
+**Files touched:** plan 08.
