@@ -7888,3 +7888,31 @@ moving pictures were copied back to this computer.
 match, the files are the same, however many pictures there are.
 
 **Files touched:** plan 08.
+
+## 30/12/2026: The acorns follow the stash (plan 08)
+
+**What changed.** Nothing in the app. In the demo, the heap of acorns in the
+oak is again higher in a month with more money and lower in one with less.
+
+**Why it was done this way**
+
+- The heap had become part of the painted month, so it could not change. Now
+  only the hollow is painted again, at ten heights, and laid over the picture.
+  Painting whole months at ten heights would have been ten times the files.
+- The old rule was "one acorn is so many euros". You didn't want it explained,
+  and without the explanation it showed little: someone with large savings
+  would never see the heap move. Now the year's own lowest and highest totals
+  are the two ends.
+- That rule alone would make a difference of ten euros look like a fortune. A
+  year in which little changed therefore keeps a middling heap.
+
+- Clicking quickly through the months used to load every month on the way and
+  hurry him from one to the next. Now a second click cuts his walk short, and
+  only the month you stop at is loaded: ten quick clicks took about 3.2
+  seconds to settle and now take 0.5.
+
+**Teaching note.** A picture that stands for a number needs a scale. Measuring
+against the year's own range makes small changes visible, but it can also
+exaggerate them, so the range gets a smallest size.
+
+**Files touched:** plan 08.

@@ -81,6 +81,8 @@ ask.
 | F52 | **The whole redesign is finished in the demo first**, then everything moves into the app together (30/12/2026). |
 | F53 | **Narrow windows are discussed later**, as one subject for the whole design (30/12/2026). |
 | F54 | **With nothing put aside the letter is for a beginner:** "you are just starting" (30/12/2026). It names no sum and no best month. The words are Claude's choice, at the user's word. |
+| F55 | **The acorns follow the stash again** (30/12/2026). The painted months had the same eleven all year. More money, more acorns, with no text about what one is worth. In the demo; the user's verdict is open, and without a yes the heap goes back to being only a picture. |
+| F56 | **Quick through the months** (30/12/2026): a click while he is still on his way cuts the walk short, and the new month is painted over in half a second. Months only passed by are not loaded. One calm click still lets him walk. |
 
 ## The twelve pictures (agreed 29/12/2026)
 
@@ -192,14 +194,21 @@ pages, the dashboard greeting, the empty lists and the program's window.
   - Most changes go behind the oak. In January, February and April he comes
     into the hollow from inside the tree. January to February and October to November
     happen where he is.
-  - From any month to any other there is a way, so quick clicks go straight
-    to the last month asked for. A change takes 1.7 to 4.2 seconds.
+  - From any month to any other there is a way. Quick clicks skip it (F56).
+    A change takes 1.7 to 4.2 seconds.
   - He carries an acorn in his mouth from September to November, and leaves
     it behind the oak on the way to December.
   - In April his tail rests on his head, so it moves with his head and his
     breath.
   - For the app: a month would load only its own pictures (about 1 MB) and
     the movements once (about 10 MB); smaller sizes are still to be tried.
+  - **So that it never lags** (the user's worry, 30/12/2026). Measured
+    without a graphics card: 13 to 21 ms a frame at rest and 44 to 62 on his
+    way, the same with and without the acorns. For the app: let go of the
+    pictures of months far from the one on screen (all twelve opened could
+    take up to 800 MB of memory), draw fewer frames while he rests, and use
+    the still pictures when a computer turns out to be too slow. To be tried
+    on a weak computer before it is released.
 - **For the pictures:** on a window of 1440 by 900 the box with the remark
   covers half of December's snowman.
 - **Possible addition, decide later: the month-end check.** Claude's
@@ -211,9 +220,17 @@ pages, the dashboard greeting, the empty lists and the program's window.
 
 ## The rules behind the pictures
 
-- **Acorns in the hollow** are the stash: one acorn is a round sum (1, 2,
-  2.5 or 5 times a power of ten), chosen so the best month of the year has
-  16 to 32 of them.
+- **Acorns in the hollow** show the stash at the end of the month, and never
+  a sum (F55). The heap has ten heights, from an empty hollow (nothing, or
+  debt) to 28 acorns. The year's lowest total, its start included, gives a
+  small heap (5) and its highest a full one. If the two are less than a
+  tenth of the highest apart, the heap stays near the middle, so that a few
+  euros don't fill or empty the oak. (The cartoon still counts them: one
+  acorn is a round sum.)
+- **How the heights are painted:** `make-heaps.js` writes `heaps.js` from
+  `month.js`, and that paints one sheet a month with all ten, twice: without
+  him for the moving picture, with him for the still one. The page lays the
+  right piece over the hollow. 24 sheets, 4.7 MB in all, about 200 kB each.
 - **Left to spend** (F38) is the month's income, less what was spent, the
   bills left this month and the share to be saved. Income counts what came in
   and the reminders for income still due this month. With neither, it is the
