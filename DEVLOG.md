@@ -7978,3 +7978,58 @@ doesn't make the main one more important to the person reading.
 **Teaching note.** An error message is often a missing feature. "A payee with
 this name already exists" was correct, but the useful question comes right
 after it: did you mean that one?
+
+## 30/12/2026: Reminders in the redesign's demo (plan 08)
+
+**What changed.** Nothing in the app. The demo has a new Reminders page, and
+its dashboard now takes its bills from the same place.
+
+**Why it was done this way**
+
+- You said that a date means two things. A subscription is paid on its date by
+  itself, while for a utility bill the date is only the last day. The app has
+  one kind, so it writes the due date on everything, and a bill paid early gets
+  a wrong date unless you correct it. One more field on a reminder solves it:
+  the page then knows which date to write and what "late" means.
+- A reminder keeps its rule ("every month, from this day") and the few dates
+  that differ from it. The list is worked out from the rule each time it is
+  shown, so there are no copies for next year that could fall out of step.
+- "This and all later ones" starts the rule again from that date. What came
+  before is written down first, so an old month keeps its old price.
+- A date counts as paid only while its transaction exists. Delete the
+  transaction and the reminder is open again, with no second step to forget.
+- The dashboard had its own short list of bills. Two lists of the same thing
+  drift apart, so it now asks the reminders. A check compares the bills it
+  shows with the ones it had before: they are the same.
+
+**Teaching note.** When one field means two things, every rule built on it is
+right for only half of the rows. The cure is to ask what the field means, not to
+add exceptions to the rules.
+
+**Files touched:** plan 08.
+
+## 31/12/2026: One kind of reminder again (plan 08)
+
+**What changed.** Nothing in the app. In the demo, the field for "paid by
+itself" went the day after it came.
+
+**Why it was done this way**
+
+- You pointed out what it missed: a payment that goes out by itself still has
+  to be typed into Stashy. Both kinds end in the same action, so a field, a
+  group and a second set of words only split one list in two.
+- There were two ways to enter, one click or the fields. One click had to guess
+  the date. Now Enter always shows the date, and a right one costs nothing: you
+  just save. The app has worked this way from the start.
+- Paid and skipped stay in one group, but a skipped row is shaded and crossed
+  out and has its own sign. Colour alone would not be enough for everyone.
+- The new checks found a mistake. A reminder remembers the number of the
+  transaction that paid it. After deleting that transaction, the next one got
+  the same number, so the reminder counted as paid by a stranger. A number a
+  reminder remembers is no longer given out again.
+
+**Teaching note.** Before adding a field, ask what the person would do
+differently because of it. If the answer is "nothing", it is a fact about the
+world, not something the program needs.
+
+**Files touched:** plan 08.

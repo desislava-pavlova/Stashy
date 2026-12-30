@@ -96,6 +96,10 @@ ask.
 | F67 | **Merging payees** (30/12/2026): giving a payee a name that exists offers to merge the two. Names that look alike are pointed out in the row, with "Merge" and "No", and never merged by themselves. Deleting says how many transactions and reminders lose their payee, and can give them to another one instead. Undo for all of it. |
 | F68 | **"Inactive" payees** (30/12/2026): the user didn't know it was there. All it does is keep a name out of the suggestions while typing. Left out of the demo, and the app drops it too when Payees is built there (the user, 30/12/2026, after checking that no payee is inactive). |
 | F69 | **Suggestions while typing a payee** (30/12/2026) come from Stashy's own list, everywhere: "Move selected to", "Or give them to" and Add transaction. The browser's built-in list didn't show for the user. Names that start with the letters come first, nothing is picked by itself, and a new name is allowed. |
+| F70 | **One kind of reminder, one Enter** (the user, 31/12/2026). A field for "paid by itself" was tried on 30/12/2026 and dropped: an automatic payment has to be entered as well, so it belongs with the others. Enter always opens the fields, filled in as the app does today: the reminder's own date, its amount, and the memo written last time for that payee and category. When the date is right you just save. The dashboard's Enter opens the Add panel filled in the same way. |
+| F71 | **Reminders** (the user likes the order, 31/12/2026): groups by time (Late, Next 7 days, Later this month, each later month, Done), each with its sum, bills and income apart. Paid and skipped stay together in Done but look different: a green tick, or a crossed circle on a shaded row with the name and amount crossed out. Skip, and Undo for everything. This month at first, as the app has it. |
+| F72 | **Changing a reminder** (30/12/2026): in the row, "Only this one" or "This and all later ones". The second also moves the later dates, and what came before keeps its date and amount. "Show all fields" opens the rest. This answers the first part of R15 in plan 04. |
+| F73 | **"What repeats"** (30/12/2026): a second view, one row for each thing that comes back, with what it comes to in a month (110 a year is 9.17 a month). Opening a reminder shows every payment and how much it changed from the one before. A second repeating reminder for the same payee is asked about, not refused. |
 
 ## The twelve pictures (agreed 29/12/2026)
 
@@ -331,6 +335,8 @@ kept in the demo artifact as `source/month-end-check.txt`.
 - **The savings goal** (F38): one new column on Profile, a percentage that may be empty, with its limit
   in `finance/limits.py`. That is a migration, so back up the real stash first.
 
+- **Reminders** (F70 to F73): no new column. A change of all later ones has to
+  move their dates too, which the app doesn't do today.
 - **"Inactive" payees go** (F68): the `Payee.is_active` column (a migration, so
   back up first and check once more that none is inactive), its box in
   `PayeeForm`, the badge on both payee pages, the filter in `api_payee_list`,
