@@ -7916,3 +7916,40 @@ against the year's own range makes small changes visible, but it can also
 exaggerate them, so the range gets a smallest size.
 
 **Files touched:** plan 08.
+
+## 30/12/2026: Categories in the redesign's demo (plan 08)
+
+**What changed.** Nothing in the app. The demo has a new Categories page, and
+a bug in the app's own page was found on the way (plan 04, R49).
+
+**Why it was done this way**
+
+- The first idea was to fold subcategories away under their main category.
+  You use the subcategories and hardly ever the main ones, so that would have
+  hidden exactly what you come for. Now they are the rows, and the main
+  category is a heading beside them.
+- A category is only a name, a main category, a type and an icon. That fits
+  in the row itself, so changing one no longer needs a page of its own.
+- Rows and cards were both built, because a layout is hard to judge from a
+  description. The cards went: they had different lengths and looked untidy.
+- "This year" and "All dates" are one switch for the list and for an open
+  category, so the sum in the row is always the sum you find inside.
+- Transfers used to look like a different kind of thing. They have amounts
+  and transactions too, so they are the same rows with a lock.
+- Pointing at a main category lit up its first subcategory. Its cell reaches
+  over several lines of the table but belongs to the first one, and the rule
+  coloured "the line under the pointer". Now the two are marked apart, and a
+  main category without subcategories is marked as a whole line.
+- A main category's own transactions sit in a row named "–". Pointing at it
+  marks one straight line, from the main category's name to the end. A cell
+  can't colour only a part of the tall cell beside it, so the "–" cell paints
+  a band to its left, behind the name.
+- Empty categories show "–" instead of 0, which is easier to skim past. The
+  lists you pick a category from are one piece of code, so moving and adding a
+  transaction offer the same names in the same order.
+
+**Teaching note.** Start from how a page is used, not from how its data is
+stored. In the database a subcategory hangs under its main category, but that
+doesn't make the main one more important to the person reading.
+
+**Files touched:** plans 04 and 08.
