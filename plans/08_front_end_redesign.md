@@ -91,6 +91,11 @@ ask.
 | F62 | **One way to list categories to pick from** (30/12/2026): Income, then Expense, then Transfer, as names that can't be clicked. Main categories are bold and picked by their own name, never "(general)" or "no subcategory"; the subcategories stand under them. No transactions is "–", not 0. |
 | F63 | **The "–" row** (the main category's own transactions) appears only where there are some. Always showing it was considered and left out (Claude's call, at the user's word): it would add an empty line to almost every main category. Pointing at it marks one straight, unbroken line, from the main category's name through the "–" to the end of the row (the user, 30/12/2026). |
 | F64 | **Moving into a transfer** is possible in the demo (F60). In the app it changes only that one side, never the other account. The app refuses it today, with a test, so this rule changes when the page is built. |
+| F65 | **The order of the pages** (30/12/2026): Payees next. Transactions comes second to last and Reports last, because those two are the hardest. |
+| F66 | **Payees** (30/12/2026): one row each, A to Z under their letters, and a click on a column sorts by it. No icons. Three filters on a line of their own, name, category and memo, because they don't fit beside the title. "Uncategorized" is not a filter: such transactions are put right on Transactions. A row names the most used category and "+2 more"; an open payee shows them all, and each can be picked. |
+| F67 | **Merging payees** (30/12/2026): giving a payee a name that exists offers to merge the two. Names that look alike are pointed out in the row, with "Merge" and "No", and never merged by themselves. Deleting says how many transactions and reminders lose their payee, and can give them to another one instead. Undo for all of it. |
+| F68 | **"Inactive" payees** (30/12/2026): the user didn't know it was there. All it does is keep a name out of the suggestions while typing. Left out of the demo, and the app drops it too when Payees is built there (the user, 30/12/2026, after checking that no payee is inactive). |
+| F69 | **Suggestions while typing a payee** (30/12/2026) come from Stashy's own list, everywhere: "Move selected to", "Or give them to" and Add transaction. The browser's built-in list didn't show for the user. Names that start with the letters come first, nothing is picked by itself, and a new name is allowed. |
 
 ## The twelve pictures (agreed 29/12/2026)
 
@@ -325,6 +330,12 @@ kept in the demo artifact as `source/month-end-check.txt`.
 - The schema changes need a backup of every stash first, as always.
 - **The savings goal** (F38): one new column on Profile, a percentage that may be empty, with its limit
   in `finance/limits.py`. That is a migration, so back up the real stash first.
+
+- **"Inactive" payees go** (F68): the `Payee.is_active` column (a migration, so
+  back up first and check once more that none is inactive), its box in
+  `PayeeForm`, the badge on both payee pages, the filter in `api_payee_list`,
+  the "Active" column in the payees export, the admin's list, and their tests.
+  Accounts keep theirs, which does much more.
 
 ## Where things are
 

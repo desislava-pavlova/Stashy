@@ -7953,3 +7953,28 @@ stored. In the database a subcategory hangs under its main category, but that
 doesn't make the main one more important to the person reading.
 
 **Files touched:** plans 04 and 08.
+
+## 30/12/2026: Payees in the redesign's demo (plan 08)
+
+**What changed.** Nothing in the app. The demo has a new Payees page.
+
+**Why it was done this way**
+
+- It works like Categories: rows, renaming in place, a view of its own for
+  each payee, and Undo. What you learned on one page holds on the other. The
+  code they share is one file, not a copy.
+- The filters have their own line. Three of them don't fit beside the title,
+  and one box for all three couldn't say "this name in that category".
+- In the app a rename to an existing name is only refused, although it nearly
+  always means "these two are the same shop". Now it offers to merge them.
+- Rename, merge and delete are one small function underneath: everything one
+  payee has goes under another name. Undo needs to know only that one thing.
+- Names that look alike are only pointed out. A program can see that two names
+  are close, but not whether they are the same shop.
+- The names suggested while typing were first the browser's own list, which
+  is one line of HTML. It didn't show for you, and a page can't find out why
+  or fix it. So Stashy has its own list, as the app already does.
+
+**Teaching note.** An error message is often a missing feature. "A payee with
+this name already exists" was correct, but the useful question comes right
+after it: did you mean that one?
